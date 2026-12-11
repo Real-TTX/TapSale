@@ -59,6 +59,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<CurrentUser>();
+builder.Services.AddScoped<SaleService>();
 builder.Services.AddSingleton<AppText>();
 builder.Services.AddSingleton(new ThemeConfigStore(Path.Combine(dataPath, "theme.json")));
 builder.Services.AddSingleton(new ProductImageStorage(uploadsPath));
