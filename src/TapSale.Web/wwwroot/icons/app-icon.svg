@@ -1,22 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-  <title id="title">TapSale Logo</title>
-  <desc id="desc">Eine stilisierte Registrierkasse mit einem T auf dem Kassenbon.</desc>
-  <rect width="512" height="512" rx="112" fill="#102A2A"/>
-  <circle cx="422" cy="92" r="58" fill="#167D6D" opacity=".24"/>
-  <circle cx="82" cy="422" r="72" fill="#E4F26B" opacity=".09"/>
-  <path d="M196 64h120c11 0 20 9 20 20v142H176V84c0-11 9-20 20-20Z" fill="#F8FAF5"/>
-  <path d="M211 105h90v20h-35v64h-20v-64h-35Z" fill="#167D6D"/>
-  <path d="M176 200h160v32l-16-12-16 12-16-12-16 12-16-12-16 12-16-12-16 12-16-12-10 8Z" fill="#F8FAF5"/>
-  <path d="M134 205h244c13 0 24 9 28 21l35 117H71l35-117c4-12 15-21 28-21Z" fill="#E4F26B"/>
-  <rect x="137" y="237" width="142" height="70" rx="16" fill="#102A2A"/>
-  <rect x="158" y="258" width="100" height="14" rx="7" fill="#8DD3C7"/>
-  <rect x="158" y="282" width="64" height="10" rx="5" fill="#167D6D"/>
-  <g fill="#102A2A">
-    <rect x="288" y="239" width="26" height="27" rx="8"/><rect x="328" y="239" width="26" height="27" rx="8"/><rect x="368" y="239" width="26" height="27" rx="8"/>
-    <rect x="288" y="279" width="26" height="27" rx="8"/><rect x="328" y="279" width="26" height="27" rx="8"/><rect x="368" y="279" width="26" height="27" rx="8"/>
-  </g>
-  <rect x="64" y="326" width="384" height="126" rx="30" fill="#E4F26B"/>
-  <rect x="96" y="352" width="320" height="72" rx="19" fill="#F8FAF5"/>
-  <rect x="202" y="372" width="108" height="17" rx="8.5" fill="#102A2A"/>
-  <circle cx="374" cy="388" r="12" fill="#167D6D"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- TapSale: eine Kasse mit Display und Tasten, eine Taste wird angetippt; dahinter der Bon. Icon system (Matthix.Apps proposals/icon-system): main colour #167D6D. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#59A791"/>
+      <stop offset="1" stop-color="#076A5C"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E5F4F0"/>
+    </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#012922" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <rect x="96" y="46" width="64" height="62" rx="10" fill="#FFFFFF" fill-opacity="0.4"/>
+  <path d="M72 94H184Q194 94 196 104L206 188Q207 200 195 200H61Q49 200 50 188L60 104Q62 94 72 94Z" fill="url(#paper)" filter="url(#lift)"/>
+  <rect x="80" y="110" width="96" height="26" rx="9" fill="#075A4E"/>
+  <rect x="138" y="118" width="28" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.72"/>
+  <rect x="80" y="150" width="24" height="16" rx="6" fill="#075A4E" fill-opacity="0.4"/>
+  <rect x="116" y="150" width="24" height="16" rx="6" fill="#075A4E" fill-opacity="0.4"/>
+  <rect x="80" y="174" width="24" height="14" rx="6" fill="#075A4E" fill-opacity="0.4"/>
+  <rect x="116" y="174" width="24" height="14" rx="6" fill="#075A4E" fill-opacity="0.4"/>
+  <circle cx="164" cy="168" r="20" fill="none" stroke="#075A4E" stroke-opacity="0.22" stroke-width="6"/>
+  <circle cx="164" cy="168" r="10" fill="#075A4E"/>
 </svg>
