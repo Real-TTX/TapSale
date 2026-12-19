@@ -13,14 +13,14 @@ fs.mkdirSync(folder, { recursive: true });
 
 // ---- something to look at -------------------------------------------------------------------------------------------------------------------------------
 const admin = app(base, ADMIN), seller = app(base, SELLER);
-let list = (await admin.get('lists')).lists.find(l => l.name === 'Sommerfest');
+let list = (await admin.get('lists')).lists.find(l => l.name === 'Summer fair');
 if (!list) {
-  list = await admin.make('Sommerfest', [], { categoryDisplayMode: 'filter' });
-  const categories = [['Getränke', 'drink', '#2D769B'], ['Essen', 'food', '#B4541A'], ['Pfand', 'deposit', '#6B7280']].map(([name, icon, color], i) => ({ id: crypto.randomUUID(), name, icon, color, sortOrder: (i + 1) * 10 }));
+  list = await admin.make('Summer fair', [], { categoryDisplayMode: 'filter' });
+  const categories = [['Drinks', 'drink', '#2D769B'], ['Food', 'food', '#B4541A'], ['Deposit', 'deposit', '#6B7280']].map(([name, icon, color], i) => ({ id: crypto.randomUUID(), name, icon, color, sortOrder: (i + 1) * 10 }));
   for (const c of categories) await admin.put(`lists/${list.id}/categories/${c.id}`, c);
   const [drinks, food, deposit] = categories.map(c => c.id);
-  const products = [['Cola 0,3 l', 250, drinks, 'drink'], ['Bier 0,5 l', 400, drinks, 'beer'], ['Weinschorle', 450, drinks, 'wine'], ['Kaffee', 200, drinks, 'coffee'], ['Bratwurst im Brötchen', 350, food, 'sausage'],
-    ['Pommes', 300, food, 'food'], ['Brezel', 150, food, 'snack'], ['Kuchen vom Blech', 200, food, 'dessert'], ['Eis', 180, food, 'icecream'], ['Becherpfand', 200, deposit, 'deposit', 'depositCharge'], ['Becher zurück', 200, deposit, 'deposit', 'depositReturn']];
+  const products = [['Cola 0.3 l', 250, drinks, 'drink'], ['Beer 0.5 l', 400, drinks, 'beer'], ['Wine spritzer', 450, drinks, 'wine'], ['Coffee', 200, drinks, 'coffee'], ['Sausage in a bun', 350, food, 'sausage'],
+    ['Chips', 300, food, 'food'], ['Pretzel', 150, food, 'snack'], ['Cake', 200, food, 'dessert'], ['Ice cream', 180, food, 'icecream'], ['Cup deposit', 200, deposit, 'deposit', 'depositCharge'], ['Cup returned', 200, deposit, 'deposit', 'depositReturn']];
   let order = 0;
   for (const [name, priceCents, categoryId, icon, kind = 'product'] of products) {
     const id = crypto.randomUUID();
@@ -31,17 +31,17 @@ if (!list) {
   const hour = 3600e3, now = Date.now();
   const shift = crypto.randomUUID(), opened = new Date(now - 30 * hour).toISOString();
   await seller.put(`shifts/${shift}`, { listId: list.id, openingCents: 10000, openedAt: opened });
-  const menu = [['Cola 0,3 l', 2], ['Bratwurst im Brötchen', 1], ['Bier 0,5 l', 3], ['Pommes', 2], ['Brezel', 1], ['Becherpfand', 2], ['Kaffee', 2], ['Kuchen vom Blech', 1], ['Weinschorle', 1]];
+  const menu = [['Cola 0.3 l', 2], ['Sausage in a bun', 1], ['Beer 0.5 l', 3], ['Chips', 2], ['Pretzel', 1], ['Cup deposit', 2], ['Coffee', 2], ['Cake', 1], ['Wine spritzer', 1]];
   const early = Array.from({ length: 24 }, (_, i) => seller.sale(list, [menu[i % 9], menu[(i * 5 + 2) % 9]].filter((l, n, a) => a.findIndex(x => x[0] === l[0]) === n), { shiftId: shift, soldAt: new Date(now - 30 * hour + (i + 1) * 600e3).toISOString() }));
-  early.push(seller.sale(list, [['Becher zurück', 4]], { shiftId: shift, soldAt: new Date(now - 25 * hour).toISOString() }));
+  early.push(seller.sale(list, [['Cup returned', 4]], { shiftId: shift, soldAt: new Date(now - 25 * hour).toISOString() }));
   await seller.sell(...early);
   const sum = early.reduce((s, x) => s + x.totalCents, 10000);
-  await seller.post(`shifts/${shift}/close`, { countedCents: sum - 150, name: 'Freitag Abend', closedAt: new Date(now - 24 * hour).toISOString() });
+  await seller.post(`shifts/${shift}/close`, { countedCents: sum - 150, name: 'Friday evening', closedAt: new Date(now - 24 * hour).toISOString() });
   const today = Array.from({ length: 18 }, (_, i) => admin.sale(list, [menu[(i * 2) % 9], menu[(i * 4 + 1) % 9]].filter((l, n, a) => a.findIndex(x => x[0] === l[0]) === n), { soldAt: new Date(now - i * 240e3).toISOString() }));
   await admin.sell(...today);
   await admin.post(`sales/${today[3].id}/cancel`, { id: crypto.randomUUID() });
   await admin.put(`shifts/${crypto.randomUUID()}`, { listId: list.id, openingCents: 15000 });
-  await admin.make('Flohmarkt', [['Standgebühr', 1000, { icon: 'ticket' }]], { isActive: false });
+  await admin.make('Flea market', [['Stall fee', 1000, { icon: 'ticket' }]], { isActive: false });
 }
 const cola = list.products[0].id, sale = (await admin.feed(list.id)).find(s => s.kind === 'sale' && s.lines.length > 1).id;
 
@@ -74,18 +74,18 @@ const whole = async (page, name) => {
   await page.setViewportSize({ width, height });
 };
 async function fill(page) {
-  for (const name of ['Cola 0,3 l', 'Cola 0,3 l', 'Bratwurst im Brötchen', 'Becherpfand', 'Becherpfand']) await page.click(`.product-card:has-text("${name}") .product-add`);
+  for (const name of ['Cola 0.3 l', 'Cola 0.3 l', 'Sausage in a bun', 'Cup deposit', 'Cup deposit']) await page.click(`.product-card:has-text("${name}") .product-add`);
 }
 
 if (readme) {
   await open(1280, 800, 'light', async page => {
     await signIn(page, base); await page.waitForSelector('.product-card'); await fill(page); await shot(page, 'till', false);
     await page.click('#payBar'); await page.click('[data-cash="2000"]'); await shot(page, 'payment', false);
-    for (const [name, url] of [['report', pages.Reports], ['history', pages.History], ['products', pages.List], ['sharing', pages.Sharing], ['product', pages.Product]]) { await page.goto(base + url); await shot(page, name, false); }
+    for (const [name, url] of [['report', pages.Reports], ['history', pages.History], ['products', pages.List], ['sharing', pages.Sharing]]) { await page.goto(base + url); await shot(page, name, false); }
   });
   await open(1280, 800, 'dark', async page => { await signIn(page, base); await page.waitForSelector('.product-card'); await fill(page); await shot(page, 'till-dark', false); });
   await open(390, 844, 'light', async page => {
-    await signIn(page, base); await page.waitForSelector('.product-card'); await fill(page); await shot(page, 'phone-till', false);
+    await signIn(page, base); await page.waitForSelector('.product-card'); await fill(page); await page.evaluate(() => document.querySelector('.mat-main').scrollTo(0, 0)); await shot(page, 'phone-till', false);
     await page.click('#payBar'); await page.click('[data-cash="2000"]'); await shot(page, 'phone-payment', false);
   }, { hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 } else {

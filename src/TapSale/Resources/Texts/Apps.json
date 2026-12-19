@@ -30,6 +30,7 @@
   "Apps.Link.Unknown": { "en": "This code is unknown or has expired. Start the sign-in in the app again.", "de": "Diesen Code gibt es nicht oder er ist abgelaufen. Starte die Anmeldung in der App neu." },
   "Apps.Link.Next": { "en": "Next", "de": "Weiter" },
   "Apps.Api.SignIn": { "en": "Sign in again: this device is not connected (any more).", "de": "Bitte neu anmelden: Dieses Gerät ist nicht (mehr) verbunden." },
+  "Apps.Api.SignedOut": { "en": "You are signed out. Please sign in again.", "de": "Du bist abgemeldet. Bitte melde dich neu an." },
   "Apps.Api.Pending": { "en": "Waiting until the device is allowed.", "de": "Wartet, bis das Gerät erlaubt wird." },
   "Apps.Api.Denied": { "en": "The sign-in was denied.", "de": "Die Anmeldung wurde abgelehnt." },
   "Apps.Api.Expired": { "en": "The sign-in has expired or was used already. Start it again.", "de": "Die Anmeldung ist abgelaufen oder wurde schon benutzt. Starte sie neu." }

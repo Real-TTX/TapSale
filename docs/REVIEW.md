@@ -26,3 +26,28 @@ The rebuild ([CONCEPT.md](CONCEPT.md)) answers every point; a point is closed on
 
 **Not a fault of the code, but to know:** TapSale is an open cash drawer with a tally, not an electronic recording system with a certified security device
 (TSE, § 146a AO). The README and the help say so; whoever is obliged to use one needs another till.
+
+## Closed by
+
+`tests/TapSale.Tests` (server, against PostgreSQL), `tests/TapSale.Domain.Tests` (rules), `tests/e2e/run.mjs` (the till in a browser; the name of the case).
+
+| # | What holds it | Test |
+|---|---|---|
+| 1 | The outbox sends batches of 100, one after the other; the server refuses a larger one as a whole | e2e `250 pending` · `SalesTests.A_batch_holds_a_hundred_sales` |
+| 2 | The button locks while the sale is written; the id of the sale is made when the payment opens, so the same payment is the same sale | e2e `double tap` · `SalesTests.The_same_batch_twice_at_the_same_moment_is_stored_once` |
+| 3 | `SaleService.TakeAsync` answers for every sale; refused ones stay on the device under "Not transferred" (send again, without the shift, save as a file, discard) | e2e `refused sale` · `SalesTests.A_refused_sale_holds_up_none_of_the_others` |
+| 4 | The sale names its shift; the server never puts it into another one | e2e `the shift of a sale` · `SalesTests.A_sale_counts_in_the_shift_it_was_sold_in` |
+| 5 | The session is a row; role and state of the account come from the database | `AccountTests.An_administrator_who_is_none_any_more_loses_the_rights_at_once` |
+| 6 | `Money.TryParse` in TapSale.Domain, the same in `money.js`; what could be two amounts is asked again | `PagesTests.A_price_means_the_same_in_every_language` · `MoneyTests` · `money.test.mjs` |
+| 7 | Unique index on the cancelled sale, under the lock of the list; a cancellation of a closed shift belongs to none | `SalesTests.A_sale_is_cancelled_once_also_by_many_at_the_same_moment` · `.A_closed_shift_stays_as_it_was_counted` · `PagesTests.The_history_finds_shows_and_cancels_a_sale_once` |
+| 8 | Partial unique index: one open shift per person and list | `SalesTests.A_person_has_one_open_shift_at_a_list` · `PagesTests.The_shift_page_survives_what_must_not_be` |
+| 9 | What is no longer sold leaves the order, with a notice; nothing changes while a payment is open | e2e `archived product in the cart` |
+| 10 | Days are counted in the time zone of the person (`Days`), in the history, the report and the CSV | `PagesTests.A_day_is_a_day_where_the_person_is` · `ReportTests` |
+| 11 | Ten sign-ins a minute per address, ten minutes' lockout after eight failures, the first account under a lock | `SignInLimitTests` · `AccountTests.Too_many_wrong_passwords_lock_the_account` · `SetupTests` |
+| 12 | The last administrator stays (decided under a lock); a new password, switching off and deleting end every session and app; a deleted person leaves their records at other people's lists without the name | `AccountTests.The_last_administrator_stays_also_when_two_go_at_the_same_moment` · `.A_new_password_or_an_account_that_is_switched_off_ends_every_session_and_app` · `.A_deleted_person_leaves_the_records_of_others_whole` |
+| 13 | Forwarded headers, CSP without inline code, secure cookies behind https, an image that runs as uid 1654 | `PagesTests.Every_answer_carries_the_headers_and_the_cookie_is_secure_behind_the_proxy` · `ArchitectureTests.No_page_has_an_inline_script_or_style` |
+| 14 | The worker keeps the till only and is named after the build; signing out clears it, pages are `no-store` | e2e `sign-out leaves nothing behind` · `PagesTests.The_service_worker_keeps_the_till_only_and_is_named_after_the_build` |
+| 15 | `SaleCsv`: guarded names, decimal comma and semicolon in German | `PagesTests.The_CSV_is_one_for_the_spreadsheet_of_the_person` · `CsvTests` |
+| 16 | Written at most every five minutes | `AccountTests.When_somebody_was_seen_is_written_every_few_minutes_only` |
+| 17 | Business layer only | `ArchitectureTests.The_pages_have_no_data_access_and_the_services_no_request` |
+| 18 | MatUi, MatPlatform, MatIdentity, e-mail sign-in, app API, MatCloud module; Bootstrap and jQuery are gone | `PlatformTests` · `SignInTests` · `tests/TapSale.CloudModule.Tests` |

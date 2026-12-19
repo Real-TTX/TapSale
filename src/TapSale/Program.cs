@@ -40,7 +40,12 @@ Directory.CreateDirectory(keys);
 builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keys)).SetApplicationName("TapSale");
 
 builder.Services.AddMemoryCache();
-builder.Services.AddAntiforgery(o => o.HeaderName = "RequestVerificationToken");
+builder.Services.AddAntiforgery(o =>
+{
+    o.HeaderName = "RequestVerificationToken";
+    o.Cookie.Name = "tapsale.antiforgery";
+    o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+});
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<Assets>();
 builder.Services.AddSingleton<PasswordService>();
@@ -102,13 +107,10 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
             // a script or an API call gets a status, not the sign-in page
             if (context.Request.Path.StartsWithSegments("/api") || context.Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase))
             {
-                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            }
-            else
-            {
-                context.Response.Redirect(context.RedirectUri);
+                return Results.Json(new { error = "unauthorized", message = Text.T("Apps.Api.SignedOut") }, statusCode: StatusCodes.Status401Unauthorized).ExecuteAsync(context.HttpContext);
             }
 
+            context.Response.Redirect(context.RedirectUri);
             return Task.CompletedTask;
         };
     })

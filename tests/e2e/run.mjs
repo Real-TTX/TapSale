@@ -257,8 +257,8 @@ const cases = {
       open.onupgradeneeded = () => open.result.createObjectStore('pending', { keyPath: 'token' });
       open.onsuccess = () => {
         const work = open.result.transaction('pending', 'readwrite'), store = work.objectStore('pending');
-        store.put({ token: crypto.randomUUID(), ownerId: Number(owner), saleListId: 987654, soldDate: new Date().toISOString(), tenderedCents: 500, lines: [{ productId: 1, productVersion: 1, quantity: 1 }] });
-        store.put({ token: crypto.randomUUID(), ownerId: 999999, saleListId: 1, soldDate: new Date().toISOString(), tenderedCents: 500, lines: [{ productId: 1, productVersion: 1, quantity: 1 }] });
+        store.put({ token: crypto.randomUUID(), ownerId: Number(owner), saleListId: 987654, soldDate: new Date().toISOString(), tenderedCents: 500, lines: [{ productId: 1, version: 1, quantity: 1 }] });
+        store.put({ token: crypto.randomUUID(), ownerId: 999999, saleListId: 1, soldDate: new Date().toISOString(), tenderedCents: 500, lines: [{ productId: 1, version: 1, quantity: 1 }] });
         work.oncomplete = () => { open.result.close(); resolve(); }; work.onerror = () => reject(work.error);
       };
     }), person);

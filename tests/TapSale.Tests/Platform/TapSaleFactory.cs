@@ -34,7 +34,7 @@ public class TapSaleFactory : WebApplicationFactory<Program>
     {
     }
 
-    protected TapSaleFactory(bool withAdmin, string? adminPassword = null, string? publicUrl = null, int? signInsPerMinute = 10000, string environment = "Development")
+    protected TapSaleFactory(bool withAdmin, string? adminPassword = null, string? publicUrl = null, string? authority = null, int? signInsPerMinute = 10000, string environment = "Development")
     {
         _withAdmin = withAdmin;
         EnvironmentName = environment;
@@ -44,7 +44,7 @@ public class TapSaleFactory : WebApplicationFactory<Program>
         Environment.SetEnvironmentVariable("SignIn__PerMinute", signInsPerMinute?.ToString());
         Environment.SetEnvironmentVariable(Database.AdminPasswordVariable, adminPassword);
         Environment.SetEnvironmentVariable(MatPlatformSettings.ApiKeyVariable, ApiKey);
-        Environment.SetEnvironmentVariable(MatPlatformSettings.AuthorityVariable, null);
+        Environment.SetEnvironmentVariable(MatPlatformSettings.AuthorityVariable, authority);
         Environment.SetEnvironmentVariable(MatPlatformSettings.PublicUrlVariable, publicUrl);
     }
 

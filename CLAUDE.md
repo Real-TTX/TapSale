@@ -1,0 +1,74 @@
+# CLAUDE.md
+
+Guidance for working in this repository. Keep it in sync with the code.
+
+## What TapSale is
+
+A till for clubs and events in the browser: tap products, take cash, see the change – also without a network. The heart is the till (`src/TapSale.Web/wwwroot/js/till.js`,
+`css/tapsale.css`), tuned over weeks on real devices. UI **English and German**. Port **9262**. Accent **#167D6D** (white on it is AA).
+
+TapSale is an open cash drawer with a tally, **not** a certified electronic recording system (TSE, § 146a AO). The README and the help say so; keep it that way.
+
+Stack: .NET 10, ASP.NET Core Razor Pages, EF Core + PostgreSQL, **MatUi** (NuGet, Razor helpers and toolkit; rules: `../MatDesign/src/MatDesign.Core/RuleBook.cs`), MatPlatform
+(copied into `src/TapSale/MatPlatform`, never edited by hand; taken with MatDesign's copy tool).
+
+Read first: [docs/CONCEPT.md](docs/CONCEPT.md) (the shape), [docs/APP-API.md](docs/APP-API.md) (the binding contract with the desktop and iOS apps: never change its meaning
+without them), [docs/REVIEW.md](docs/REVIEW.md) (the faults of the first version and the test that keeps each away).
+
+## Three projects and a domain (MatDesign docs/PRODUCT-MODULES.md)
+
+- `src/TapSale.Domain` – THE rules, pure and trimmable: records of the API (`Records/`, source-generated JSON `RecordFormat`), money (`Money`: one parser for every language),
+  totals and validation of a sale (`SaleRules`), shift expectation (`ShiftRules`), reports by days of a zone (`Reports/`), CSV. A package for the apps (workflow `domain.yml`: a
+  change needs a new `<Version>`). `Fixtures/*.json` are the cases every port passes: the tests here, the till's `money.js`, the Swift package `TapSaleFixtures`.
+- `src/TapSale.Web` – THE product, a Razor class library (root namespace `TapSale`): `Data/` (`TapSaleDb`, schema `tapsale` with its own history table), `Services/` (the
+  business layer), `Api/` (`AppsApi` = docs/APP-API.md, `TillApi` = what the till fetches), `Pages/Till/`, texts, scripts, styles, the service worker (`Resources/sw.js`).
+- `src/TapSale` – the standalone server: accounts, sessions, sign-in, device sign-in, administration, MatPlatform, layout, PWA manifest, the takeover of the old SQLite file.
+- `src/TapSale.CloudModule` – the adapter for MatCloud (`SaleModule : ICloudModule`): pages under `/TapSale`, `/live/tapsale`, `/api/v1/tapsale`.
+
+Rules, kept by `tests/TapSale.Tests/Rules/ArchitectureTests.cs`:
+- **TapSale.Web knows no host.** It asks the seam `Hosting/ISaleHost` (who acts as a `SaleActor`, the one person a list is shared with, layout, connection, files, room), done by
+  `src/TapSale/Hosting/StandaloneSaleHost.cs` and `src/TapSale.CloudModule/CloudSaleHost.cs`. The shell has no line for MatCloud; the adapter references only `MatCloud.Modules`.
+- **No data access in a page, no request in a service.** A service takes the `SaleActor` and decides itself who may do what.
+- Every page of the product says `Layout = "_TapSaleLayout"` (no `_ViewStart`: a host's would hide it); partials begin with `_TapSale`; links only through `asp-page`/`Url.Page`.
+- No inline script, style or handler (CSP, also in MatCloud). A colour a person chose goes through `data-colour` or, in a script, `style.setProperty`.
+- Texts: `Resources/Texts/*.json` with `en` and `de`; the product's keys in the product. `TextCatalogTests` finds missing **and unused** ones. Scripts read `Js.*` with `TapSale.t`.
+
+## How selling stays right
+
+- **Everything a client makes has a GUID it made itself**; the same PUT or sale again changes nothing. Forms carry the new id in a hidden field.
+- **One lock per list** (`Services/ListLock`): every change of a list, its sales and shifts runs under a PostgreSQL advisory lock and takes the next `Revision` there. That is why
+  the feed (`after`) has no gaps. Never write one of these tables outside of it.
+- **A product version never changes.** Name, price and kind belong to it; another one of them means a new `versionId`. The server computes names and totals from the version.
+- **An answer per sale** (`SaleService.TakeAsync`): accepted, duplicate or refused with a reason. A refused sale never stops the others.
+- A sale names its shift; the server never guesses one. One open shift per person and list (partial unique index), one cancellation per sale (unique index), a closed shift
+  does not change any more.
+- The till writes a sale to IndexedDB (`js/outbox.js`, database `TapSale`) before anything else, its id is made when the payment opens, `complete` is locked while it writes.
+  Batches of 100, one after the other. The store of the till before (`TabSale`) is still read and sent through `legacy-sales`.
+- While the payment is open nothing changes: a new state waits (`take`).
+- The service worker keeps only the till (`/Sale`), its files and the pictures; the cache carries the build in its name. Signing out removes it, never the unsent sales.
+
+## The till's layout
+
+`css/tapsale.css`: names at the top (`--ink`, `--brand`, `--display` …) on MatUi's tokens, then the rules of the till, then the rest (`ts-`). The densities of the payment
+(`payment-receipt-collapsed` → `-compact` → `-dense` → `-system-input` → `-ultra`) are switched on by `updatePaymentReceiptLayout` until everything fits without scrolling.
+Change a number only with the till open at 390, 820, 1024×600, 1280×720 and 1920, light and dark (`tests/e2e`: case "every size", `shots.mjs`).
+
+## Build, test, run
+
+- `dotnet build TapSale.slnx` (no warnings), `dotnet test TapSale.slnx`. Tests that start the app need PostgreSQL: `TAPSALE_TEST_DB` = a connection string that may create
+  databases (one per test class); skipped without it. CI has a postgres service.
+- `MatUi` and `MatCloud.Modules` come from GitHub Packages: `NUGET_AUTH_TOKEN` with `read:packages`, only in the environment.
+- Browser: `tests/e2e` (`npm ci`, `node run.mjs http://localhost:9262`, `node --test money.test.mjs`; pictures: `node shots.mjs <address> <folder>`; README: `--readme`; icons:
+  `node icons.mjs`). `browser.mjs` starts Playwright's own headless shell – **never an installed Edge or Chrome on Windows** (every start costs a failed logon).
+- Run it locally: `./scripts/redeploy.ps1` (`docker-compose.local.yml`: web 9262, pgAdmin 9263, Postgres 9264).
+- Test account everywhere: `admin@example.com` / `Start12345`. Tokens for the apps: `scripts/test-token.mjs` (docs/TESTING.md).
+- Compose files: `docker-compose.yml` (main, `:latest`), `.dev.yml` (dev, `:nightly`), `.local.yml` (build). No variables needed for the web service.
+- Migrations: product `dotnet ef migrations add <Name> -p src/TapSale.Web -s src/TapSale -o Data/Migrations --context TapSaleDb`; accounts
+  `dotnet ef migrations add <Name> -p src/TapSale -s src/TapSale -o Data/Migrations --context AppDbContext`.
+- Check every new page at 390, about 820 and desktop, light and dark, and look at the pictures.
+
+## Versions
+
+- App: `TapSaleMajor`/`TapSaleMinor` in `Directory.Build.props`; `main` → release `1.0.<run>-<date>` and `:latest`, `dev` → `nightly-<run>-<date>` and `:nightly`.
+- Module: `TapSaleModuleVersion` (packages `TapSale.Web` + `TapSale.CloudModule`, tag `TapSale.Module/v…`): a change of either needs a new version, a published one never changes.
+- Domain: `<Version>` in `TapSale.Domain.csproj` (tag `TapSale.Domain/v…`); publish it before a module that needs it.

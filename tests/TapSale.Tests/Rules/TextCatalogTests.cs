@@ -7,7 +7,14 @@ namespace TapSale.Tests.Rules;
 /// <summary>The catalogue of the texts: complete in English and German, one place per key, every key the code asks for is there, and none nobody asks for.</summary>
 public sealed partial class TextCatalogTests
 {
-    private static readonly HashSet<string> Areas = [.. TextCatalog.Files().Select(f => f.Key.Split('.')[0])];
+    private static readonly HashSet<string> Areas = AllAreas();
+
+    /// <summary>The texts of the product and of the standalone server, whether a test started the app before or not.</summary>
+    private static HashSet<string> AllAreas()
+    {
+        TextCatalog.AddAssembly(typeof(Program).Assembly);
+        return [.. TextCatalog.Files().Select(f => f.Key.Split('.')[0])];
+    }
 
     [Fact]
     public void Every_key_has_english_and_german_and_lives_in_one_file()
@@ -62,7 +69,7 @@ public sealed partial class TextCatalogTests
         var used = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var file in projects.SelectMany(p => ArchitectureTests.SourceFiles(Path.Combine(Repo.Root, "src", p), ".cs", ".cshtml", ".js")))
         {
-            foreach (Match m in KeyRegex().Matches(File.ReadAllText(file)))
+            foreach (Match m in KeyRegex().Matches(string.Join('\n', File.ReadLines(file).Where(line => !line.TrimStart().StartsWith("///", StringComparison.Ordinal)))))
             {
                 var key = m.Groups["key"].Value;
                 if (Areas.Contains(key.Split('.')[0]))

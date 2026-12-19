@@ -1,0 +1,98 @@
+// A database of the TapSale of before, made by its own migrations, entities and password hasher (dev 9a21092).
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using TapSale.Web.Data;
+using TapSale.Web.Models;
+
+var folder = args[0];
+Directory.CreateDirectory(Path.Combine(folder, "uploads"));
+var file = Path.Combine(folder, "tabsale.db");
+File.Delete(file);
+await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite($"Data Source={file}").Options);
+await db.Database.MigrateAsync();
+var hasher = new PasswordHasher<AppUser>();
+AppUser Person(string user, string name, UserRole role, string language = "de", bool active = true)
+{
+    var u = new AppUser { UserName = user, DisplayName = name, PasswordHash = "", Role = role, Language = language, IsActive = active };
+    u.PasswordHash = hasher.HashPassword(u, "Start12345");
+    db.Add(u);
+    return u;
+}
+
+var chef = Person("chef", "Vera Vorstand", UserRole.Admin);
+var zweite = Person("zweite@example.com", "Zoe Zweite", UserRole.Admin, "en");
+var leitung = Person("leitung", "Leo Leitung", UserRole.Manager);
+var theke = Person("theke", "Tina Theke", UserRole.User);
+Person("frueher", "Fritz Früher", UserRole.User, active: false);
+await db.SaveChangesAsync();
+
+var fest = new SaleList { Name = "Sommerfest", CategoryDisplayMode = CategoryDisplayMode.Drilldown };
+var markt = new SaleList { Name = "Weihnachtsmarkt", IsActive = false };
+db.AddRange(fest, markt);
+var drinks = new ProductCategory { SaleList = fest, Name = "Getränke", Icon = "drink", Color = "#2D769B", SortOrder = 10 };
+db.Add(drinks);
+const string picture = "0123456789abcdef0123456789abcdef.png";
+await File.WriteAllBytesAsync(Path.Combine(folder, "uploads", picture), Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="));
+Product Item(SaleList list, string name, long cents, ProductKind kind = ProductKind.Product, ProductCategory? category = null, string icon = "tag", string? image = null, bool active = true)
+{
+    var p = new Product { SaleList = list, Name = name, UnitPriceCents = cents, Kind = kind, ProductCategory = category, Icon = icon, ImagePath = image, IsActive = active, SortOrder = list.Products.Count * 10 + 10 };
+    p.Versions.Add(new ProductPriceVersion { Version = 1, Name = name, UnitPriceCents = cents, Kind = kind });
+    list.Products.Add(p);
+    return p;
+}
+
+var cola = Item(fest, "Cola", 200, category: drinks, icon: "drink", image: picture);
+var wurst = Item(fest, "Bratwurst", 350, icon: "sausage");
+var pfand = Item(fest, "Becher zurück", 100, ProductKind.DepositReturn, icon: "deposit");
+var kuchen = Item(fest, "Kuchen", 150, icon: "dessert");
+Item(markt, "Glühwein", 300, active: false);
+db.AddRange(new UserSaleList { User = leitung, SaleList = fest }, new UserSaleList { User = theke, SaleList = fest }, new UserSaleList { User = theke, SaleList = markt });
+await db.SaveChangesAsync();
+
+// a new price: version 2
+cola.UnitPriceCents = 250; cola.Version = 2; cola.Versions.Add(new ProductPriceVersion { Version = 2, Name = "Cola", UnitPriceCents = 250 });
+await db.SaveChangesAsync();
+
+var day = new DateTimeOffset(2026, 7, 18, 16, 0, 0, TimeSpan.Zero);
+Guid Token(int n) => new($"00000000-0000-4000-8000-{n:D12}");
+var abend = new CashShift { Token = Token(901), Name = "Samstag", User = theke, SaleList = fest, OpeningCents = 10000, CountedClosingCents = 10700, OpenedDate = day, ClosedDate = day.AddHours(8) };
+var offen1 = new CashShift { Token = Token(902), User = theke, SaleList = fest, OpeningCents = 5000, OpenedDate = day.AddDays(1) };
+var offen2 = new CashShift { Token = Token(903), User = theke, SaleList = fest, OpeningCents = 5000, OpenedDate = day.AddDays(1).AddSeconds(1) }; // the fault of before: two open ones
+db.AddRange(abend, offen1, offen2);
+Sale Sold(int n, AppUser who, CashShift? shift, DateTimeOffset at, long? given, params (Product P, int Version, long Cents, int Quantity)[] lines)
+{
+    var sale = new Sale { Token = Token(n), DeviceToken = Token(800), User = who, SaleList = fest, CashShift = shift, SoldDate = at, SoldDateUnixMilliseconds = at.ToUnixTimeMilliseconds() };
+    foreach (var (p, version, cents, quantity) in lines)
+    {
+        sale.Lines.Add(new SaleLine { ProductId = p.Id, ProductName = p.Name, ProductKind = p.Kind, ProductVersion = version, UnitPriceCents = cents, Quantity = quantity, LineTotalCents = cents * quantity * (p.Kind == ProductKind.DepositReturn ? -1 : 1) });
+    }
+
+    sale.TotalCents = sale.Lines.Sum(l => l.LineTotalCents);
+    sale.TenderedCents = sale.TotalCents > 0 ? given : null;
+    sale.ChangeCents = sale.TenderedCents - sale.TotalCents;
+    db.Add(sale);
+    return sale;
+}
+
+Sale Cancel(int n, Sale of, CashShift? shift, DateTimeOffset at)
+{
+    var c = new Sale { Token = Token(n), DeviceToken = Token(800), User = chef, SaleList = fest, CashShift = shift, Kind = SaleKind.Cancellation, OriginalSale = of, SoldDate = at, SoldDateUnixMilliseconds = at.ToUnixTimeMilliseconds(), TotalCents = -of.TotalCents };
+    foreach (var l in of.Lines) c.Lines.Add(new SaleLine { ProductId = l.ProductId, ProductName = l.ProductName, ProductKind = l.ProductKind, ProductVersion = l.ProductVersion, UnitPriceCents = l.UnitPriceCents, Quantity = l.Quantity, LineTotalCents = -l.LineTotalCents });
+    db.Add(c);
+    return c;
+}
+
+var first = Sold(1, theke, abend, day.AddMinutes(10), 1000, (cola, 1, 200, 2), (wurst, 1, 350, 1));   // 7.50, the old price
+Sold(2, theke, abend, day.AddHours(6), 500, (cola, 2, 250, 1), (pfand, 1, 100, 1));                     // 1.50
+Sold(3, theke, abend, day.AddHours(6).AddMinutes(30), null, (pfand, 1, 100, 2));                        // paid out 2.00, after midnight in Berlin
+var twice = Sold(4, chef, null, day.AddDays(1), 200, (kuchen, 1, 150, 1));
+await db.SaveChangesAsync();
+Cancel(5, first, abend, day.AddHours(7)); Cancel(6, twice, null, day.AddDays(1).AddMinutes(1)); Cancel(7, twice, null, day.AddDays(1).AddMinutes(1)); // the fault of before: cancelled twice
+await db.SaveChangesAsync();
+
+// a product that was deleted since: its lines keep their name and lose the product
+db.Remove(kuchen);
+await db.SaveChangesAsync();
+await File.WriteAllTextAsync(Path.Combine(folder, "theme.json"), """{"Theme":"custom","Ink":"#102a2a","Paper":"#f4f6f1","Brand":"#9b3e46","Accent":"#e4f26b"}""");
+await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=DELETE"); await db.Database.ExecuteSqlRawAsync("VACUUM");
+Console.WriteLine($"{await db.Sale.CountAsync()} sales, theke = {theke.Id}, fest = {fest.Id}, cola = {cola.Id}");

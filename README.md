@@ -1,256 +1,135 @@
 <div align="center">
 
-<img src="src/TapSale.Web/wwwroot/icons/app-icon-192.png" width="96" alt="TapSale" />
+<img src="src/TapSale/wwwroot/img/logo/tapsale-mark.svg" width="96" alt="TapSale" />
 
 # TapSale
 
-**A cash register for clubs and events – in the browser, and offline.**
+**The till for clubs and events – on every phone, tablet and computer, also without a network.**
 
-Tap products, take the money, hand back the change. Works from a phone, installs like an app
-and keeps selling when the network drops – one container, no cloud, no third-party services.
+Tap the products, take the cash, hand back the change. Self-hosted: one app container and PostgreSQL. Port **9262**.
 
 </div>
 
-![The selling surface with product tiles, category filters and the current order](docs/images/sale.png)
+![The till: products as tiles with categories, the order beside them](docs/images/till.png)
+
+> **TapSale is no certified cash register.** It is an open cash drawer with a tally, not an electronic recording system with a certified technical security device
+> (TSE, § 146a AO). Whoever is obliged to use one needs another till.
 
 ---
 
-## What this is about
+## Variants
 
-Club bars, food stalls and charity events need a till, not a point-of-sale suite. TapSale is
-that till: open it on any phone, tap the products, and a big calculator display and a fixed
-pay bar do the rest. It installs as a Progressive Web App, so once a device has signed in it
-keeps taking sales in flight mode and syncs them the moment the server is reachable again.
-The server itself is a single ASP.NET Core container with a SQLite file – nothing else to run.
+| | Where |
+|---|---|
+| Web (server, PWA) | **TapSale** (this repository) |
+| In MatCloud | the module `tapsale` (packages `TapSale.Web` + `TapSale.CloudModule` from here) |
+| Desktop and iOS | apps of their own; they work with this server or with MatCloud through the [app API](docs/APP-API.md) |
 
 ## At a glance
 
 **Selling**
-- **Tile mode** with big two-column product buttons, or a compact **list mode** – the choice
-  is remembered per device
-- The **total sits on top** as a large calculator display and again in a **fixed pay bar**
-  you can reach with one thumb
-- A payment sheet with its **own number pad** (no system keyboard), **€5/€10/€20/€50** quick
-  keys and change shown large and unmissable
-- **Deposit charge and deposit return** as separate, clearly marked item types; a pure return
-  may go negative and is closed as a **cash payout**
-- Categories shown as **filters, sections or a drill-down**, per sale list
+- Products as **tiles** or as a **list**, categories as **filters, sections or drill-down**; on a wide screen the order stands beside the products
+- Payment with its **own keypad** and quick notes (€5, €10, €20, €50), the **change** large; more deposit back than sold is **paid out**
+- The payment never scrolls: on a low screen it folds step by step until everything fits
+- **Deposit** charged and returned as products of their own
 
-**Offline & PWA**
-- Installable to the home screen, full offline start from a **cached app shell**
-- Sales are queued in **IndexedDB** with a stable id and a device token, then synced
-  **idempotently** – a lost connection never loses or double-books a sale
-- Prices are **versioned**, so an offline sale always books the price that was valid when it
-  was rung up
-- The sync state (**Ready · Pending · Synced**) rides along in the total display
-- The **same sale list** can run on several phones at once; their offline sales merge without
-  overwriting each other
+**Without a network**
+- Installed as an app the till **starts and sells offline**; sales wait on the device and are sent by themselves, in portions, each exactly once
+- The server answers for **every sale on its own**: one it cannot take holds up none of the others and is listed under "Not transferred" with the reason
+- A sale keeps the price, the moment and the **shift** it was sold in, whenever it arrives
 
-**Catalog**
-- **Sale lists** with their own products and categories, activated or archived
-- Products carry a name, end price, type, **icon or uploaded image**, colour and sort order
-- **Cash shifts** (optional, system-wide): opening float, counted close, and the cash
-  difference worked out for you
-- Completed sales are immutable; a mistake is fixed by a linked, auditable **cancellation**
+**Together**
+- A **sale list** is shared with people: **managers** change products, cancel and see every sale; **sellers** sell and see their own
+- Several tills sell on one list; new products and prices appear on all of them by themselves
 
-**Users & operations**
-- Roles **Admin, Manager and User** with a first-run **setup wizard** for the first admin
-- Per-list assignment; a User only sees their own sales, a Manager their assigned lists
-- **Device sessions** listed with last activity and last sync, revocable one by one
-- **CSV export** by period, list and user, shareable through the **Web Share API**
-- German and English, Euro throughout, and a **theme picker** with custom brand colours
+**Counting**
+- **Cash shifts** with the opening cash, the counted cash and the difference – one open shift per person and list, and a closed one stays as it was counted
+- **History** with search and filters, **cancelling** by an opposite entry (once, whoever taps), **CSV** for the spreadsheet of the language
+- **Report** by product, day (in the time zone of the person), person and shift, with deposit apart from revenue
+
+**Running it**
+- Accounts with e-mail and password, or through **MatIdentity**; the first account is the administrator, then the registration is closed
+- English and German, light and dark, phone to desktop; design of [MatDesign](https://github.com/Real-TTX/MatDesign) (MatUi), the accent can be changed
+- Everybody downloads their data and deletes their account themselves; what they sold at other people's lists stays there without their name
 
 ## Screenshots
 
-### The selling surface
-
-| Tile mode | List mode |
+| Payment | Dark |
 |---|---|
-| ![Product tiles on a phone](docs/images/mobile-sale.png) | ![Compact list mode on a phone](docs/images/mobile-list.png) |
+| ![Payment with keypad, quick notes and change](docs/images/payment.png) | ![The till in dark](docs/images/till-dark.png) |
 
-Every tap adds to the counter without a moment's delay. The total stays on top, the pay bar
-stays on the bottom, and the category chips filter the catalog. Tile or list is a per-device
-preference.
-
-### Taking the money
-
-![The payment sheet with number pad, quick cash keys and change](docs/images/mobile-payment.png)
-
-The payment sheet has its own big number pad, quick keys for the common notes and the change
-in large type. A negative total (a pure deposit return) turns the sheet into a clearly marked
-payout instead.
-
-### History and cash shift
-
-![History with sales, receipts and the cash-shift table](docs/images/history.png)
-
-Every sale with its receipt id, items, user and list – filterable by date, list and text, and
-exportable as CSV. Optional cash shifts show the opening float, the counted close and the
-difference, so the till can be balanced at the end of the day.
-
-### Managing the catalog
-
-| Sale list & products | Product editor |
+| Report | History |
 |---|---|
-| ![A sale list with its product table](docs/images/sale-lists.png) | ![The product editor with icon and colour picker](docs/images/product-edit.png) |
+| ![Report by product, day, person and shift](docs/images/report.png) | ![History with filters](docs/images/history.png) |
 
-A sale list holds its products and categories. Each product gets an icon (or an uploaded
-image), a colour and a type – ordinary product, deposit charge or deposit return.
-
-### Users, roles and themes
-
-| Users | Appearance |
+| Products of a list | Sharing |
 |---|---|
-| ![User management with roles](docs/images/users.png) | ![Theme picker with a live preview](docs/images/appearance.png) |
+| ![Products in the order of the till](docs/images/products.png) | ![Managers and sellers of a list](docs/images/sharing.png) |
 
-Admins manage users, roles and list assignments. The appearance page ships several themes and
-a custom brand palette with a live preview – only the sections a role may see are shown.
-
-### On a phone
-
-| Navigation drawer | Sign in |
+| Phone | |
 |---|---|
-| ![The navigation drawer as an overlay](docs/images/mobile-menu.png) | ![The sign-in screen](docs/images/login.png) |
+| ![The till on a phone](docs/images/phone-till.png) | ![Payment on a phone](docs/images/phone-payment.png) |
 
-On a narrow screen the navigation folds into a drawer. The first sign-in needs the server;
-after that the device stays signed in and keeps working offline.
+## Starting
 
-## Quick start
-
-TapSale is built straight from this repository – the image is not published to a registry, so
-`docker compose … --build` does the work. Everything lives in the container and one volume.
-
-### 1. Run it
-
-```powershell
-$env:TAPSALE_VERSION = "1.0.0-20260819"
-docker compose -f compose.release.yml up --build -d --force-recreate
+```bash
+docker compose up -d                                       # release (branch main, image :latest)
+docker compose -f docker-compose.dev.yml up -d             # development (branch dev, image :nightly), with pgAdmin on 9263
+docker compose -f docker-compose.local.yml up -d --build   # from this folder, with pgAdmin (9263) and Postgres on 9264
 ```
 
-Open **http://localhost:9262**. The very first request opens a **one-time setup wizard**:
-pick a display name, a username, a password (at least 10 characters) and a language. That
-creates the first **Admin** and locks the wizard for good. The `tabsale-data` volume keeps the
-database, the uploads and the session keys, so a container restart never signs anyone out.
+Open **http://localhost:9262** and register: the first account is the administrator. After that the registration is **closed**; an administrator adds accounts
+(*Administration → Users*) or opens it (*Administration → System*).
 
-Without a version the compose file falls back to a `local-…` tag:
+The compose files need no variables. Volumes of a stack: `web-data` (`/data`: the keys of the sessions, the pictures, the connections) and `db-data` (PostgreSQL) – back up
+both. On the internet, put a reverse proxy with https in front (the offline start of the till needs https) and change the password of the database in the compose file.
+The app runs as a user without rights (uid 1654) and checks itself (`/api/health`).
 
-```powershell
-docker compose -f compose.release.yml up --build -d
+### Coming from the TapSale with SQLite
+
+A server that finds the old `tabsale.db` in its data folder and has no account yet takes everything over, once: accounts (with their user name and password until an e-mail
+address is entered in the settings), lists, products with all prices, pictures, shifts and sales. The lists belong to the first administrator; administrators and managers of
+before become managers, the others sellers. The old file is only read.
+
+```bash
+docker compose create web                                                    # makes the volume
+docker run --rm -v tabsale-data:/old:ro -v tapsale_web-data:/data alpine \
+  sh -c "cp -r /old/tabsale.db* /old/uploads /old/theme.json /data/ 2>/dev/null; chown -R 1654:1654 /data"
+docker compose up -d
 ```
 
-### 2. Development stack
+Stop the old container first. A till that still has unsent sales of before sends them when it is opened at the same address and the person signs in.
 
-```powershell
-docker compose -f compose.dev.yml up --build -d --force-recreate
+### Settings (environment)
+
+None is needed.
+
+| Variable | Meaning |
+|---|---|
+| `ConnectionStrings__Default` | PostgreSQL (default in the image: `Host=db;Port=5432;Database=tapsale;Username=tapsale;Password=tapsale`) |
+| `DataDirectory` | the data folder (default `/data`) |
+| `SignIn__PerMinute` | sign-in attempts per address and minute (default 10); an account locks itself for ten minutes after eight wrong passwords |
+| `TAPSALE_ADMIN_PASSWORD` | an installation without a setup: while there is no account, the start makes the administrator with this password (at least 10 characters). Mattiverse sets it |
+| `MAT_API_KEY` | key of the platform API `/api/*` (header `X-Api-Key`) |
+| `MAT_PUBLIC_URL` | the public address (the sign-in of the apps shows it); *Administration → System* shows it read-only then |
+| `MAT_FRAME_ANCESTORS` | origins that may show TapSale in a frame (Mattiverse) |
+| `MATIDENTITY_AUTHORITY`, `_CLIENT_ID`, `_CLIENT_SECRET`, `_INTERNAL_URL` | sign-in through MatIdentity (default client `tapsale`); `/Account/Login?local=1` stays the way in with a password |
+
+## Apps
+
+An app asks for the address of the server and signs in with a code that the person allows in the browser (*Settings → Connected apps*). [docs/APP-API.md](docs/APP-API.md) is
+the contract; [docs/TESTING.md](docs/TESTING.md) says how to get a token for tests. The records, the rules for money, totals, shifts and reports and the cases every port has
+to pass are the package `TapSale.Domain` (NuGet) and `TapSaleFixtures` (Swift, `Package.swift`).
+
+## Developing
+
+.NET 10, ASP.NET Core Razor Pages, EF Core with PostgreSQL, MatUi and MatPlatform. `src/TapSale.Web` is the product, `src/TapSale` the standalone server around it,
+`src/TapSale.CloudModule` the adapter for MatCloud; [CLAUDE.md](CLAUDE.md) explains the parts.
+
+```bash
+dotnet build TapSale.slnx
+dotnet test TapSale.slnx            # TAPSALE_TEST_DB: a PostgreSQL where databases may be created; without it those tests are skipped
+cd tests/e2e && npm ci && node run.mjs http://localhost:9262
 ```
 
-Same port **9262**, its own `tabsale-dev-data` volume and `ASPNETCORE_ENVIRONMENT=Development`.
-Following the project rule, test changes by **rebuilding and redeploying the container**, not
-by relying on host live reload. The convenience script calculates the next nightly version and
-does the same rebuild/redeploy:
-
-```powershell
-./scripts/redeploy-dev.ps1
-```
-
-### After the first sign-in
-
-Work through the admin area in this order:
-
-1. **Sale lists** – create a list and add its categories and products (name, end price, type,
-   icon or image, colour).
-2. **Users** – create the volunteers, give each a role and assign the lists they may use.
-3. **Appearance** – pick a theme or set your own brand colours.
-
-Cash shifts are optional and system-wide: a User opens one with the float and closes it with
-the counted cash; selling without a shift stays possible. The globe/**DE · EN** buttons at the
-bottom of the navigation switch language, and the choice stays with the account.
-
-### Settings that matter
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `ASPNETCORE_HTTP_PORTS` / `ASPNETCORE_URLS` | `http://+:8080` | Port inside the container (mapped to `9262` on the host) |
-| `DataPath` | `/app/data` | Data directory (SQLite, keys, uploads, theme) |
-| `ASPNETCORE_ENVIRONMENT` | `Production` | `Development` for the dev stack |
-| `TAPSALE_VERSION` | `local-<yyyyMMdd>` | Build arg stamped into the app and the image tag |
-
-The container ships a **health check** (a TCP probe on port 8080) so an orchestrator can wait
-for it to come up.
-
-### The `/app/data` volume
-
-```
-/app/data
-├─ tabsale.db     SQLite database
-├─ keys/          DataProtection keys (sessions survive restarts)
-├─ uploads/       product images
-└─ theme.json     appearance / custom brand colours
-```
-
-TapSale does **not** create its own backups. To back up or restore, stop writes and copy the
-whole named volume (`tabsale-data`, or `tabsale-dev-data` for the dev stack) – it holds
-everything needed to bring an installation back exactly as it was.
-
-## How offline works
-
-The first sign-in needs a reachable server; from then on the device is authorised and keeps
-selling with no network at all. Each sale is written to an **IndexedDB queue** with a stable
-token and a per-device id, and pushed to `/api/sales/sync` as soon as the connection returns.
-Because the sync is **idempotent** and prices are **versioned**, a flaky connection can retry
-freely: no sale is lost, none is booked twice, and every line keeps the price it had at the
-moment of sale. Session revocations and role changes are picked up on the next server contact.
-
-## Status
-
-| Milestone | Content | Status |
-|---|---|---|
-| M0 | Foundation: repository, Docker, CI, versioning, data model | ✅ |
-| M1 | Offline sell MVP: PWA, tile/list modes, payment sheet, local storage | ✅ |
-| M2 | Server & security: SQLite, sync, sign-in, sessions, roles | ✅ |
-| M3 | Administration: users, sale lists, products, categories, assignments | ✅ |
-| M4 | Reporting: history, cash shift, CSV export, share | ✅ |
-| M5 | Production hardening: tests, security, backup docs, release | in progress |
-
-The full plan and open decisions live in [AUFGABENLISTE.md](AUFGABENLISTE.md) (German).
-
-## Development
-
-Building and testing happens through the container:
-
-```powershell
-docker compose -f compose.dev.yml up --build -d --force-recreate
-docker compose -f compose.dev.yml logs -f
-```
-
-The unit tests need no container:
-
-```powershell
-dotnet test TapSale.slnx
-```
-
-They cover the money-critical pieces: sale and change calculation, the history queries, the
-category display modes and product-image storage.
-
-## How it is built
-
-- **ASP.NET Core 10** – classic **Razor Pages** for the managed screens plus a small **minimal
-  API** (`/api/sales/sync`, cancellations, cash shifts), **EF Core** on **SQLite**
-- The offline selling surface is **plain JavaScript** (a service worker for the app shell,
-  IndexedDB for the queue) – no framework, no build step
-- Sessions use cookie authentication backed by revocable **`UserSession`** tokens; keys are
-  kept via **DataProtection** so restarts don't sign anyone out
-- Prices live in **`ProductPriceVersion`** rows, cancellations as linked immutable
-  counter-bookings – the audit trail is part of the model, not bolted on
-
-## Branches & versioning
-
-| Branch | Purpose | Version |
-|---|---|---|
-| `main` | Release | `<major>.<minor>.<build>-<yyyyMMdd>` |
-| `dev` | Development | `nightly-<build>-<yyyyMMdd>` |
-| local | – | `local-<yyyyMMdd>` |
-
-The build number comes from the GitHub run number; the CI workflow builds a versioned release
-image (`tapsale:<version>`) on every push to `dev` and `main`. Commits use the locally
-configured author identity.
+`MatUi` and `MatCloud.Modules` come from GitHub Packages (`nuget.config`): set `NUGET_AUTH_TOKEN` to a token with `read:packages`.

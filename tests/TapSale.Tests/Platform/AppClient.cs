@@ -78,7 +78,7 @@ public static class Answers
     {
         var text = await response.Content.ReadAsStringAsync();
         Assert.True(response.StatusCode == status, $"{(int)response.StatusCode} instead of {(int)status}: {text[..Math.Min(text.Length, 600)]}");
-        return JsonSerializer.Deserialize<T>(text, RecordFormat.Options)!;
+        return typeof(T) == typeof(JsonElement) ? JsonSerializer.Deserialize<T>(text)! : JsonSerializer.Deserialize<T>(text, RecordFormat.Options)!;
     }
 
     /// <summary>The answer is this error of the API, with a message.</summary>
