@@ -4,15 +4,15 @@
 
 | What | Where |
 |---|---|
-| Test server (stack `tapsale-test`, from `feature/platform`) | `http://10.10.238.204:14870` (ve-docker-2, in the local network) |
+| Test server: any TapSale with test accounts only | `docker compose -f docker-compose.local.yml up -d --build` → `http://localhost:9262` |
 | Administrator | `admin@example.com` / `Start12345` |
 | A second person, to share with | `kasse@example.com` / `Start12345` |
 
 A token of the device sign-in, without clicking through it (it signs in over HTTP, starts a device sign-in, allows its code like a person, prints `tps_…`):
 
 ```
-node scripts/test-token.mjs http://10.10.238.204:14870 tapsale
-node scripts/test-token.mjs http://10.10.238.204:14870 tapsale-ios --user kasse@example.com --device "Annas iPad"
+node scripts/test-token.mjs http://localhost:9262 tapsale
+node scripts/test-token.mjs http://localhost:9262 tapsale-ios --user kasse@example.com --device "Annas iPad"
 ```
 
 On a fresh server it registers the administrator first, and it creates a `--user` that does not exist yet. Another token for the same person, app and device name replaces
