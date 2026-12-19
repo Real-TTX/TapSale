@@ -1,0 +1,10 @@
+@model bool
+@* The menu of TapSale in MatCloud's switcher (ICloudModule.MenuPartial; the model says whether it is the open one): TapSale's own entries. On MatCloud's other pages it
+   brings TapSale's icons along; on TapSale's own pages its layout does. *@
+@if (!Model)
+{
+    @Html.Raw(TapSale.Hosting.SaleAssets.AppIcons)
+}
+<nav class="mat-nav__scroll" aria-label="@L["Menu.Till"]" data-nav-panel="tapsale" hidden="@(!Model)">
+    <partial name="_TapSaleMenu" />
+</nav>

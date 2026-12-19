@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!-- The adapter of TapSale for MatCloud (MatDesign docs/PRODUCT-MODULES.md): SaleModule : ICloudModule translates MatCloud's accounts, device routes, files and
+       housekeeping into TapSale.Web. It compiles against the contract MatCloud.Modules only (PrivateAssets="all": MatCloud supplies the assembly) and against the product;
+       never MatCloud.Core. Packed with TapSale.Web under one version by the workflow module.yml (tag TapSale.Module/v<version>). -->
+  <PropertyGroup>
+    <RootNamespace>TapSale.CloudModule</RootNamespace>
+    <AssemblyName>TapSale.CloudModule</AssemblyName>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <Version>$(TapSaleModuleVersion)</Version>
+    <InformationalVersion>$(TapSaleModuleVersion)</InformationalVersion>
+    <IsPackable>true</IsPackable>
+    <PackageId>$(AssemblyName)</PackageId>
+    <Description>TapSale as MatCloud's till module: the adapter of TapSale.Web on MatCloud.Modules.</Description>
+    <RepositoryUrl>https://github.com/Real-TTX/TapSale</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MatCloud.Modules" Version="$(MatCloudModulesVersion)" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.AspNetCore.Builder" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.AspNetCore.Routing" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TapSale.Web\TapSale.Web.csproj" />
+  </ItemGroup>
+
+</Project>

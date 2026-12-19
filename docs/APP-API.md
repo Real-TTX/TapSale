@@ -109,4 +109,6 @@ Nothing above changed its meaning; this is what it left open.
 - **A deleted account**: its sales at the lists of others stay, with the seller "Deleted account" / "Gelöschtes Konto" (another id, the same for all of them) and an empty
   `device`. They come in the feed again with new revisions; a client replaces by `id`.
 - **Codes not named above**: 401 `unauthorized` · 413 `too_large` · 507 `storage_full` · 422 `invalid` with `field` `role` or `person` for members.
+- **In MatCloud** the answers before TapSale is reached are MatCloud's own: 401 (the device is signed out), 403 (the app is switched off, or the token belongs to another app)
+  and 507 (the plan is full) carry `{ "message": "…" }` in German without `error`. Go by the status there. `version` of `GET me` is the version of the module.
 - `GET lists` orders lists by name, categories and products by `sortOrder`, then name. `GET wait` with `timeout` above 30 waits 30 s.

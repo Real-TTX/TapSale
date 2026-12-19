@@ -653,7 +653,7 @@ body:has(.payment-dialog[open]) { overflow: hidden; }
 .ts-order { margin: 0; }
 .ts-order .mat-itemlist { overflow: hidden; border-radius: var(--mat-radius-lg); box-shadow: var(--mat-shadow-1); }
 .ts-order .mat-item__row { padding-left: var(--mat-space-3); }
-.ts-order .mat-item__main { flex-direction: column; align-items: flex-start; gap: 0; }
+.ts-order .mat-item__main { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
 [data-app="tapsale"] .mat-card__title { display: flex; align-items: center; gap: var(--mat-space-2); }
 .ts-picture { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mat-space-4); }
 .ts-role { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mat-space-2); margin: 0; }
@@ -679,7 +679,7 @@ body:has(.payment-dialog[open]) { overflow: hidden; }
   .ts-range .mat-field { flex-basis: 0; }
   .ts-period .mat-seg { width: 100%; }
   .ts-period .mat-seg__btn { flex: 1 1 auto; padding-inline: 6px; }
-  .ts-range .mat-btn span { display: none; }
+  .ts-range .mat-btn span, .ts-range .mat-picker__clear { display: none; }
   .ts-bar { display: none; }
 }
 .ts-cell { display: inline-grid; }

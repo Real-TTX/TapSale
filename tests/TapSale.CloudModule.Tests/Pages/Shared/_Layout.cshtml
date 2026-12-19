@@ -1,0 +1,13 @@
+@using Microsoft.AspNetCore.Mvc.Razor
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@* MatCloud's layout in short: its menu with the module's partial, the sections its layout knows. *@
+<!DOCTYPE html>
+<html lang="de">
+<head><title>@ViewData["Title"]</title></head>
+<body data-host="cloud" class="@ViewData["PageClass"]">
+    <partial name="_TapSaleCloudMenu" model="true" />
+    @await RenderSectionAsync("TopActions", required: false)
+    <main>@RenderBody()</main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
