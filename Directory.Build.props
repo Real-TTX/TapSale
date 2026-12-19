@@ -1,7 +1,52 @@
 <Project>
+
   <PropertyGroup>
-    <BuildDate>$([System.DateTime]::UtcNow.ToString('yyyyMMdd'))</BuildDate>
-    <BuildNumber Condition="'$(BuildNumber)' == ''">1</BuildNumber>
-    <AssemblyInformationalVersion Condition="'$(AssemblyInformationalVersion)' == ''">local-$(BuildDate)</AssemblyInformationalVersion>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <Company>Matthias Schmoldt</Company>
+    <Product>TapSale</Product>
+    <Authors>Matthias Schmoldt</Authors>
   </PropertyGroup>
+
+  <!-- Versioning (single source of truth: Major/Minor below). CI overrides Channel / BuildNumber / BuildDate:
+         release : <major>.<minor>.<build>-<date>   e.g. 1.0.42-20261219   (branch main)
+         nightly : nightly-<build>-<date>                                  (branch dev)
+         local   : local-<date>                                            (everything else, the local stack) -->
+  <PropertyGroup>
+    <TapSaleMajor>1</TapSaleMajor>
+    <TapSaleMinor>0</TapSaleMinor>
+
+    <!-- The module MatCloud takes (TapSale.Web + TapSale.CloudModule, one version, workflow module.yml, tag TapSale.Module/v<version>): SemVer of its own. -->
+    <TapSaleModuleVersion>1.0.0</TapSaleModuleVersion>
+
+    <!-- MatCloud's module contract the adapter is built against (GitHub Packages, nuget.config): its major is the one MatCloud checks at the start. -->
+    <MatCloudModulesVersion>1.6.0</MatCloudModulesVersion>
+
+    <!-- MatUi (MatDesign, GitHub Packages, nuget.config): the toolkit's files under /_content/MatUi/ and its Razor helpers (<mat-field>, <mat-buttons>,
+         <mat-table>, <mat-tabs>, _MatToolbar, _MatPager, _MatEmpty, _MatFormSummary). Never copied here: raise this version. -->
+    <MatUiVersion>0.18.1</MatUiVersion>
+
+    <BuildNumber Condition="'$(BuildNumber)' == ''">0</BuildNumber>
+    <Channel Condition="'$(Channel)' == ''">local</Channel>
+    <BuildDate Condition="'$(BuildDate)' == ''">$([System.DateTime]::UtcNow.ToString('yyyyMMdd'))</BuildDate>
+
+    <Version>$(TapSaleMajor).$(TapSaleMinor).$(BuildNumber)</Version>
+    <AssemblyVersion>$(TapSaleMajor).$(TapSaleMinor).0.0</AssemblyVersion>
+    <FileVersion>$(TapSaleMajor).$(TapSaleMinor).0.0</FileVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Channel)' == 'release'">
+    <InformationalVersion>$(TapSaleMajor).$(TapSaleMinor).$(BuildNumber)-$(BuildDate)</InformationalVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Channel)' == 'nightly'">
+    <InformationalVersion>nightly-$(BuildNumber)-$(BuildDate)</InformationalVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Channel)' == 'local'">
+    <InformationalVersion>local-$(BuildDate)</InformationalVersion>
+  </PropertyGroup>
+
 </Project>

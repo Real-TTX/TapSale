@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    TapSale.Domain: the domain of TapSale, once for every app of it – the records of the app API (docs/APP-API.md: sale lists, categories, products with their
+    versions, sales, shifts), money read and written, what a sale comes to and why one is refused, what a shift expects, the reports and the CSV. The server
+    (TapSale.Web) takes it as a project, TapSale for Windows and macOS as the NuGet package TapSale.Domain from GitHub Packages (MatDesign
+    docs/DOMAIN-PACKAGES.md). Pure: no files, no clock, no database, no reflection (trimmable, IsAotCompatible). The fixtures (Fixtures/*.json) are the
+    cases every port must pass: the tests here and TapSale for iPhone and iPad (Swift, the package TapSaleFixtures of Package.swift).
+
+    The version is set here by hand (SemVer): CI (.github/workflows/domain.yml) publishes a version that is not published yet and tags it
+    TapSale.Domain/v<version>; a change of this folder without a new version fails the run.
+  -->
+  <PropertyGroup>
+    <RootNamespace>TapSale.Domain</RootNamespace>
+    <AssemblyName>TapSale.Domain</AssemblyName>
+
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+
+    <IsPackable>true</IsPackable>
+    <PackageId>TapSale.Domain</PackageId>
+    <Description>The domain of TapSale: the records of the app API, money, sales, shifts, reports and CSV.</Description>
+    <RepositoryUrl>https://github.com/Real-TTX/TapSale</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/Real-TTX/TapSale/tree/main/src/TapSale.Domain</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="Fixtures\*.json" Pack="true" PackagePath="fixtures\" />
+  </ItemGroup>
+
+</Project>

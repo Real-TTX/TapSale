@@ -1,0 +1,74 @@
+name: domain
+
+# The package TapSale.Domain (src/TapSale.Domain: the records of the app API, money, sales, shifts, reports, CSV) – one for TapSale's server and TapSale for
+# Windows and macOS (MatDesign docs/DOMAIN-PACKAGES.md). Every run tests it and checks the shared fixtures; a push to dev or main publishes a version that is
+# not published yet to GitHub Packages (nuget.pkg.github.com/Real-TTX) and tags its commit TapSale.Domain/v<version> – the commit TapSale for iPhone and iPad
+# takes the fixtures by (Package.swift). A change of the package without a new <Version> in TapSale.Domain.csproj fails the run: a published version never changes.
+
+on:
+  push:
+    branches: [main, dev]
+    paths: ['src/TapSale.Domain/**', 'tests/TapSale.Domain.Tests/**', 'Package.swift', 'Directory.Build.props', 'global.json', '.github/workflows/domain.yml']
+  pull_request:
+    branches: [main, dev]
+    paths: ['src/TapSale.Domain/**', 'tests/TapSale.Domain.Tests/**', 'Package.swift', 'Directory.Build.props', 'global.json', '.github/workflows/domain.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the tag of a published version
+  packages: write   # GitHub Packages
+
+jobs:
+  domain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test (with the fixtures)
+        run: dotnet test tests/TapSale.Domain.Tests -c Release --logger GitHubActions
+
+      - name: Pack
+        run: dotnet pack src/TapSale.Domain/TapSale.Domain.csproj -c Release -o out
+
+      - name: Version
+        id: ver
+        shell: bash
+        run: |
+          v=$(dotnet msbuild src/TapSale.Domain/TapSale.Domain.csproj -getProperty:Version | tr -d '[:space:]')
+          tag="TapSale.Domain/v$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            if git diff --quiet "$tag" HEAD -- src/TapSale.Domain Package.swift; then
+              echo "published=yes" >> "$GITHUB_OUTPUT"
+              echo "TapSale.Domain $v is published and unchanged."
+            else
+              echo "::error::src/TapSale.Domain changed since $tag: raise <Version> in TapSale.Domain.csproj (a published version never changes)."
+              exit 1
+            fi
+          else
+            echo "published=no" >> "$GITHUB_OUTPUT"
+          fi
+          printf '### TapSale.Domain\n\n- version: `%s`\n' "$v" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish to GitHub Packages and tag
+        if: github.event_name != 'pull_request' && steps.ver.outputs.published == 'no'
+        shell: bash
+        run: |
+          dotnet nuget push "out/TapSale.Domain.${{ steps.ver.outputs.version }}.nupkg" \
+            --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
+            --api-key "${{ secrets.GITHUB_TOKEN }}" --skip-duplicate
+          git tag "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA"
+          git push origin "refs/tags/${{ steps.ver.outputs.tag }}"
+          printf -- '- published, tag `%s` (%s)\n' "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TapSale.Domain
+          path: out/*.nupkg

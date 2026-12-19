@@ -1,0 +1,1207 @@
+{
+  "about": "What a sale comes to (TapSale.Domain SaleRules, ShiftRules). \"versions\": the versions of the list; \"now\": the clock of who computes. \"sales\": a SaleInput and the answer: \"error\" (docs/APP-API.md, Refusals), or lines, total, cash taken (none when the total is 0 or less) and change. \"shifts\": whether a sale may name a shift (a minute of grace at a closed one). \"cancellations\": the opposite sale. \"cancellationShifts\": the shift a cancellation counts in, from the shift of the sale and the open one of the person who cancels. \"expected\": the cash of a drawer from the opening cash and the totals of its sales, and counted minus expected. Written by TapSale's tests; every port must give the same answers.",
+  "now": "2026-06-20T18:00:00.000Z",
+  "versions": [
+    {
+      "id": "00000000-0000-4000-8000-000000000110",
+      "productId": "00000000-0000-4000-8000-000000000010",
+      "name": "Cola 0,5 l",
+      "priceCents": 250,
+      "kind": "product"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000111",
+      "productId": "00000000-0000-4000-8000-000000000010",
+      "name": "Cola 0,5 l",
+      "priceCents": 300,
+      "kind": "product"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000120",
+      "productId": "00000000-0000-4000-8000-000000000011",
+      "name": "Bratwurst",
+      "priceCents": 350,
+      "kind": "product"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000130",
+      "productId": "00000000-0000-4000-8000-000000000012",
+      "name": "Becherpfand",
+      "priceCents": 200,
+      "kind": "depositCharge"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000140",
+      "productId": "00000000-0000-4000-8000-000000000013",
+      "name": "Becher zurück",
+      "priceCents": 200,
+      "kind": "depositReturn"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000150",
+      "productId": "00000000-0000-4000-8000-000000000014",
+      "name": "Leitungswasser",
+      "priceCents": 0,
+      "kind": "product"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000160",
+      "productId": "00000000-0000-4000-8000-000000000015",
+      "name": "=1+1;\"Bier\"",
+      "priceCents": 400,
+      "kind": "product"
+    }
+  ],
+  "sales": [
+    {
+      "name": "two colas and a sausage, ten euros given",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 850,
+        "tenderedCents": 1000,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000110",
+            "quantity": 2
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "quantity": 1
+          }
+        ]
+      },
+      "expect": {
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000110",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "quantity": 2,
+            "totalCents": 500
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "name": "Bratwurst",
+            "kind": "product",
+            "priceCents": 350,
+            "quantity": 1,
+            "totalCents": 350
+          }
+        ],
+        "totalCents": 850,
+        "tenderedCents": 1000,
+        "changeCents": 150
+      }
+    },
+    {
+      "name": "the same product in two versions",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 550,
+        "tenderedCents": 550,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000110",
+            "quantity": 1
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000111",
+            "quantity": 1
+          }
+        ]
+      },
+      "expect": {
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000110",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "quantity": 1,
+            "totalCents": 250
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000111",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 300,
+            "quantity": 1,
+            "totalCents": 300
+          }
+        ],
+        "totalCents": 550,
+        "tenderedCents": 550,
+        "changeCents": 0
+      }
+    },
+    {
+      "name": "a deposit charged and one returned",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 250,
+        "tenderedCents": 300,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000110",
+            "quantity": 1
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000012",
+            "versionId": "00000000-0000-4000-8000-000000000130",
+            "quantity": 1
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000013",
+            "versionId": "00000000-0000-4000-8000-000000000140",
+            "quantity": 1
+          }
+        ]
+      },
+      "expect": {
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000110",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "quantity": 1,
+            "totalCents": 250
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000012",
+            "versionId": "00000000-0000-4000-8000-000000000130",
+            "name": "Becherpfand",
+            "kind": "depositCharge",
+            "priceCents": 200,
+            "quantity": 1,
+            "totalCents": 200
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000013",
+            "versionId": "00000000-0000-4000-8000-000000000140",
+            "name": "Becher zurück",
+            "kind": "depositReturn",
+            "priceCents": 200,
+            "quantity": 1,
+            "totalCents": -200
+          }
+        ],
+        "totalCents": 250,
+        "tenderedCents": 300,
+        "changeCents": 50
+      }
+    },
+    {
+      "name": "more deposit returned than bought: a payout, the cash sent is dropped",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": -150,
+        "tenderedCents": 1000,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000110",
+            "quantity": 1
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000013",
+            "versionId": "00000000-0000-4000-8000-000000000140",
+            "quantity": 2
+          }
+        ]
+      },
+      "expect": {
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000110",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "quantity": 1,
+            "totalCents": 250
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000013",
+            "versionId": "00000000-0000-4000-8000-000000000140",
+            "name": "Becher zurück",
+            "kind": "depositReturn",
+            "priceCents": 200,
+            "quantity": 2,
+            "totalCents": -400
+          }
+        ],
+        "totalCents": -150,
+        "tenderedCents": null,
+        "changeCents": null
+      }
+    },
+    {
+      "name": "a total of zero takes no cash",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 0,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000014",
+            "versionId": "00000000-0000-4000-8000-000000000150",
+            "quantity": 3
+          }
+        ]
+      },
+      "expect": {
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000014",
+            "versionId": "00000000-0000-4000-8000-000000000150",
+            "name": "Leitungswasser",
+            "kind": "product",
+            "priceCents": 0,
+            "quantity": 3,
+            "totalCents": 0
+          }
+        ],
+        "totalCents": 0,
+        "tenderedCents": null,
+        "changeCents": null
+      }
+    },
+    {
+      "name": "999 of one",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000006",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 349650,
+        "tenderedCents": 349650,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "quantity": 999
+          }
+        ]
+      },
+      "expect": {
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "name": "Bratwurst",
+            "kind": "product",
+            "priceCents": 350,
+            "quantity": 999,
+            "totalCents": 349650
+          }
+        ],
+        "totalCents": 349650,
+        "tenderedCents": 349650,
+        "changeCents": 0
+      }
+    },
+    {
+      "name": "a sale of a shift",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "shiftId": "00000000-0000-4000-8000-000000000201",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 350,
+        "tenderedCents": 350,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "quantity": 1
+          }
+        ]
+      },
+      "expect": {
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "name": "Bratwurst",
+            "kind": "product",
+            "priceCents": 350,
+            "quantity": 1,
+            "totalCents": 350
+          }
+        ],
+        "totalCents": 350,
+        "tenderedCents": 350,
+        "changeCents": 0
+      }
+    },
+    {
+      "name": "a moment a day ahead",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-21T18:00:00.000Z",
+        "totalCents": 350,
+        "tenderedCents": 350,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "quantity": 1
+          }
+        ]
+      },
+      "expect": {
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "name": "Bratwurst",
+            "kind": "product",
+            "priceCents": 350,
+            "quantity": 1,
+            "totalCents": 350
+          }
+        ],
+        "totalCents": 350,
+        "tenderedCents": 350,
+        "changeCents": 0
+      }
+    },
+    {
+      "name": "more than a day ahead",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000009",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-21T18:00:00.001Z",
+        "totalCents": 350,
+        "tenderedCents": 350,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "quantity": 1
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "an empty id",
+      "input": {
+        "id": "00000000-0000-0000-0000-000000000000",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 350,
+        "tenderedCents": 350,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "quantity": 1
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "no lines",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000010",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 0,
+        "lines": []
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "a quantity of zero",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 0,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "quantity": 0
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "a quantity below zero",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000012",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": -350,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "quantity": -1
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "a quantity of 1000",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000013",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 350000,
+        "tenderedCents": 350000,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "quantity": 1000
+          }
+        ]
+      },
+      "expect": {
+        "error": "invalid"
+      }
+    },
+    {
+      "name": "a version nobody knows",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000014",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 350,
+        "tenderedCents": 350,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000999",
+            "quantity": 1
+          }
+        ]
+      },
+      "expect": {
+        "error": "product_unknown"
+      }
+    },
+    {
+      "name": "the version of another product",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000015",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 350,
+        "tenderedCents": 350,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "quantity": 1
+          }
+        ]
+      },
+      "expect": {
+        "error": "product_unknown"
+      }
+    },
+    {
+      "name": "another total than the prices come to",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000016",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 300,
+        "tenderedCents": 350,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "quantity": 1
+          }
+        ]
+      },
+      "expect": {
+        "error": "total_mismatch"
+      }
+    },
+    {
+      "name": "less cash than the total",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000017",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 350,
+        "tenderedCents": 349,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "quantity": 1
+          }
+        ]
+      },
+      "expect": {
+        "error": "insufficient_cash"
+      }
+    },
+    {
+      "name": "no cash for a sale that costs something",
+      "input": {
+        "id": "00000000-0000-4000-8000-000000000018",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "soldAt": "2026-06-20T17:00:00.000Z",
+        "totalCents": 350,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "quantity": 1
+          }
+        ]
+      },
+      "expect": {
+        "error": "insufficient_cash"
+      }
+    }
+  ],
+  "shifts": [
+    {
+      "name": "in the open shift",
+      "shift": {
+        "id": "00000000-0000-4000-8000-000000000202",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "openingCents": 5000,
+        "openedAt": "2026-06-20T16:00:00.000Z",
+        "revision": 3
+      },
+      "listId": "00000000-0000-4000-8000-000000000001",
+      "sellerId": "12",
+      "soldAt": "2026-06-20T17:00:00.000Z",
+      "fits": true
+    },
+    {
+      "name": "an open shift takes a sale of any moment",
+      "shift": {
+        "id": "00000000-0000-4000-8000-000000000202",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "openingCents": 5000,
+        "openedAt": "2026-06-20T16:00:00.000Z",
+        "revision": 3
+      },
+      "listId": "00000000-0000-4000-8000-000000000001",
+      "sellerId": "12",
+      "soldAt": "2026-06-20T10:00:00.000Z",
+      "fits": true
+    },
+    {
+      "name": "sold while the shift was open, sent after it was closed",
+      "shift": {
+        "id": "00000000-0000-4000-8000-000000000201",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "name": "Samstag, Abend",
+        "openingCents": 10000,
+        "openedAt": "2026-06-20T15:00:00.000Z",
+        "closedAt": "2026-06-20T23:30:00.000Z",
+        "countedCents": 11200,
+        "revision": 20
+      },
+      "listId": "00000000-0000-4000-8000-000000000001",
+      "sellerId": "7",
+      "soldAt": "2026-06-20T22:00:00.000Z",
+      "fits": true
+    },
+    {
+      "name": "sold after it was closed",
+      "shift": {
+        "id": "00000000-0000-4000-8000-000000000201",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "name": "Samstag, Abend",
+        "openingCents": 10000,
+        "openedAt": "2026-06-20T15:00:00.000Z",
+        "closedAt": "2026-06-20T23:30:00.000Z",
+        "countedCents": 11200,
+        "revision": 20
+      },
+      "listId": "00000000-0000-4000-8000-000000000001",
+      "sellerId": "7",
+      "soldAt": "2026-06-21T09:00:00.000Z",
+      "fits": false
+    },
+    {
+      "name": "a minute of grace",
+      "shift": {
+        "id": "00000000-0000-4000-8000-000000000201",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "name": "Samstag, Abend",
+        "openingCents": 10000,
+        "openedAt": "2026-06-20T15:00:00.000Z",
+        "closedAt": "2026-06-20T23:30:00.000Z",
+        "countedCents": 11200,
+        "revision": 20
+      },
+      "listId": "00000000-0000-4000-8000-000000000001",
+      "sellerId": "7",
+      "soldAt": "2026-06-20T23:31:00.000Z",
+      "fits": true
+    },
+    {
+      "name": "sold before it was opened",
+      "shift": {
+        "id": "00000000-0000-4000-8000-000000000201",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "name": "Samstag, Abend",
+        "openingCents": 10000,
+        "openedAt": "2026-06-20T15:00:00.000Z",
+        "closedAt": "2026-06-20T23:30:00.000Z",
+        "countedCents": 11200,
+        "revision": 20
+      },
+      "listId": "00000000-0000-4000-8000-000000000001",
+      "sellerId": "7",
+      "soldAt": "2026-06-20T14:00:00.000Z",
+      "fits": false
+    },
+    {
+      "name": "the shift of somebody else",
+      "shift": {
+        "id": "00000000-0000-4000-8000-000000000201",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "name": "Samstag, Abend",
+        "openingCents": 10000,
+        "openedAt": "2026-06-20T15:00:00.000Z",
+        "closedAt": "2026-06-20T23:30:00.000Z",
+        "countedCents": 11200,
+        "revision": 20
+      },
+      "listId": "00000000-0000-4000-8000-000000000001",
+      "sellerId": "12",
+      "soldAt": "2026-06-20T22:00:00.000Z",
+      "fits": false
+    },
+    {
+      "name": "the shift of another list",
+      "shift": {
+        "id": "00000000-0000-4000-8000-000000000201",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "name": "Samstag, Abend",
+        "openingCents": 10000,
+        "openedAt": "2026-06-20T15:00:00.000Z",
+        "closedAt": "2026-06-20T23:30:00.000Z",
+        "countedCents": 11200,
+        "revision": 20
+      },
+      "listId": "00000000-0000-4000-8000-000000000002",
+      "sellerId": "7",
+      "soldAt": "2026-06-20T22:00:00.000Z",
+      "fits": false
+    }
+  ],
+  "cancellations": [
+    {
+      "original": {
+        "id": "00000000-0000-4000-8000-000000000301",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "shiftId": "00000000-0000-4000-8000-000000000201",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T15:10:00.000Z",
+        "recordedAt": "2026-06-20T15:10:02.000Z",
+        "totalCents": 850,
+        "tenderedCents": 1000,
+        "changeCents": 150,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000110",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "quantity": 2,
+            "totalCents": 500
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "name": "Bratwurst",
+            "kind": "product",
+            "priceCents": 350,
+            "quantity": 1,
+            "totalCents": 350
+          }
+        ],
+        "revision": 1
+      },
+      "id": "00000000-0000-4000-8000-000000000400",
+      "by": {
+        "id": "12",
+        "name": "Ben"
+      },
+      "device": "Web",
+      "cancelledAt": "2026-06-20T18:00:00.000Z",
+      "expect": {
+        "id": "00000000-0000-4000-8000-000000000400",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "kind": "cancellation",
+        "originalId": "00000000-0000-4000-8000-000000000301",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "device": "Web",
+        "soldAt": "2026-06-20T18:00:00.000Z",
+        "recordedAt": "2026-06-20T18:00:00.000Z",
+        "totalCents": -850,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000110",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "quantity": 2,
+            "totalCents": -500
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000011",
+            "versionId": "00000000-0000-4000-8000-000000000120",
+            "name": "Bratwurst",
+            "kind": "product",
+            "priceCents": 350,
+            "quantity": 1,
+            "totalCents": -350
+          }
+        ],
+        "revision": 0
+      }
+    },
+    {
+      "original": {
+        "id": "00000000-0000-4000-8000-000000000302",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "shiftId": "00000000-0000-4000-8000-000000000202",
+        "kind": "sale",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "device": "iPhone von Ben",
+        "soldAt": "2026-06-20T16:20:00.000Z",
+        "recordedAt": "2026-06-20T16:20:02.000Z",
+        "totalCents": 450,
+        "tenderedCents": 500,
+        "changeCents": 50,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000110",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "quantity": 1,
+            "totalCents": 250
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000012",
+            "versionId": "00000000-0000-4000-8000-000000000130",
+            "name": "Becherpfand",
+            "kind": "depositCharge",
+            "priceCents": 200,
+            "quantity": 1,
+            "totalCents": 200
+          }
+        ],
+        "revision": 4
+      },
+      "id": "00000000-0000-4000-8000-000000000400",
+      "by": {
+        "id": "12",
+        "name": "Ben"
+      },
+      "device": "Web",
+      "cancelledAt": "2026-06-20T18:00:00.000Z",
+      "expect": {
+        "id": "00000000-0000-4000-8000-000000000400",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "kind": "cancellation",
+        "originalId": "00000000-0000-4000-8000-000000000302",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "device": "Web",
+        "soldAt": "2026-06-20T18:00:00.000Z",
+        "recordedAt": "2026-06-20T18:00:00.000Z",
+        "totalCents": -450,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000110",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "quantity": 1,
+            "totalCents": -250
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000012",
+            "versionId": "00000000-0000-4000-8000-000000000130",
+            "name": "Becherpfand",
+            "kind": "depositCharge",
+            "priceCents": 200,
+            "quantity": 1,
+            "totalCents": -200
+          }
+        ],
+        "revision": 0
+      }
+    },
+    {
+      "original": {
+        "id": "00000000-0000-4000-8000-000000000303",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "shiftId": "00000000-0000-4000-8000-000000000201",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T18:00:00.000Z",
+        "recordedAt": "2026-06-20T18:00:02.000Z",
+        "totalCents": 300,
+        "tenderedCents": 300,
+        "changeCents": 0,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000111",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 300,
+            "quantity": 1,
+            "totalCents": 300
+          }
+        ],
+        "revision": 5
+      },
+      "id": "00000000-0000-4000-8000-000000000400",
+      "by": {
+        "id": "12",
+        "name": "Ben"
+      },
+      "device": "Web",
+      "cancelledAt": "2026-06-20T18:00:00.000Z",
+      "expect": {
+        "id": "00000000-0000-4000-8000-000000000400",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "kind": "cancellation",
+        "originalId": "00000000-0000-4000-8000-000000000303",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "device": "Web",
+        "soldAt": "2026-06-20T18:00:00.000Z",
+        "recordedAt": "2026-06-20T18:00:00.000Z",
+        "totalCents": -300,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000010",
+            "versionId": "00000000-0000-4000-8000-000000000111",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 300,
+            "quantity": 1,
+            "totalCents": -300
+          }
+        ],
+        "revision": 0
+      }
+    },
+    {
+      "original": {
+        "id": "00000000-0000-4000-8000-000000000304",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "shiftId": "00000000-0000-4000-8000-000000000201",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T21:59:59.999Z",
+        "recordedAt": "2026-06-20T22:00:01.999Z",
+        "totalCents": -200,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000013",
+            "versionId": "00000000-0000-4000-8000-000000000140",
+            "name": "Becher zurück",
+            "kind": "depositReturn",
+            "priceCents": 200,
+            "quantity": 1,
+            "totalCents": -200
+          }
+        ],
+        "revision": 6
+      },
+      "id": "00000000-0000-4000-8000-000000000400",
+      "by": {
+        "id": "12",
+        "name": "Ben"
+      },
+      "device": "Web",
+      "cancelledAt": "2026-06-20T18:00:00.000Z",
+      "expect": {
+        "id": "00000000-0000-4000-8000-000000000400",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "kind": "cancellation",
+        "originalId": "00000000-0000-4000-8000-000000000304",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "device": "Web",
+        "soldAt": "2026-06-20T18:00:00.000Z",
+        "recordedAt": "2026-06-20T18:00:00.000Z",
+        "totalCents": 200,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000013",
+            "versionId": "00000000-0000-4000-8000-000000000140",
+            "name": "Becher zurück",
+            "kind": "depositReturn",
+            "priceCents": 200,
+            "quantity": 1,
+            "totalCents": 200
+          }
+        ],
+        "revision": 0
+      }
+    }
+  ],
+  "cancellationShifts": [
+    {
+      "name": "the shift of the sale is open",
+      "originalShift": {
+        "id": "00000000-0000-4000-8000-000000000202",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "openingCents": 5000,
+        "openedAt": "2026-06-20T16:00:00.000Z",
+        "revision": 3
+      },
+      "ownOpenShift": null,
+      "expect": "00000000-0000-4000-8000-000000000202"
+    },
+    {
+      "name": "the shift of the sale is open, the person has one too",
+      "originalShift": {
+        "id": "00000000-0000-4000-8000-000000000202",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "openingCents": 5000,
+        "openedAt": "2026-06-20T16:00:00.000Z",
+        "revision": 3
+      },
+      "ownOpenShift": {
+        "id": "00000000-0000-4000-8000-000000000250",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "openingCents": 5000,
+        "openedAt": "2026-06-20T16:00:00.000Z",
+        "revision": 3
+      },
+      "expect": "00000000-0000-4000-8000-000000000202"
+    },
+    {
+      "name": "the shift of the sale is closed, the person has an open one",
+      "originalShift": {
+        "id": "00000000-0000-4000-8000-000000000201",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "name": "Samstag, Abend",
+        "openingCents": 10000,
+        "openedAt": "2026-06-20T15:00:00.000Z",
+        "closedAt": "2026-06-20T23:30:00.000Z",
+        "countedCents": 11200,
+        "revision": 20
+      },
+      "ownOpenShift": {
+        "id": "00000000-0000-4000-8000-000000000202",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "openingCents": 5000,
+        "openedAt": "2026-06-20T16:00:00.000Z",
+        "revision": 3
+      },
+      "expect": "00000000-0000-4000-8000-000000000202"
+    },
+    {
+      "name": "the shift of the sale is closed, the person has none",
+      "originalShift": {
+        "id": "00000000-0000-4000-8000-000000000201",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "name": "Samstag, Abend",
+        "openingCents": 10000,
+        "openedAt": "2026-06-20T15:00:00.000Z",
+        "closedAt": "2026-06-20T23:30:00.000Z",
+        "countedCents": 11200,
+        "revision": 20
+      },
+      "ownOpenShift": null,
+      "expect": null
+    },
+    {
+      "name": "the sale had no shift, the person has an open one",
+      "originalShift": null,
+      "ownOpenShift": {
+        "id": "00000000-0000-4000-8000-000000000202",
+        "listId": "00000000-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "openingCents": 5000,
+        "openedAt": "2026-06-20T16:00:00.000Z",
+        "revision": 3
+      },
+      "expect": "00000000-0000-4000-8000-000000000202"
+    },
+    {
+      "name": "no shift at all",
+      "originalShift": null,
+      "ownOpenShift": null,
+      "expect": null
+    }
+  ],
+  "expected": [
+    {
+      "openingCents": 10000,
+      "totals": [
+        850,
+        300,
+        -200,
+        700
+      ],
+      "expectedCents": 11650,
+      "countedCents": 11200,
+      "differenceCents": -450
+    },
+    {
+      "openingCents": 0,
+      "totals": [],
+      "expectedCents": 0,
+      "countedCents": 0,
+      "differenceCents": 0
+    },
+    {
+      "openingCents": 5000,
+      "totals": [
+        450,
+        -450
+      ],
+      "expectedCents": 5000,
+      "countedCents": null,
+      "differenceCents": null
+    },
+    {
+      "openingCents": 5000,
+      "totals": [
+        -6000
+      ],
+      "expectedCents": -1000,
+      "countedCents": -1000,
+      "differenceCents": 0
+    }
+  ]
+}

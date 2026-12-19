@@ -1,0 +1,324 @@
+{
+  "about": "Amounts of TapSale (TapSale.Domain Money), whole cents. \"parse\": a text as a person types it and its cents, null when it is no amount. \"format\": cents for people (\"de\", \"en\": the space before the sign is U+00A0) and as they are typed (\"plainDe\", \"plainEn\"). Written by TapSale's tests; every port must give the same answers.",
+  "parse": [
+    {
+      "text": "3",
+      "cents": 300
+    },
+    {
+      "text": "3,50",
+      "cents": 350
+    },
+    {
+      "text": "3.50",
+      "cents": 350
+    },
+    {
+      "text": "3,5",
+      "cents": 350
+    },
+    {
+      "text": "3.5",
+      "cents": 350
+    },
+    {
+      "text": "3,",
+      "cents": 300
+    },
+    {
+      "text": "3.",
+      "cents": 300
+    },
+    {
+      "text": ",5",
+      "cents": 50
+    },
+    {
+      "text": ".5",
+      "cents": 50
+    },
+    {
+      "text": "0,05",
+      "cents": 5
+    },
+    {
+      "text": "0",
+      "cents": 0
+    },
+    {
+      "text": "00",
+      "cents": 0
+    },
+    {
+      "text": "007,10",
+      "cents": 710
+    },
+    {
+      "text": "3,50 €",
+      "cents": 350
+    },
+    {
+      "text": "€3.50",
+      "cents": 350
+    },
+    {
+      "text": "€ 3,50",
+      "cents": 350
+    },
+    {
+      "text": "EUR 3.50",
+      "cents": 350
+    },
+    {
+      "text": "3.50 eur",
+      "cents": 350
+    },
+    {
+      "text": "1.234,56",
+      "cents": 123456
+    },
+    {
+      "text": "1,234.56",
+      "cents": 123456
+    },
+    {
+      "text": "1 234,56",
+      "cents": 123456
+    },
+    {
+      "text": "1\u00A0234,56",
+      "cents": 123456
+    },
+    {
+      "text": "1'234.56",
+      "cents": 123456
+    },
+    {
+      "text": "1’234.56",
+      "cents": 123456
+    },
+    {
+      "text": "1.234.567",
+      "cents": 123456700
+    },
+    {
+      "text": "1,234,567",
+      "cents": 123456700
+    },
+    {
+      "text": "12.345.678,9",
+      "cents": 1234567890
+    },
+    {
+      "text": "-2,00",
+      "cents": -200
+    },
+    {
+      "text": "−2.00",
+      "cents": -200
+    },
+    {
+      "text": "+2",
+      "cents": 200
+    },
+    {
+      "text": "- 2",
+      "cents": -200
+    },
+    {
+      "text": "1.234",
+      "cents": null
+    },
+    {
+      "text": "1,234",
+      "cents": null
+    },
+    {
+      "text": "3,505",
+      "cents": null
+    },
+    {
+      "text": "0.001",
+      "cents": null
+    },
+    {
+      "text": "1.23.45",
+      "cents": null
+    },
+    {
+      "text": "1.2345,00",
+      "cents": null
+    },
+    {
+      "text": "1,234,5",
+      "cents": null
+    },
+    {
+      "text": "3,50,10",
+      "cents": null
+    },
+    {
+      "text": "1.234.56",
+      "cents": null
+    },
+    {
+      "text": "--3",
+      "cents": null
+    },
+    {
+      "text": "3-",
+      "cents": null
+    },
+    {
+      "text": "1e3",
+      "cents": null
+    },
+    {
+      "text": "abc",
+      "cents": null
+    },
+    {
+      "text": "",
+      "cents": null
+    },
+    {
+      "text": " ",
+      "cents": null
+    },
+    {
+      "text": "€",
+      "cents": null
+    },
+    {
+      "text": ",",
+      "cents": null
+    },
+    {
+      "text": "-",
+      "cents": null
+    },
+    {
+      "text": "12a",
+      "cents": null
+    },
+    {
+      "text": "9999999999999",
+      "cents": 999999999999900
+    },
+    {
+      "text": "99999999999999",
+      "cents": null
+    },
+    {
+      "text": "0001234,5",
+      "cents": 123450
+    }
+  ],
+  "format": [
+    {
+      "cents": 0,
+      "de": "0,00\u00A0€",
+      "en": "€0.00",
+      "plainDe": "0,00",
+      "plainEn": "0.00"
+    },
+    {
+      "cents": 5,
+      "de": "0,05\u00A0€",
+      "en": "€0.05",
+      "plainDe": "0,05",
+      "plainEn": "0.05"
+    },
+    {
+      "cents": 50,
+      "de": "0,50\u00A0€",
+      "en": "€0.50",
+      "plainDe": "0,50",
+      "plainEn": "0.50"
+    },
+    {
+      "cents": 99,
+      "de": "0,99\u00A0€",
+      "en": "€0.99",
+      "plainDe": "0,99",
+      "plainEn": "0.99"
+    },
+    {
+      "cents": 100,
+      "de": "1,00\u00A0€",
+      "en": "€1.00",
+      "plainDe": "1,00",
+      "plainEn": "1.00"
+    },
+    {
+      "cents": 350,
+      "de": "3,50\u00A0€",
+      "en": "€3.50",
+      "plainDe": "3,50",
+      "plainEn": "3.50"
+    },
+    {
+      "cents": 1000,
+      "de": "10,00\u00A0€",
+      "en": "€10.00",
+      "plainDe": "10,00",
+      "plainEn": "10.00"
+    },
+    {
+      "cents": 99999,
+      "de": "999,99\u00A0€",
+      "en": "€999.99",
+      "plainDe": "999,99",
+      "plainEn": "999.99"
+    },
+    {
+      "cents": 100000,
+      "de": "1.000,00\u00A0€",
+      "en": "€1,000.00",
+      "plainDe": "1000,00",
+      "plainEn": "1000.00"
+    },
+    {
+      "cents": 123456,
+      "de": "1.234,56\u00A0€",
+      "en": "€1,234.56",
+      "plainDe": "1234,56",
+      "plainEn": "1234.56"
+    },
+    {
+      "cents": 100000000,
+      "de": "1.000.000,00\u00A0€",
+      "en": "€1,000,000.00",
+      "plainDe": "1000000,00",
+      "plainEn": "1000000.00"
+    },
+    {
+      "cents": 123456789,
+      "de": "1.234.567,89\u00A0€",
+      "en": "€1,234,567.89",
+      "plainDe": "1234567,89",
+      "plainEn": "1234567.89"
+    },
+    {
+      "cents": -1,
+      "de": "-0,01\u00A0€",
+      "en": "-€0.01",
+      "plainDe": "-0,01",
+      "plainEn": "-0.01"
+    },
+    {
+      "cents": -200,
+      "de": "-2,00\u00A0€",
+      "en": "-€2.00",
+      "plainDe": "-2,00",
+      "plainEn": "-2.00"
+    },
+    {
+      "cents": -123456,
+      "de": "-1.234,56\u00A0€",
+      "en": "-€1,234.56",
+      "plainDe": "-1234,56",
+      "plainEn": "-1234.56"
+    }
+  ]
+}

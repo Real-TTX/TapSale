@@ -1,8 +1,8 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/TapSale.Web/TapSale.Web.csproj" />
+    <Project Path="src/TapSale.Domain/TapSale.Domain.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/TapSale.Tests/TapSale.Tests.csproj" />
+    <Project Path="tests/TapSale.Domain.Tests/TapSale.Domain.Tests.csproj" />
   </Folder>
 </Solution>
