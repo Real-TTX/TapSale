@@ -78,7 +78,7 @@ public sealed class AccountTests(TapSaleFactory factory) : IClassFixture<TapSale
     public async Task Too_many_wrong_passwords_lock_the_account()
     {
         var user = await AddAsync(Mail("udo"));
-        for (var i = 0; i < AccountService.MaxFailures; i++)
+        for (var i = 0; i < 8; i++) // said here, not taken from the code: a higher number there has to be noticed
         {
             Assert.Null((await WithAsync(s => s.GetRequiredService<AccountService>().SignInAsync(user.Email, "wrong"))).User);
         }
