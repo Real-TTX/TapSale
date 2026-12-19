@@ -77,6 +77,7 @@ public static class SaleRules
                 Name = v.Name,
                 Kind = v.Kind,
                 PriceCents = v.PriceCents,
+                TaxRate = v.TaxRate,
                 Quantity = line.Quantity,
                 TotalCents = LineTotal(v.Kind, v.PriceCents, line.Quantity),
             });

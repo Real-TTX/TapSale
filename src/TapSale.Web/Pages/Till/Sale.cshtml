@@ -16,6 +16,7 @@
             <button type="button" id="saleListOpen" class="list-switch" aria-haspopup="dialog" aria-controls="saleListDialog" disabled><span id="saleListName">@L["Till.NoList"]</span><b aria-hidden="true">@Ui.Icon("chevron-down")</b></button>
         </div>
         <div class="sale-controls">
+            <button type="button" id="lastReceipt" class="ts-last-receipt" hidden aria-haspopup="dialog">@Ui.Icon("receipt")<span>@L["Receipt.Paper"]</span></button>
             <button type="button" id="refusedOpen" class="ts-refused" hidden aria-haspopup="dialog">@Ui.Icon("alert")<span id="refusedCount"></span></button>
             <div class="view-switch" role="group" aria-label="@L["Till.View"]"><button type="button" data-view="tiles" aria-pressed="true"><span>@L["Till.Tiles"]</span></button><button type="button" data-view="list" aria-pressed="false"><span>@L["Till.List"]</span></button></div>
             <button type="button" id="restaurantToggle" class="restaurant-toggle" aria-pressed="false" title="@L["Till.Restaurant.Help"]"><span>@L["Till.Restaurant"]</span></button>
@@ -39,6 +40,7 @@
                 <a data-manager hidden class="mat-btn mat-btn--primary" id="tillAddProduct" data-href="@Url.Page("/Till/Product", new { listId = Guid.Empty, id = (Guid?)null })">@Ui.Icon("plus")<span>@L["Products.New"]</span></a>
             </div>
             <div id="productGrid" class="product-grid tiles"></div>
+            <p id="scanState" class="mat-sr-only" role="status"></p>
         </section>
         <aside class="order-panel" aria-label="@L["Till.Order"]">
             <header class="order-panel-head"><div><p class="eyebrow">@L["Till.Ticket"]</p><h2>@L["Till.Order"]</h2></div><div class="order-panel-actions"><span id="orderCount" class="mat-pill mat-pill--accent"></span><button type="button" class="cart-reset cart-reset-order" data-reset-cart disabled aria-label="@L["Till.Reset"]">@Ui.Icon("trash")<span>@L["Till.Reset.Short"]</span></button></div></header>
@@ -79,6 +81,14 @@
     <footer class="payment-actions"><div id="paymentChange" class="change-box"><span>@L["Till.Change"]</span><strong id="changeTotal" aria-live="polite">@zero</strong></div><button type="button" id="completeSale" class="mat-btn mat-btn--primary btn-complete" disabled><span>@L["Till.Complete"]</span></button></footer>
 </dialog>
 
+<dialog id="receiptDialog" class="sale-list-dialog ts-receipt-dialog" aria-labelledby="receiptDialogTitle">
+    <form method="dialog"><button class="dialog-close" value="cancel" aria-label="@L["Common.Dialog.Close"]">@Ui.Icon("x")</button></form>
+    <header class="list-picker-head"><h2 id="receiptDialogTitle">@L["Receipt.Last"]</h2></header>
+    <div id="receiptPaper" class="ts-receipt"></div>
+    <label class="ts-receipt-always"><input type="checkbox" id="receiptAlways" /> <span>@L["Receipt.Always"]</span></label>
+    <footer class="ts-refused-actions"><button type="button" class="mat-btn mat-btn--primary" data-print>@Ui.Icon("print")<span>@L["Receipt.Print"]</span></button><button type="button" class="mat-btn mat-btn--secondary" data-share-receipt hidden>@Ui.Icon("share")<span>@L["Receipt.Share"]</span></button></footer>
+</dialog>
+
 <dialog id="refusedDialog" class="sale-list-dialog ts-refused-dialog" aria-labelledby="refusedTitle">
     <form method="dialog"><button class="dialog-close" value="cancel" aria-label="@L["Common.Dialog.Close"]">@Ui.Icon("x")</button></form>
     <header class="list-picker-head"><h2 id="refusedTitle">@L["Till.Refused"]</h2><p>@L["Till.Refused.Text"]</p></header>
@@ -93,5 +103,6 @@
 }
 @section Scripts {
     <script src="~/_content/TapSale.Web/js/money.js" asp-append-version="true" defer></script>
+    <script src="~/_content/TapSale.Web/js/receipt.js" asp-append-version="true" defer></script>
     <script src="~/_content/TapSale.Web/js/till.js" asp-append-version="true" defer></script>
 }

@@ -4,7 +4,7 @@ using TapSale.Services;
 
 namespace TapSale.Pages;
 
-/// <summary>Name, currency, look in the till and archive of a sale list; its owner deletes it here. With sales in it the person types its name: those go too.</summary>
+/// <summary>Name, currency, look in the till, the texts of the receipts and archive of a sale list; its owner deletes it here. With sales in it the person types its name: those go too.</summary>
 public sealed class ListSettingsModel(ListService lists, HistoryService history) : ListPageModel(lists)
 {
     [BindProperty] public string Name { get; set; } = string.Empty;
@@ -15,6 +15,11 @@ public sealed class ListSettingsModel(ListService lists, HistoryService history)
     [BindProperty] public CategoryDisplayMode Display { get; set; }
 
     [BindProperty] public bool Active { get; set; }
+
+    /// <summary>The head and foot of the receipts.</summary>
+    [BindProperty] public string? Header { get; set; }
+
+    [BindProperty] public string? Footer { get; set; }
 
     [BindProperty] public string? TypedName { get; set; }
 
@@ -36,7 +41,7 @@ public sealed class ListSettingsModel(ListService lists, HistoryService history)
             return out_;
         }
 
-        (Name, Currency, Display, Active) = (List.Name, List.Currency, List.CategoryDisplayMode, List.IsActive);
+        Show();
         return Page();
     }
 
@@ -47,11 +52,11 @@ public sealed class ListSettingsModel(ListService lists, HistoryService history)
             return out_;
         }
 
-        var saved = await Lists.SaveAsync(Me, id, new ListInput { Name = Name ?? string.Empty, Currency = Currency, CategoryDisplayMode = Display, IsActive = Active }, Ct);
+        var saved = await Lists.SaveAsync(Me, id, new ListInput { Name = Name ?? string.Empty, Currency = Currency, CategoryDisplayMode = Display, IsActive = Active, ReceiptHeader = Header ?? string.Empty, ReceiptFooter = Footer ?? string.Empty }, Ct);
         if (!saved.Ok)
         {
             Currency ??= List.Currency;
-            return Refused(saved.Problem!, ("name", nameof(Name)), ("currency", nameof(Currency)), ("categoryDisplayMode", nameof(Display)));
+            return Refused(saved.Problem!, ("name", nameof(Name)), ("currency", nameof(Currency)), ("receiptHeader", nameof(Header)), ("receiptFooter", nameof(Footer)), ("categoryDisplayMode", nameof(Display)));
         }
 
         Flash(Text.T("Common.SavedNamed", saved.Value!.Name));
@@ -67,7 +72,7 @@ public sealed class ListSettingsModel(ListService lists, HistoryService history)
 
         if (Sales > 0 && !string.Equals(Limits.CleanName(TypedName), List.Name, StringComparison.OrdinalIgnoreCase))
         {
-            (Name, Currency, Display, Active) = (List.Name, List.Currency, List.CategoryDisplayMode, List.IsActive);
+            Show();
             AddError(nameof(TypedName), Text.T("Lists.Delete.WrongName"));
             return Page();
         }
@@ -81,6 +86,8 @@ public sealed class ListSettingsModel(ListService lists, HistoryService history)
         Flash(Text.T("Common.DeletedNamed", List.Name));
         return RedirectToPage("/Till/Lists");
     }
+
+    private void Show() => (Name, Currency, Display, Active, Header, Footer) = (List.Name, List.Currency, List.CategoryDisplayMode, List.IsActive, List.ReceiptHeader, List.ReceiptFooter);
 
     private async Task<IActionResult?> ReadyAsync(Guid id)
     {

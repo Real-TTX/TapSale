@@ -45,7 +45,7 @@ public static class AppsApi
             TimeZone = me.Required.TimeZone,
             Server = host.ServerKind,
             Version = host.Version,
-            Features = ["share", "images", "wait", "currency"],
+            Features = ["share", "images", "wait", "currency", "tax", "barcode", "receipt"],
         }));
 
         // ---- lists -------------------------------------------------------------------------------------------------------------------------------------------

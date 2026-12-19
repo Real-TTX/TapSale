@@ -39,6 +39,72 @@ const until = async (read, wanted, ms = 15000) => {
 const close = async page => { equal(page.errors, [], 'no error on the page'); await page.context().close(); };
 
 const cases = {
+  async 'a scanner'() {
+    const list = await admin.make(`Scanner ${Date.now().toString(36)}`, [['Cola', 250, { barcode: '4006381333931' }], ['Chips', 300, { barcode: '036000291452' }], ['Los', 100, { barcode: 'LOS-7' }], ['Los rot', 100, { barcode: 'LOS-7' }]]);
+    const page = await till(list);
+    const scan = async (code, delay = 4) => { await page.keyboard.type(code, { delay }); await page.keyboard.press('Enter'); await page.waitForTimeout(120); };
+    await scan('4006381333931'); await scan('4006381333931'); await scan('036000291452');
+    equal(await page.textContent('#orderTotal'), '€8.00', 'every scan adds one, also with the code of a scanner with a cable');
+    // the keyboard stands on a product: its button is not pressed by the Enter of the scanner
+    await page.locator('.product-card:has-text("Cola") .product-add').focus();
+    await scan('036000291452');
+    equal(await page.textContent('#orderTotal'), '€11.00', 'nothing else is tapped by it');
+    await scan('LOS-7');
+    check(await page.locator('dialog[open]:has-text("Los, Los rot")').count() === 1, 'two products with one code: the person chooses');
+    await page.locator('dialog[open] button').last().click();
+
+    // while somebody pays a code is no money
+    await page.click('#payBar'); await page.click('[data-cash="500"]');
+    await scan('4006381333931');
+    equal([await page.inputValue('#givenInput'), await page.locator('#paymentDialog[open]').count()], ['€5.00', 1], 'a scan while paying changes and completes nothing');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => document.activeElement.blur());
+    for (const key of '1234') { await page.keyboard.press(key); await page.waitForTimeout(90); }
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(150);
+    equal(await page.locator('dialog[open]').count(), 0, 'a person who types is no scanner');
+
+    await scan('999888777');
+    await page.locator('dialog[open] button:has-text("Create product")').click();
+    await page.waitForURL(/barcode=999888777/);
+    equal(await page.inputValue('input[name=Barcode]'), '999888777', 'an unknown code begins a product');
+    await page.focus('input[name=Barcode]'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+    check(/barcode=999888777/.test(page.url()), 'the Enter of a scanner does not send the form');
+    await close(page);
+  },
+  async 'a receipt'() {
+    const list = await admin.make(`Beleg ${Date.now().toString(36)}`, [['Cola', 250, { taxRate: 1900 }], ['Bratwurst im Brötchen mit Senf und Röstzwiebeln', 350, { taxRate: 700 }]], { receiptHeader: 'TSV Musterstadt e. V.\nAm Sportplatz 1', receiptFooter: 'Danke!' });
+    const page = await till(list, { width: 390, height: 844, touch: true });
+    await page.evaluate(() => { window.printed = 0; window.print = () => { window.printed++; }; });
+    check(await page.locator('#lastReceipt').isHidden(), 'no receipt before the first sale');
+    await page.context().setOffline(true);
+    await tap(page, 'Cola', 2); await tap(page, 'Bratwurst');
+    await pay(page, 1000); await page.click('#completeSale');
+    await page.click('#lastReceipt');
+    const text = (await page.innerText('#receiptPaper')).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ');
+    check(/TSV Musterstadt e\. V\. Am Sportplatz 1 .*2 × €2\.50 €5\.00 A .*Total €8\.50 Cash given €10\.00 Change €1\.50 A Net €4\.20 19% VAT €0\.80 B Net €3\.27 7% VAT €0\.23 Danke! Not a fiscal receipt/.test(text), `the receipt is there without a network: ${text}`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/receipt-dialog.png` });
+    await page.check('#receiptAlways');
+    await page.click('#receiptDialog [data-print]');
+    equal(await page.evaluate(() => window.printed), 1, 'it is printed');
+    await page.emulateMedia({ media: 'print' });
+    equal(await page.evaluate(() => [...document.body.children].filter(e => getComputedStyle(e).display !== 'none').map(e => e.className)), ['ts-paper'], 'only the receipt is on the paper');
+    if (process.env.SHOTS) { await page.setViewportSize({ width: 302, height: 520 }); await page.screenshot({ path: `${process.env.SHOTS}/receipt-paper.png` }); await page.setViewportSize({ width: 390, height: 844 }); }
+    await page.emulateMedia({ media: null });
+    await page.evaluate(() => dispatchEvent(new Event('afterprint'))); await page.waitForTimeout(1200);
+    equal(await page.locator('.ts-paper').count(), 0, 'and the page is as before');
+    await page.keyboard.press('Escape');
+    await tap(page, 'Cola'); await pay(page, 500); await page.click('#completeSale');
+    check(await page.waitForSelector('#receiptDialog[open]', { timeout: 5000 }).then(() => true, () => false), 'after every sale, when the person wants it');
+    await page.context().setOffline(false);
+
+    // the receipt of the history is the same
+    const [first] = await until(async () => { const all = await admin.feed(list.id); return all.length === 2 ? all : null; }, 'never', 8000) ?? [];
+    await page.goto(`${base}/History/${first.id}`);
+    equal((await page.innerText('.ts-receipt')).replace(/\u00a0/g, ' ').replace(/\s+/g, ' '), text, 'the server writes the same receipt');
+    page.errors = page.errors.filter(e => !/fetch|network|offline/i.test(e));
+    await close(page);
+  },
   async 'a currency of its own'() {
     // names of this run: the till's list has those of the runs before too
     const run = Date.now().toString(36);

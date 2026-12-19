@@ -21,7 +21,7 @@ public sealed class AppApiTests(TapSaleFactory factory) : IClassFixture<TapSaleF
         Assert.Equal("Europe/Berlin", me.TimeZone);
         Assert.Equal(100, me.Limits.SalesPerBatch);
         Assert.Equal(5242880, me.Limits.ImageBytes);
-        Assert.Equal(["share", "images", "wait", "currency"], me.Features);
+        Assert.Equal(["share", "images", "wait", "currency", "tax", "barcode", "receipt"], me.Features);
     }
 
     [DbFact]

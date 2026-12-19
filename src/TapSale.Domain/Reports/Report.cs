@@ -47,6 +47,9 @@ public sealed record Report
     /// <summary>The shifts opened in the time of the report, the newest first, each with all of its sales: a drawer is counted as a whole.</summary>
     public List<ShiftRow> ByShift { get; set; } = [];
 
+    /// <summary>By tax rate, the highest first; empty when nothing was sold with a rate. The tax is computed from the sum of a rate, so it can differ by a cent or two from the receipts added up.</summary>
+    public List<TaxSum> ByTax { get; set; } = [];
+
     /// <summary>The report of these sales and shifts in a time zone.</summary>
     public static Report Build(IEnumerable<Sale> sales, IEnumerable<Shift> shifts, TimeZoneInfo zone, ReportFilter? filter = null)
     {
@@ -87,6 +90,7 @@ public sealed record Report
         }
 
         report.ByProduct = [.. products.Values.OrderByDescending(p => p.RevenueCents).ThenBy(p => p.Name, StringComparer.Ordinal).ThenBy(p => p.ProductId.ToString(), StringComparer.Ordinal)];
+        report.ByTax = TaxRates.Sums(counted.SelectMany(s => s.Lines).Select(l => (l.TaxRate, l.TotalCents)));
         report.ByDay = [.. counted.GroupBy(s => Days.Of(s.SoldAt, zone)).OrderBy(g => g.Key).Select(g => new DayRow
         {
             Date = g.Key,

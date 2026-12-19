@@ -63,6 +63,8 @@ public sealed class TapSaleDb(DbContextOptions<TapSaleDb> options, ICurrentActor
             e.Property(x => x.Id).ValueGeneratedNever();
             e.Property(x => x.Name).HasMaxLength(Limits.ListName);
             e.Property(x => x.Currency).HasMaxLength(3);
+            e.Property(x => x.ReceiptHeader).HasMaxLength(Limits.ReceiptText);
+            e.Property(x => x.ReceiptFooter).HasMaxLength(Limits.ReceiptText);
             e.HasOne(x => x.Owner).WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Restrict);
         });
 
@@ -92,6 +94,7 @@ public sealed class TapSaleDb(DbContextOptions<TapSaleDb> options, ICurrentActor
             e.Property(x => x.Name).HasMaxLength(Limits.ProductName);
             e.Property(x => x.Color).HasMaxLength(7);
             e.Property(x => x.Icon).HasMaxLength(40);
+            e.Property(x => x.Barcode).HasMaxLength(Barcodes.MaxLength);
             e.HasOne(x => x.List).WithMany(x => x.Products).HasForeignKey(x => x.ListId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.SetNull);
         });

@@ -42,6 +42,11 @@ public sealed class ListRow : Audited
 
     public string Currency { get; set; } = "EUR";
 
+    /// <summary>The head of a receipt, its lines apart by a line feed; null: the name of the list.</summary>
+    public string? ReceiptHeader { get; set; }
+
+    public string? ReceiptFooter { get; set; }
+
     public CategoryDisplayMode CategoryDisplayMode { get; set; }
 
     public bool IsActive { get; set; } = true;
@@ -93,7 +98,7 @@ public sealed class CategoryRow : Audited
     public bool IsActive { get; set; } = true;
 }
 
-/// <summary>A product in its present state; <see cref="VersionId"/> names the version with the same name, price and kind.</summary>
+/// <summary>A product in its present state; <see cref="VersionId"/> names the version with the same name, price, kind and tax rate.</summary>
 public sealed class ProductRow : Audited
 {
     public Guid Id { get; set; }
@@ -109,6 +114,11 @@ public sealed class ProductRow : Audited
     public long PriceCents { get; set; }
 
     public ProductKind Kind { get; set; }
+
+    /// <summary>In hundredths of a percent; null: none.</summary>
+    public int? TaxRate { get; set; }
+
+    public string? Barcode { get; set; }
 
     public Guid? CategoryId { get; set; }
 
@@ -127,7 +137,7 @@ public sealed class ProductRow : Audited
     public List<VersionRow> Versions { get; set; } = [];
 }
 
-/// <summary>One state of name, price and kind of a product, kept for good: a sale names the one it was sold with.</summary>
+/// <summary>One state of name, price, kind and tax rate of a product, kept for good: a sale names the one it was sold with.</summary>
 public sealed class VersionRow : Audited
 {
     public Guid Id { get; set; }
@@ -141,6 +151,8 @@ public sealed class VersionRow : Audited
     public long PriceCents { get; set; }
 
     public ProductKind Kind { get; set; }
+
+    public int? TaxRate { get; set; }
 }
 
 /// <summary>A picture of a product: what it is; its bytes are a file of the same name (<see cref="Services.PictureStore"/>). A new picture is a new row.</summary>
@@ -223,7 +235,7 @@ public sealed class SaleRow : Audited
     public List<SaleLineRow> Lines { get; set; } = [];
 }
 
-/// <summary>One line of a sale, with the name and price it was sold with.</summary>
+/// <summary>One line of a sale, with the name, price and tax rate it was sold with.</summary>
 public sealed class SaleLineRow
 {
     public long Id { get; set; }
@@ -243,6 +255,8 @@ public sealed class SaleLineRow
     public ProductKind Kind { get; set; }
 
     public long PriceCents { get; set; }
+
+    public int? TaxRate { get; set; }
 
     public int Quantity { get; set; }
 

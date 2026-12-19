@@ -22,7 +22,7 @@ public sealed record MeAnswer
 
     public MeLimits Limits { get; set; } = new();
 
-    /// <summary><c>share</c>, <c>images</c>, <c>wait</c>, <c>currency</c> (a list may have another one than the euro).</summary>
+    /// <summary><c>share</c>, <c>images</c>, <c>wait</c>, <c>currency</c> (a list may have another one than the euro), <c>tax</c>, <c>barcode</c> (of a product), <c>receipt</c> (the head and foot of the receipts of a list).</summary>
     public List<string> Features { get; set; } = [];
 }
 
@@ -59,6 +59,12 @@ public sealed record ListInput
     public CategoryDisplayMode? CategoryDisplayMode { get; set; }
 
     public bool? IsActive { get; set; }
+
+    /// <summary>An empty text takes it away.</summary>
+    public string? ReceiptHeader { get; set; }
+
+    /// <summary>An empty text takes it away.</summary>
+    public string? ReceiptFooter { get; set; }
 }
 
 /// <summary>The body of <c>PUT lists/{id}/order</c>: the ids in their order; one that is left out stays behind them.</summary>

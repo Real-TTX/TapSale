@@ -120,6 +120,14 @@ namespace TapSale.Data.Migrations
                     b.Property<long>("OwnerId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("ReceiptFooter")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
+                    b.Property<string>("ReceiptHeader")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
+
                     b.Property<long>("Revision")
                         .HasColumnType("bigint");
 
@@ -241,6 +249,10 @@ namespace TapSale.Data.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Barcode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
                     b.Property<Guid?>("CategoryId")
                         .HasColumnType("uuid");
 
@@ -281,6 +293,9 @@ namespace TapSale.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TaxRate")
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdateDate")
@@ -331,6 +346,9 @@ namespace TapSale.Data.Migrations
 
                     b.Property<Guid>("SaleId")
                         .HasColumnType("uuid");
+
+                    b.Property<int?>("TaxRate")
+                        .HasColumnType("integer");
 
                     b.Property<long>("TotalCents")
                         .HasColumnType("bigint");
@@ -498,6 +516,9 @@ namespace TapSale.Data.Migrations
 
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
+
+                    b.Property<int?>("TaxRate")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdateDate")
                         .HasColumnType("timestamp with time zone");

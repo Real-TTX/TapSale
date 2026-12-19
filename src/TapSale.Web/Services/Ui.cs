@@ -38,5 +38,5 @@ public static partial class Ui
     public static IEnumerable<Choice> Currencies(IEnumerable<Currency> all) => all.Select(c => new Choice(c.Code, $"{c.Code} – {c.Name(Languages.Current)}"));
 
     /// <summary>The short number of a receipt: the beginning of its id.</summary>
-    public static string Receipt(Guid id) => id.ToString()[..8];
+    public static string Receipt(Guid id) => Domain.Selling.Receipt.Number(id);
 }

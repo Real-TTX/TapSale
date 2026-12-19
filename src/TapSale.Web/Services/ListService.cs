@@ -81,6 +81,8 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
             Id = l.Id,
             Name = l.Name,
             Currency = l.Currency,
+            ReceiptHeader = l.ReceiptHeader,
+            ReceiptFooter = l.ReceiptFooter,
             CategoryDisplayMode = l.CategoryDisplayMode,
             IsActive = l.IsActive,
             Role = role,
@@ -122,6 +124,14 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
             return Problem.Invalid("currency", "Api.Invalid.Value");
         }
 
+        foreach (var (field, text) in (ReadOnlySpan<(string, string?)>)[("receiptHeader", input.ReceiptHeader), ("receiptFooter", input.ReceiptFooter)])
+        {
+            if (Paper(text) is { } paper && (paper.Length > Limits.ReceiptText || paper.Count(c => c == '\n') >= Limits.ReceiptLines))
+            {
+                return Problem.Invalid(field, "Lists.Receipt.TooLong", Limits.ReceiptLines, Limits.ReceiptText);
+            }
+        }
+
         return await WriteAsync(me, id, async () =>
         {
             var list = await db.Lists.FirstOrDefaultAsync(l => l.Id == id, ct);
@@ -134,7 +144,7 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
 
                 db.Lists.Add(new ListRow
                 {
-                    Id = id, OwnerId = me.PersonId, Name = name, Currency = input.Currency ?? Currencies.Default, CategoryDisplayMode = input.CategoryDisplayMode ?? CategoryDisplayMode.Filter, IsActive = input.IsActive ?? true, Revision = 1,
+                    Id = id, OwnerId = me.PersonId, Name = name, Currency = input.Currency ?? Currencies.Default, ReceiptHeader = Paper(input.ReceiptHeader), ReceiptFooter = Paper(input.ReceiptFooter), CategoryDisplayMode = input.CategoryDisplayMode ?? CategoryDisplayMode.Filter, IsActive = input.IsActive ?? true, Revision = 1,
                 });
                 await db.SaveChangesAsync(ct);
                 return new Outcome<bool>(true, Created: true);
@@ -158,9 +168,14 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
             list.Name = name ?? list.Name;
             list.CategoryDisplayMode = input.CategoryDisplayMode ?? list.CategoryDisplayMode;
             list.IsActive = input.IsActive ?? list.IsActive;
+            list.ReceiptHeader = input.ReceiptHeader is null ? list.ReceiptHeader : Paper(input.ReceiptHeader);
+            list.ReceiptFooter = input.ReceiptFooter is null ? list.ReceiptFooter : Paper(input.ReceiptFooter);
             return await SaveListAsync(list, ct);
         }, ct);
     }
+
+    /// <summary>The head or foot of a receipt as it is kept: its lines, or null when there is none.</summary>
+    private static string? Paper(string? text) => Limits.Lines(text) is { Count: > 0 } lines ? string.Join('\n', lines) : null;
 
     /// <summary>Whether a list may get this other currency (<see cref="Currencies.CanChange"/>): the amounts of its sales, shifts and prices must not mean something else.</summary>
     private async Task<bool> CanChangeCurrencyAsync(Guid id, string from, string to, CancellationToken ct)
@@ -281,7 +296,8 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
     // ---- products ----------------------------------------------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Makes or changes a product. Its version names its name, price and kind for good: a known <see cref="Product.VersionId"/> with other ones is a conflict. A category the
+    /// Makes or changes a product. Its version names its name, price, kind and tax rate for good: a known <see cref="Product.VersionId"/> with other ones is a conflict. A tax
+    /// rate or barcode that is left out stays (an app from before knows neither); <see cref="TaxRates.None"/> and an empty code take them away. A category the
     /// list does not have (any more) is left out; the picture is not the product's to change here.
     /// </summary>
     public async Task<Outcome<Product>> SaveProductAsync(SaleActor me, Guid listId, Guid id, Product input, CancellationToken ct = default)
@@ -308,6 +324,17 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
             return Problem.Invalid("kind", "Api.Invalid.Value");
         }
 
+        if (input.TaxRate is { } sent && !TaxRates.IsValid(sent))
+        {
+            return Problem.Invalid("taxRate", "Products.Tax.Invalid", TaxRates.Plain(810, Localization.Languages.Current));
+        }
+
+        var code = input.Barcode is null ? null : Barcodes.Clean(input.Barcode);
+        if (code is { Length: > 0 } && !Barcodes.IsValid(code))
+        {
+            return Problem.Invalid("barcode", "Products.Barcode.Invalid", Barcodes.MaxLength);
+        }
+
         var saved = await WriteAsync(me, listId, async () =>
         {
             var (list, denied) = await ChangeableAsync(me, listId, ct);
@@ -323,7 +350,8 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
             }
 
             var version = await db.Versions.AsNoTracking().FirstOrDefaultAsync(v => v.Id == input.VersionId, ct);
-            if (version is not null && (version.ProductId != id || !Mapping.Record(version).IsSameAs(name, input.PriceCents, input.Kind)))
+            var rate = input.TaxRate is { } given ? TaxRates.Clean(given) : version is not null ? version.TaxRate : product?.TaxRate;
+            if (version is not null && (version.ProductId != id || !Mapping.Record(version).IsSameAs(name, input.PriceCents, input.Kind, rate)))
             {
                 return Problem.Conflict("version_conflict", "Products.VersionConflict");
             }
@@ -332,13 +360,15 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
             product ??= db.Products.Add(new ProductRow { Id = id, ListId = listId }).Entity;
             if (version is null)
             {
-                db.Versions.Add(new VersionRow { Id = input.VersionId, ProductId = id, Name = name, PriceCents = input.PriceCents, Kind = input.Kind });
+                db.Versions.Add(new VersionRow { Id = input.VersionId, ProductId = id, Name = name, PriceCents = input.PriceCents, Kind = input.Kind, TaxRate = rate });
             }
 
             product.VersionId = input.VersionId;
             product.Name = name;
             product.PriceCents = input.PriceCents;
             product.Kind = input.Kind;
+            product.TaxRate = rate;
+            product.Barcode = code is null ? product.Barcode : code.Length == 0 ? null : code;
             product.CategoryId = input.CategoryId is { } c && await db.Categories.AnyAsync(x => x.Id == c && x.ListId == listId, ct) ? c : null;
             product.Color = input.Color;
             product.Icon = input.Icon;

@@ -276,26 +276,192 @@
     {
       "language": "de",
       "timeZone": "Europe/Berlin",
-      "expect": "Zeit;Beleg;Verkäufer;Verkaufsliste;Schicht;Gerät;Vorgang;Produkt;Art;Menge;Einzelpreis;Summe;Währung\r\n2026-06-20 17:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Cola 0,5 l\";\"Produkt\";2;2,50;5,00;EUR\r\n2026-06-20 17:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Bratwurst\";\"Produkt\";1;3,50;3,50;EUR\r\n2026-06-20 18:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"Cola 0,5 l\";\"Produkt\";1;2,50;2,50;EUR\r\n2026-06-20 18:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"Becherpfand\";\"Pfand\";1;2,00;2,00;EUR\r\n2026-06-20 18:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Cola 0,5 l\";\"Produkt\";-1;2,50;-2,50;EUR\r\n2026-06-20 18:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Becherpfand\";\"Pfand\";-1;2,00;-2,00;EUR\r\n2026-06-20 20:00:00;00000000-0000-4000-8000-000000000303;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Cola 0,5 l\";\"Produkt\";1;3,00;3,00;EUR\r\n2026-06-20 23:59:59;00000000-0000-4000-8000-000000000304;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Becher zurück\";\"Pfandrückgabe\";1;2,00;-2,00;EUR\r\n2026-06-21 00:00:00;00000000-0000-4000-8000-000000000305;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Bratwurst\";\"Produkt\";2;3,50;7,00;EUR\r\n2026-06-21 13:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"'=1+1;\"\"Bier\"\"\";\"Produkt\";2;4,00;8,00;EUR\r\n2026-06-21 13:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"Leitungswasser\";\"Produkt\";3;0,00;0,00;EUR\r\n2026-06-21 14:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Cola 0,5 l\";\"Produkt\";-2;2,50;-5,00;EUR\r\n2026-06-21 14:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Bratwurst\";\"Produkt\";-1;3,50;-3,50;EUR\r\n"
+      "expect": "Zeit;Beleg;Verkäufer;Verkaufsliste;Schicht;Gerät;Vorgang;Produkt;Art;Menge;Einzelpreis;Summe;Währung;Steuersatz\r\n2026-06-20 17:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Cola 0,5 l\";\"Produkt\";2;2,50;5,00;EUR;\r\n2026-06-20 17:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Bratwurst\";\"Produkt\";1;3,50;3,50;EUR;\r\n2026-06-20 18:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"Cola 0,5 l\";\"Produkt\";1;2,50;2,50;EUR;\r\n2026-06-20 18:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"Becherpfand\";\"Pfand\";1;2,00;2,00;EUR;\r\n2026-06-20 18:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Cola 0,5 l\";\"Produkt\";-1;2,50;-2,50;EUR;\r\n2026-06-20 18:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Becherpfand\";\"Pfand\";-1;2,00;-2,00;EUR;\r\n2026-06-20 20:00:00;00000000-0000-4000-8000-000000000303;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Cola 0,5 l\";\"Produkt\";1;3,00;3,00;EUR;\r\n2026-06-20 23:59:59;00000000-0000-4000-8000-000000000304;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Becher zurück\";\"Pfandrückgabe\";1;2,00;-2,00;EUR;\r\n2026-06-21 00:00:00;00000000-0000-4000-8000-000000000305;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Bratwurst\";\"Produkt\";2;3,50;7,00;EUR;\r\n2026-06-21 13:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"'=1+1;\"\"Bier\"\"\";\"Produkt\";2;4,00;8,00;EUR;\r\n2026-06-21 13:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"Leitungswasser\";\"Produkt\";3;0,00;0,00;EUR;\r\n2026-06-21 14:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Cola 0,5 l\";\"Produkt\";-2;2,50;-5,00;EUR;\r\n2026-06-21 14:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Bratwurst\";\"Produkt\";-1;3,50;-3,50;EUR;\r\n"
     },
     {
       "language": "en",
       "timeZone": "UTC",
-      "expect": "Time;Receipt;Seller;SaleList;Shift;Device;Entry;Product;Kind;Quantity;UnitPrice;Total;Currency\r\n2026-06-20 15:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Cola 0,5 l\";\"Product\";2;2.50;5.00;EUR\r\n2026-06-20 15:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Bratwurst\";\"Product\";1;3.50;3.50;EUR\r\n2026-06-20 16:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"Cola 0,5 l\";\"Product\";1;2.50;2.50;EUR\r\n2026-06-20 16:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"Becherpfand\";\"Deposit\";1;2.00;2.00;EUR\r\n2026-06-20 16:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Cola 0,5 l\";\"Product\";-1;2.50;-2.50;EUR\r\n2026-06-20 16:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Becherpfand\";\"Deposit\";-1;2.00;-2.00;EUR\r\n2026-06-20 18:00:00;00000000-0000-4000-8000-000000000303;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Cola 0,5 l\";\"Product\";1;3.00;3.00;EUR\r\n2026-06-20 21:59:59;00000000-0000-4000-8000-000000000304;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Becher zurück\";\"Deposit returned\";1;2.00;-2.00;EUR\r\n2026-06-20 22:00:00;00000000-0000-4000-8000-000000000305;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Bratwurst\";\"Product\";2;3.50;7.00;EUR\r\n2026-06-21 11:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"'=1+1;\"\"Bier\"\"\";\"Product\";2;4.00;8.00;EUR\r\n2026-06-21 11:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"Leitungswasser\";\"Product\";3;0.00;0.00;EUR\r\n2026-06-21 12:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Cola 0,5 l\";\"Product\";-2;2.50;-5.00;EUR\r\n2026-06-21 12:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Bratwurst\";\"Product\";-1;3.50;-3.50;EUR\r\n"
+      "expect": "Time;Receipt;Seller;SaleList;Shift;Device;Entry;Product;Kind;Quantity;UnitPrice;Total;Currency;TaxRate\r\n2026-06-20 15:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Cola 0,5 l\";\"Product\";2;2.50;5.00;EUR;\r\n2026-06-20 15:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Bratwurst\";\"Product\";1;3.50;3.50;EUR;\r\n2026-06-20 16:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"Cola 0,5 l\";\"Product\";1;2.50;2.50;EUR;\r\n2026-06-20 16:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"Becherpfand\";\"Deposit\";1;2.00;2.00;EUR;\r\n2026-06-20 16:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Cola 0,5 l\";\"Product\";-1;2.50;-2.50;EUR;\r\n2026-06-20 16:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Becherpfand\";\"Deposit\";-1;2.00;-2.00;EUR;\r\n2026-06-20 18:00:00;00000000-0000-4000-8000-000000000303;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Cola 0,5 l\";\"Product\";1;3.00;3.00;EUR;\r\n2026-06-20 21:59:59;00000000-0000-4000-8000-000000000304;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Becher zurück\";\"Deposit returned\";1;2.00;-2.00;EUR;\r\n2026-06-20 22:00:00;00000000-0000-4000-8000-000000000305;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Bratwurst\";\"Product\";2;3.50;7.00;EUR;\r\n2026-06-21 11:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"'=1+1;\"\"Bier\"\"\";\"Product\";2;4.00;8.00;EUR;\r\n2026-06-21 11:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"Leitungswasser\";\"Product\";3;0.00;0.00;EUR;\r\n2026-06-21 12:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Cola 0,5 l\";\"Product\";-2;2.50;-5.00;EUR;\r\n2026-06-21 12:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Bratwurst\";\"Product\";-1;3.50;-3.50;EUR;\r\n"
     },
     {
       "language": "de",
       "timeZone": "Asia/Tokyo",
       "currency": "JPY",
-      "expect": "Zeit;Beleg;Verkäufer;Verkaufsliste;Schicht;Gerät;Vorgang;Produkt;Art;Menge;Einzelpreis;Summe;Währung\r\n2026-06-21 00:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Cola 0,5 l\";\"Produkt\";2;250;500;JPY\r\n2026-06-21 00:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Bratwurst\";\"Produkt\";1;350;350;JPY\r\n2026-06-21 01:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"Cola 0,5 l\";\"Produkt\";1;250;250;JPY\r\n2026-06-21 01:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"Becherpfand\";\"Pfand\";1;200;200;JPY\r\n2026-06-21 01:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Cola 0,5 l\";\"Produkt\";-1;250;-250;JPY\r\n2026-06-21 01:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Becherpfand\";\"Pfand\";-1;200;-200;JPY\r\n2026-06-21 03:00:00;00000000-0000-4000-8000-000000000303;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Cola 0,5 l\";\"Produkt\";1;300;300;JPY\r\n2026-06-21 06:59:59;00000000-0000-4000-8000-000000000304;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Becher zurück\";\"Pfandrückgabe\";1;200;-200;JPY\r\n2026-06-21 07:00:00;00000000-0000-4000-8000-000000000305;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Bratwurst\";\"Produkt\";2;350;700;JPY\r\n2026-06-21 20:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"'=1+1;\"\"Bier\"\"\";\"Produkt\";2;400;800;JPY\r\n2026-06-21 20:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"Leitungswasser\";\"Produkt\";3;0;0;JPY\r\n2026-06-21 21:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Cola 0,5 l\";\"Produkt\";-2;250;-500;JPY\r\n2026-06-21 21:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Bratwurst\";\"Produkt\";-1;350;-350;JPY\r\n"
+      "expect": "Zeit;Beleg;Verkäufer;Verkaufsliste;Schicht;Gerät;Vorgang;Produkt;Art;Menge;Einzelpreis;Summe;Währung;Steuersatz\r\n2026-06-21 00:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Cola 0,5 l\";\"Produkt\";2;250;500;JPY;\r\n2026-06-21 00:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Bratwurst\";\"Produkt\";1;350;350;JPY;\r\n2026-06-21 01:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"Cola 0,5 l\";\"Produkt\";1;250;250;JPY;\r\n2026-06-21 01:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"Becherpfand\";\"Pfand\";1;200;200;JPY;\r\n2026-06-21 01:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Cola 0,5 l\";\"Produkt\";-1;250;-250;JPY;\r\n2026-06-21 01:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Becherpfand\";\"Pfand\";-1;200;-200;JPY;\r\n2026-06-21 03:00:00;00000000-0000-4000-8000-000000000303;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Cola 0,5 l\";\"Produkt\";1;300;300;JPY;\r\n2026-06-21 06:59:59;00000000-0000-4000-8000-000000000304;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Becher zurück\";\"Pfandrückgabe\";1;200;-200;JPY;\r\n2026-06-21 07:00:00;00000000-0000-4000-8000-000000000305;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Verkauf\";\"Bratwurst\";\"Produkt\";2;350;700;JPY;\r\n2026-06-21 20:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"'=1+1;\"\"Bier\"\"\";\"Produkt\";2;400;800;JPY;\r\n2026-06-21 20:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Verkauf\";\"Leitungswasser\";\"Produkt\";3;0;0;JPY;\r\n2026-06-21 21:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Cola 0,5 l\";\"Produkt\";-2;250;-500;JPY;\r\n2026-06-21 21:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Storno\";\"Bratwurst\";\"Produkt\";-1;350;-350;JPY;\r\n"
     },
     {
       "language": "en",
       "timeZone": "Asia/Kuwait",
       "currency": "KWD",
-      "expect": "Time;Receipt;Seller;SaleList;Shift;Device;Entry;Product;Kind;Quantity;UnitPrice;Total;Currency\r\n2026-06-20 18:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Cola 0,5 l\";\"Product\";2;0.250;0.500;KWD\r\n2026-06-20 18:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Bratwurst\";\"Product\";1;0.350;0.350;KWD\r\n2026-06-20 19:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"Cola 0,5 l\";\"Product\";1;0.250;0.250;KWD\r\n2026-06-20 19:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"Becherpfand\";\"Deposit\";1;0.200;0.200;KWD\r\n2026-06-20 19:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Cola 0,5 l\";\"Product\";-1;0.250;-0.250;KWD\r\n2026-06-20 19:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Becherpfand\";\"Deposit\";-1;0.200;-0.200;KWD\r\n2026-06-20 21:00:00;00000000-0000-4000-8000-000000000303;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Cola 0,5 l\";\"Product\";1;0.300;0.300;KWD\r\n2026-06-21 00:59:59;00000000-0000-4000-8000-000000000304;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Becher zurück\";\"Deposit returned\";1;0.200;-0.200;KWD\r\n2026-06-21 01:00:00;00000000-0000-4000-8000-000000000305;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Bratwurst\";\"Product\";2;0.350;0.700;KWD\r\n2026-06-21 14:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"'=1+1;\"\"Bier\"\"\";\"Product\";2;0.400;0.800;KWD\r\n2026-06-21 14:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"Leitungswasser\";\"Product\";3;0.000;0.000;KWD\r\n2026-06-21 15:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Cola 0,5 l\";\"Product\";-2;0.250;-0.500;KWD\r\n2026-06-21 15:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Bratwurst\";\"Product\";-1;0.350;-0.350;KWD\r\n"
+      "expect": "Time;Receipt;Seller;SaleList;Shift;Device;Entry;Product;Kind;Quantity;UnitPrice;Total;Currency;TaxRate\r\n2026-06-20 18:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Cola 0,5 l\";\"Product\";2;0.250;0.500;KWD;\r\n2026-06-20 18:10:00;00000000-0000-4000-8000-000000000301;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Bratwurst\";\"Product\";1;0.350;0.350;KWD;\r\n2026-06-20 19:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"Cola 0,5 l\";\"Product\";1;0.250;0.250;KWD;\r\n2026-06-20 19:20:00;00000000-0000-4000-8000-000000000302;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"Becherpfand\";\"Deposit\";1;0.200;0.200;KWD;\r\n2026-06-20 19:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Cola 0,5 l\";\"Product\";-1;0.250;-0.250;KWD;\r\n2026-06-20 19:30:00;00000000-0000-4000-8000-000000000308;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Becherpfand\";\"Deposit\";-1;0.200;-0.200;KWD;\r\n2026-06-20 21:00:00;00000000-0000-4000-8000-000000000303;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Cola 0,5 l\";\"Product\";1;0.300;0.300;KWD;\r\n2026-06-21 00:59:59;00000000-0000-4000-8000-000000000304;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Becher zurück\";\"Deposit returned\";1;0.200;-0.200;KWD;\r\n2026-06-21 01:00:00;00000000-0000-4000-8000-000000000305;\"Anna\";\"Sommerfest\";\"Samstag, Abend\";\"Kasse 1\";\"Sale\";\"Bratwurst\";\"Product\";2;0.350;0.700;KWD;\r\n2026-06-21 14:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"'=1+1;\"\"Bier\"\"\";\"Product\";2;0.400;0.800;KWD;\r\n2026-06-21 14:00:00;00000000-0000-4000-8000-000000000306;\"Ben\";\"Sommerfest\";\"\";\"iPhone von Ben\";\"Sale\";\"Leitungswasser\";\"Product\";3;0.000;0.000;KWD;\r\n2026-06-21 15:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Cola 0,5 l\";\"Product\";-2;0.250;-0.500;KWD;\r\n2026-06-21 15:00:00;00000000-0000-4000-8000-000000000307;\"Anna\";\"Sommerfest\";\"\";\"Web\";\"Cancellation\";\"Bratwurst\";\"Product\";-1;0.350;-0.350;KWD;\r\n"
     }
   ],
+  "taxed": {
+    "sales": [
+      {
+        "id": "1a2b3c4d-0000-4000-8000-000000000001",
+        "listId": "00000000-0000-4000-8000-000000000701",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 1250,
+        "tenderedCents": 5000,
+        "changeCents": 3750,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": 500
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Bratwurst im Brötchen mit Senf und Röstzwiebeln",
+            "kind": "product",
+            "priceCents": 350,
+            "taxRate": 700,
+            "quantity": 1,
+            "totalCents": 350
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Becherpfand",
+            "kind": "depositCharge",
+            "priceCents": 200,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": 400
+          }
+        ],
+        "revision": 0
+      },
+      {
+        "id": "5e6f7a8b-0000-4000-8000-000000000002",
+        "listId": "00000000-0000-4000-8000-000000000701",
+        "kind": "cancellation",
+        "originalId": "1a2b3c4d-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "device": "",
+        "soldAt": "2026-06-20T22:30:00.000Z",
+        "recordedAt": "2026-06-20T22:30:00.000Z",
+        "totalCents": -1250,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": -500
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Bratwurst im Brötchen mit Senf und Röstzwiebeln",
+            "kind": "product",
+            "priceCents": 350,
+            "taxRate": 700,
+            "quantity": 1,
+            "totalCents": -350
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Becherpfand",
+            "kind": "depositCharge",
+            "priceCents": 200,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": -400
+          }
+        ],
+        "revision": 0
+      },
+      {
+        "id": "1a2b3c4d-0000-4000-8000-000000000003",
+        "listId": "00000000-0000-4000-8000-000000000701",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 550,
+        "tenderedCents": 1000,
+        "changeCents": 450,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Kaffee",
+            "kind": "product",
+            "priceCents": 250,
+            "taxRate": 700,
+            "quantity": 1,
+            "totalCents": 250
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Los",
+            "kind": "product",
+            "priceCents": 100,
+            "quantity": 3,
+            "totalCents": 300
+          }
+        ],
+        "revision": 0
+      },
+      {
+        "id": "1a2b3c4d-0000-4000-8000-000000000005",
+        "listId": "00000000-0000-4000-8000-000000000701",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": -800,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Becher zurück",
+            "kind": "depositReturn",
+            "priceCents": 200,
+            "taxRate": 1900,
+            "quantity": 4,
+            "totalCents": -800
+          }
+        ],
+        "revision": 0
+      }
+    ],
+    "list": "Sommerfest",
+    "timeZone": "Europe/Berlin",
+    "de": "Zeit;Beleg;Verkäufer;Verkaufsliste;Schicht;Gerät;Vorgang;Produkt;Art;Menge;Einzelpreis;Summe;Währung;Steuersatz\r\n2026-06-21 00:05:00;1a2b3c4d-0000-4000-8000-000000000001;\"Anna\";\"Sommerfest\";\"\";\"Kasse 1\";\"Verkauf\";\"Cola 0,5 l\";\"Produkt\";2;2,50;5,00;EUR;19\r\n2026-06-21 00:05:00;1a2b3c4d-0000-4000-8000-000000000001;\"Anna\";\"Sommerfest\";\"\";\"Kasse 1\";\"Verkauf\";\"Bratwurst im Brötchen mit Senf und Röstzwiebeln\";\"Produkt\";1;3,50;3,50;EUR;7\r\n2026-06-21 00:05:00;1a2b3c4d-0000-4000-8000-000000000001;\"Anna\";\"Sommerfest\";\"\";\"Kasse 1\";\"Verkauf\";\"Becherpfand\";\"Pfand\";2;2,00;4,00;EUR;19\r\n2026-06-21 00:05:00;1a2b3c4d-0000-4000-8000-000000000003;\"Anna\";\"Sommerfest\";\"\";\"Kasse 1\";\"Verkauf\";\"Kaffee\";\"Produkt\";1;2,50;2,50;EUR;7\r\n2026-06-21 00:05:00;1a2b3c4d-0000-4000-8000-000000000003;\"Anna\";\"Sommerfest\";\"\";\"Kasse 1\";\"Verkauf\";\"Los\";\"Produkt\";3;1,00;3,00;EUR;\r\n2026-06-21 00:05:00;1a2b3c4d-0000-4000-8000-000000000005;\"Anna\";\"Sommerfest\";\"\";\"Kasse 1\";\"Verkauf\";\"Becher zurück\";\"Pfandrückgabe\";4;2,00;-8,00;EUR;19\r\n2026-06-21 00:30:00;5e6f7a8b-0000-4000-8000-000000000002;\"Ben\";\"Sommerfest\";\"\";\"\";\"Storno\";\"Cola 0,5 l\";\"Produkt\";-2;2,50;-5,00;EUR;19\r\n2026-06-21 00:30:00;5e6f7a8b-0000-4000-8000-000000000002;\"Ben\";\"Sommerfest\";\"\";\"\";\"Storno\";\"Bratwurst im Brötchen mit Senf und Röstzwiebeln\";\"Produkt\";-1;3,50;-3,50;EUR;7\r\n2026-06-21 00:30:00;5e6f7a8b-0000-4000-8000-000000000002;\"Ben\";\"Sommerfest\";\"\";\"\";\"Storno\";\"Becherpfand\";\"Pfand\";-2;2,00;-4,00;EUR;19\r\n",
+    "en": "Time;Receipt;Seller;SaleList;Shift;Device;Entry;Product;Kind;Quantity;UnitPrice;Total;Currency;TaxRate\r\n2026-06-21 00:05:00;1a2b3c4d-0000-4000-8000-000000000001;\"Anna\";\"Sommerfest\";\"\";\"Kasse 1\";\"Sale\";\"Cola 0,5 l\";\"Product\";2;2.50;5.00;EUR;19\r\n2026-06-21 00:05:00;1a2b3c4d-0000-4000-8000-000000000001;\"Anna\";\"Sommerfest\";\"\";\"Kasse 1\";\"Sale\";\"Bratwurst im Brötchen mit Senf und Röstzwiebeln\";\"Product\";1;3.50;3.50;EUR;7\r\n2026-06-21 00:05:00;1a2b3c4d-0000-4000-8000-000000000001;\"Anna\";\"Sommerfest\";\"\";\"Kasse 1\";\"Sale\";\"Becherpfand\";\"Deposit\";2;2.00;4.00;EUR;19\r\n2026-06-21 00:05:00;1a2b3c4d-0000-4000-8000-000000000003;\"Anna\";\"Sommerfest\";\"\";\"Kasse 1\";\"Sale\";\"Kaffee\";\"Product\";1;2.50;2.50;EUR;7\r\n2026-06-21 00:05:00;1a2b3c4d-0000-4000-8000-000000000003;\"Anna\";\"Sommerfest\";\"\";\"Kasse 1\";\"Sale\";\"Los\";\"Product\";3;1.00;3.00;EUR;\r\n2026-06-21 00:05:00;1a2b3c4d-0000-4000-8000-000000000005;\"Anna\";\"Sommerfest\";\"\";\"Kasse 1\";\"Sale\";\"Becher zurück\";\"Deposit returned\";4;2.00;-8.00;EUR;19\r\n2026-06-21 00:30:00;5e6f7a8b-0000-4000-8000-000000000002;\"Ben\";\"Sommerfest\";\"\";\"\";\"Cancellation\";\"Cola 0,5 l\";\"Product\";-2;2.50;-5.00;EUR;19\r\n2026-06-21 00:30:00;5e6f7a8b-0000-4000-8000-000000000002;\"Ben\";\"Sommerfest\";\"\";\"\";\"Cancellation\";\"Bratwurst im Brötchen mit Senf und Röstzwiebeln\";\"Product\";-1;3.50;-3.50;EUR;7\r\n2026-06-21 00:30:00;5e6f7a8b-0000-4000-8000-000000000002;\"Ben\";\"Sommerfest\";\"\";\"\";\"Cancellation\";\"Becherpfand\";\"Deposit\";-2;2.00;-4.00;EUR;19\r\n"
+  },
   "texts": [
     {
       "text": "=1+1",

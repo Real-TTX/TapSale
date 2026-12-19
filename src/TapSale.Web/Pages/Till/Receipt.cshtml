@@ -35,7 +35,7 @@
         @foreach (var line in s.Lines)
         {
             <tr>
-                <td data-label="@L["Receipt.Product"]">@line.Name @if (line.Kind != ProductKind.Product) { <span class="mat-pill mat-pill--plain">@L["Reports." + (line.Kind == ProductKind.DepositReturn ? "DepositOut" : "DepositIn")]</span> }</td>
+                <td data-label="@L["Receipt.Product"]"><span class="ts-cell">@line.Name@if (line.TaxRate is { } rate) { <small class="mat-muted">@TaxRates.Format(rate, Languages.Current)</small> }</span> @if (line.Kind != ProductKind.Product) { <span class="mat-pill mat-pill--plain">@L["Reports." + (line.Kind == ProductKind.DepositReturn ? "DepositOut" : "DepositIn")]</span> }</td>
                 <td data-label="@L["Receipt.Quantity"]" class="mat-num">@line.Quantity</td>
                 <td data-label="@L["Receipt.Price"]" class="mat-num ts-num">@Ui.Money(line.PriceCents, d.Currency)</td>
                 <td data-label="@L["History.Total"]" class="mat-num ts-num @(line.TotalCents < 0 ? "ts-minus" : "")">@Ui.Money(line.TotalCents, d.Currency)</td>
@@ -56,10 +56,17 @@
     </dl>
 </div></div>
 
+<section class="ts-receipt-card" aria-labelledby="receiptPaper">
+    <h2 id="receiptPaper">@L["Receipt.Paper"]</h2>
+    <partial name="_TapSaleReceipt" model="d.Receipt" />
+</section>
+
 <form method="post">
     <input type="hidden" name="CancellationId" value="@Guid.NewGuid()" />
     <div class="mat-btn-row">
         <a class="mat-btn mat-btn--secondary" asp-page="/Till/History">@Ui.Icon("back")<span>@L["Common.Back"]</span></a>
+        <button type="button" class="mat-btn mat-btn--primary" data-print>@Ui.Icon("print")<span>@L["Receipt.Print"]</span></button>
+        <button type="button" class="mat-btn mat-btn--secondary" data-share-receipt hidden>@Ui.Icon("share")<span>@L["Receipt.Share"]</span></button>
         @if (d.CanCancel)
         {
             <span class="mat-btn-row__spacer"></span>
@@ -67,3 +74,6 @@
         }
     </div>
 </form>
+@section Scripts {
+    <script src="~/_content/TapSale.Web/js/receipt.js" asp-append-version="true" defer></script>
+}

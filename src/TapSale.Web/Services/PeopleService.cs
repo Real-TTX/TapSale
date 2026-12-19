@@ -116,7 +116,7 @@ public sealed class PeopleService(TapSaleDb db, PictureStore pictures, LiveSigna
         {
             Lists = lists.Select(l => new
             {
-                l.Id, l.Name, l.Currency, l.CategoryDisplayMode, l.IsActive, l.CreateDate,
+                l.Id, l.Name, l.Currency, l.ReceiptHeader, l.ReceiptFooter, l.CategoryDisplayMode, l.IsActive, l.CreateDate,
                 SharedWith = l.Members.Select(m => new { Name = Mapping.NameOf(m.Person), m.Person!.Email, m.Role }),
                 Categories = l.Categories.OrderBy(c => c.SortOrder).Select(Mapping.Record),
                 Products = l.Products.OrderBy(p => p.SortOrder).Select(Mapping.Record),

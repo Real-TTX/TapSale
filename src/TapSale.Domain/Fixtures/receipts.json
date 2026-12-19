@@ -1,0 +1,1808 @@
+{
+  "about": "Receipts of TapSale (TapSale.Domain Receipt): \"rows\" (kind, left, right, strong) of a sale of a list, in the time zone Europe/Berlin; \"print32\" and \"print42\" on paper of so many columns; \"share\" as a text to pass on. Written by TapSale's tests; every port must give the same answers.",
+  "timeZone": "Europe/Berlin",
+  "lists": [
+    {
+      "id": "00000000-0000-4000-8000-000000000701",
+      "name": "Sommerfest",
+      "currency": "EUR",
+      "categoryDisplayMode": "filter",
+      "isActive": true,
+      "role": "owner",
+      "owner": {
+        "id": "",
+        "name": ""
+      },
+      "memberCount": 0,
+      "scope": "all",
+      "receiptHeader": "TSV Musterstadt e. V.\nAm Sportplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890",
+      "receiptFooter": "Danke für deinen Besuch!",
+      "categories": [],
+      "products": [],
+      "revision": 0,
+      "updatedAt": "0001-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000702",
+      "name": "Flohmarkt der Grundschule am Rosengarten",
+      "currency": "JPY",
+      "categoryDisplayMode": "filter",
+      "isActive": true,
+      "role": "owner",
+      "owner": {
+        "id": "",
+        "name": ""
+      },
+      "memberCount": 0,
+      "scope": "all",
+      "categories": [],
+      "products": [],
+      "revision": 0,
+      "updatedAt": "0001-01-01T00:00:00.000Z"
+    }
+  ],
+  "cases": [
+    {
+      "name": "two rates",
+      "language": "de",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000001",
+        "listId": "00000000-0000-4000-8000-000000000701",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 1250,
+        "tenderedCents": 5000,
+        "changeCents": 3750,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": 500
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Bratwurst im Brötchen mit Senf und Röstzwiebeln",
+            "kind": "product",
+            "priceCents": 350,
+            "taxRate": 700,
+            "quantity": 1,
+            "totalCents": 350
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Becherpfand",
+            "kind": "depositCharge",
+            "priceCents": 200,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": 400
+          }
+        ],
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "TSV Musterstadt e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Sportplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "St.-Nr. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Sommerfest",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Beleg 1A2B3C4D",
+          "right": "21.06.2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Cola 0,5 l",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × 2,50\u00A0€",
+          "right": "5,00\u00A0€ A",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Bratwurst im Brötchen mit Senf und Röstzwiebeln",
+          "right": "3,50\u00A0€ B",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Becherpfand",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × 2,00\u00A0€",
+          "right": "4,00\u00A0€ A",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Summe",
+          "right": "12,50\u00A0€",
+          "strong": true
+        },
+        {
+          "kind": "pair",
+          "left": "Bar gegeben",
+          "right": "50,00\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Rückgeld",
+          "right": "37,50\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "A Netto",
+          "right": "7,56\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   19\u00A0% MwSt.",
+          "right": "1,44\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "B Netto",
+          "right": "3,27\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   7\u00A0% MwSt.",
+          "right": "0,23\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Danke für deinen Besuch!",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Ohne TSE, kein Kassenbeleg nach § 146a AO.",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "     TSV Musterstadt e. V.\n        Am Sportplatz 1\n       12345 Musterstadt\n      St.-Nr. 12/345/67890\n           Sommerfest\n--------------------------------\nBeleg 1A2B3C4D  21.06.2026 00:05\nAnna                     Kasse 1\n--------------------------------\nCola 0,5 l\n  2 × 2,50 €            5,00 € A\nBratwurst im Brötchen mit Senf\nund Röstzwiebeln        3,50 € B\nBecherpfand\n  2 × 2,00 €            4,00 € A\n--------------------------------\nSumme                    12,50 €\nBar gegeben              50,00 €\nRückgeld                 37,50 €\n--------------------------------\nA Netto                   7,56 €\n   19 % MwSt.             1,44 €\nB Netto                   3,27 €\n   7 % MwSt.              0,23 €\n--------------------------------\n    Danke für deinen Besuch!\nOhne TSE, kein Kassenbeleg nach\n           § 146a AO.\n",
+      "print42": "          TSV Musterstadt e. V.\n             Am Sportplatz 1\n            12345 Musterstadt\n           St.-Nr. 12/345/67890\n                Sommerfest\n------------------------------------------\nBeleg 1A2B3C4D            21.06.2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nCola 0,5 l\n  2 × 2,50 €                      5,00 € A\nBratwurst im Brötchen mit Senf und\nRöstzwiebeln                      3,50 € B\nBecherpfand\n  2 × 2,00 €                      4,00 € A\n------------------------------------------\nSumme                              12,50 €\nBar gegeben                        50,00 €\nRückgeld                           37,50 €\n------------------------------------------\nA Netto                             7,56 €\n   19 % MwSt.                       1,44 €\nB Netto                             3,27 €\n   7 % MwSt.                        0,23 €\n------------------------------------------\n         Danke für deinen Besuch!\nOhne TSE, kein Kassenbeleg nach § 146a AO.\n",
+      "share": "TSV Musterstadt e. V.\nAm Sportplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890\nSommerfest\n\nBeleg 1A2B3C4D: 21.06.2026 00:05\nAnna: Kasse 1\n\nCola 0,5 l\n2 × 2,50\u00A0€: 5,00\u00A0€ A\nBratwurst im Brötchen mit Senf und Röstzwiebeln: 3,50\u00A0€ B\nBecherpfand\n2 × 2,00\u00A0€: 4,00\u00A0€ A\n\nSumme: 12,50\u00A0€\nBar gegeben: 50,00\u00A0€\nRückgeld: 37,50\u00A0€\n\nA Netto: 7,56\u00A0€\n19\u00A0% MwSt.: 1,44\u00A0€\nB Netto: 3,27\u00A0€\n7\u00A0% MwSt.: 0,23\u00A0€\n\nDanke für deinen Besuch!\nOhne TSE, kein Kassenbeleg nach § 146a AO.\n"
+    },
+    {
+      "name": "two rates",
+      "language": "en",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000001",
+        "listId": "00000000-0000-4000-8000-000000000701",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 1250,
+        "tenderedCents": 5000,
+        "changeCents": 3750,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": 500
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Bratwurst im Brötchen mit Senf und Röstzwiebeln",
+            "kind": "product",
+            "priceCents": 350,
+            "taxRate": 700,
+            "quantity": 1,
+            "totalCents": 350
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Becherpfand",
+            "kind": "depositCharge",
+            "priceCents": 200,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": 400
+          }
+        ],
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "TSV Musterstadt e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Sportplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "St.-Nr. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Sommerfest",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Receipt 1A2B3C4D",
+          "right": "21/06/2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Cola 0,5 l",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × €2.50",
+          "right": "€5.00 A",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Bratwurst im Brötchen mit Senf und Röstzwiebeln",
+          "right": "€3.50 B",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Becherpfand",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × €2.00",
+          "right": "€4.00 A",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Total",
+          "right": "€12.50",
+          "strong": true
+        },
+        {
+          "kind": "pair",
+          "left": "Cash given",
+          "right": "€50.00",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Change",
+          "right": "€37.50",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "A Net",
+          "right": "€7.56",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   19% VAT",
+          "right": "€1.44",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "B Net",
+          "right": "€3.27",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   7% VAT",
+          "right": "€0.23",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Danke für deinen Besuch!",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Not a fiscal receipt.",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "     TSV Musterstadt e. V.\n        Am Sportplatz 1\n       12345 Musterstadt\n      St.-Nr. 12/345/67890\n           Sommerfest\n--------------------------------\nReceipt 1A2B3C4D\n                21/06/2026 00:05\nAnna                     Kasse 1\n--------------------------------\nCola 0,5 l\n  2 × €2.50              €5.00 A\nBratwurst im Brötchen mit Senf\nund Röstzwiebeln         €3.50 B\nBecherpfand\n  2 × €2.00              €4.00 A\n--------------------------------\nTotal                     €12.50\nCash given                €50.00\nChange                    €37.50\n--------------------------------\nA Net                      €7.56\n   19% VAT                 €1.44\nB Net                      €3.27\n   7% VAT                  €0.23\n--------------------------------\n    Danke für deinen Besuch!\n     Not a fiscal receipt.\n",
+      "print42": "          TSV Musterstadt e. V.\n             Am Sportplatz 1\n            12345 Musterstadt\n           St.-Nr. 12/345/67890\n                Sommerfest\n------------------------------------------\nReceipt 1A2B3C4D          21/06/2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nCola 0,5 l\n  2 × €2.50                        €5.00 A\nBratwurst im Brötchen mit Senf und\nRöstzwiebeln                       €3.50 B\nBecherpfand\n  2 × €2.00                        €4.00 A\n------------------------------------------\nTotal                               €12.50\nCash given                          €50.00\nChange                              €37.50\n------------------------------------------\nA Net                                €7.56\n   19% VAT                           €1.44\nB Net                                €3.27\n   7% VAT                            €0.23\n------------------------------------------\n         Danke für deinen Besuch!\n          Not a fiscal receipt.\n",
+      "share": "TSV Musterstadt e. V.\nAm Sportplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890\nSommerfest\n\nReceipt 1A2B3C4D: 21/06/2026 00:05\nAnna: Kasse 1\n\nCola 0,5 l\n2 × €2.50: €5.00 A\nBratwurst im Brötchen mit Senf und Röstzwiebeln: €3.50 B\nBecherpfand\n2 × €2.00: €4.00 A\n\nTotal: €12.50\nCash given: €50.00\nChange: €37.50\n\nA Net: €7.56\n19% VAT: €1.44\nB Net: €3.27\n7% VAT: €0.23\n\nDanke für deinen Besuch!\nNot a fiscal receipt.\n"
+    },
+    {
+      "name": "cancelled",
+      "language": "de",
+      "sale": {
+        "id": "5e6f7a8b-0000-4000-8000-000000000002",
+        "listId": "00000000-0000-4000-8000-000000000701",
+        "kind": "cancellation",
+        "originalId": "1a2b3c4d-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "device": "",
+        "soldAt": "2026-06-20T22:30:00.000Z",
+        "recordedAt": "2026-06-20T22:30:00.000Z",
+        "totalCents": -1250,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": -500
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Bratwurst im Brötchen mit Senf und Röstzwiebeln",
+            "kind": "product",
+            "priceCents": 350,
+            "taxRate": 700,
+            "quantity": 1,
+            "totalCents": -350
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Becherpfand",
+            "kind": "depositCharge",
+            "priceCents": 200,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": -400
+          }
+        ],
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "TSV Musterstadt e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Sportplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "St.-Nr. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Sommerfest",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "STORNO",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "text",
+          "left": "Storniert Beleg 1A2B3C4D",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Beleg 5E6F7A8B",
+          "right": "21.06.2026 00:30",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Ben",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Cola 0,5 l",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × 2,50\u00A0€",
+          "right": "-5,00\u00A0€ A",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Bratwurst im Brötchen mit Senf und Röstzwiebeln",
+          "right": "-3,50\u00A0€ B",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Becherpfand",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × 2,00\u00A0€",
+          "right": "-4,00\u00A0€ A",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Summe",
+          "right": "-12,50\u00A0€",
+          "strong": true
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "A Netto",
+          "right": "-7,56\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   19\u00A0% MwSt.",
+          "right": "-1,44\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "B Netto",
+          "right": "-3,27\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   7\u00A0% MwSt.",
+          "right": "-0,23\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Danke für deinen Besuch!",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Ohne TSE, kein Kassenbeleg nach § 146a AO.",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "     TSV Musterstadt e. V.\n        Am Sportplatz 1\n       12345 Musterstadt\n      St.-Nr. 12/345/67890\n           Sommerfest\n--------------------------------\n             STORNO\nStorniert Beleg 1A2B3C4D\nBeleg 5E6F7A8B  21.06.2026 00:30\nBen\n--------------------------------\nCola 0,5 l\n  2 × 2,50 €           -5,00 € A\nBratwurst im Brötchen mit Senf\nund Röstzwiebeln       -3,50 € B\nBecherpfand\n  2 × 2,00 €           -4,00 € A\n--------------------------------\nSumme                   -12,50 €\n--------------------------------\nA Netto                  -7,56 €\n   19 % MwSt.            -1,44 €\nB Netto                  -3,27 €\n   7 % MwSt.             -0,23 €\n--------------------------------\n    Danke für deinen Besuch!\nOhne TSE, kein Kassenbeleg nach\n           § 146a AO.\n",
+      "print42": "          TSV Musterstadt e. V.\n             Am Sportplatz 1\n            12345 Musterstadt\n           St.-Nr. 12/345/67890\n                Sommerfest\n------------------------------------------\n                  STORNO\nStorniert Beleg 1A2B3C4D\nBeleg 5E6F7A8B            21.06.2026 00:30\nBen\n------------------------------------------\nCola 0,5 l\n  2 × 2,50 €                     -5,00 € A\nBratwurst im Brötchen mit Senf und\nRöstzwiebeln                     -3,50 € B\nBecherpfand\n  2 × 2,00 €                     -4,00 € A\n------------------------------------------\nSumme                             -12,50 €\n------------------------------------------\nA Netto                            -7,56 €\n   19 % MwSt.                      -1,44 €\nB Netto                            -3,27 €\n   7 % MwSt.                       -0,23 €\n------------------------------------------\n         Danke für deinen Besuch!\nOhne TSE, kein Kassenbeleg nach § 146a AO.\n",
+      "share": "TSV Musterstadt e. V.\nAm Sportplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890\nSommerfest\n\nSTORNO\nStorniert Beleg 1A2B3C4D\nBeleg 5E6F7A8B: 21.06.2026 00:30\nBen\n\nCola 0,5 l\n2 × 2,50\u00A0€: -5,00\u00A0€ A\nBratwurst im Brötchen mit Senf und Röstzwiebeln: -3,50\u00A0€ B\nBecherpfand\n2 × 2,00\u00A0€: -4,00\u00A0€ A\n\nSumme: -12,50\u00A0€\n\nA Netto: -7,56\u00A0€\n19\u00A0% MwSt.: -1,44\u00A0€\nB Netto: -3,27\u00A0€\n7\u00A0% MwSt.: -0,23\u00A0€\n\nDanke für deinen Besuch!\nOhne TSE, kein Kassenbeleg nach § 146a AO.\n"
+    },
+    {
+      "name": "cancelled",
+      "language": "en",
+      "sale": {
+        "id": "5e6f7a8b-0000-4000-8000-000000000002",
+        "listId": "00000000-0000-4000-8000-000000000701",
+        "kind": "cancellation",
+        "originalId": "1a2b3c4d-0000-4000-8000-000000000001",
+        "seller": {
+          "id": "12",
+          "name": "Ben"
+        },
+        "device": "",
+        "soldAt": "2026-06-20T22:30:00.000Z",
+        "recordedAt": "2026-06-20T22:30:00.000Z",
+        "totalCents": -1250,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": -500
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Bratwurst im Brötchen mit Senf und Röstzwiebeln",
+            "kind": "product",
+            "priceCents": 350,
+            "taxRate": 700,
+            "quantity": 1,
+            "totalCents": -350
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Becherpfand",
+            "kind": "depositCharge",
+            "priceCents": 200,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": -400
+          }
+        ],
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "TSV Musterstadt e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Sportplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "St.-Nr. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Sommerfest",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "CANCELLATION",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "text",
+          "left": "Cancels receipt 1A2B3C4D",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Receipt 5E6F7A8B",
+          "right": "21/06/2026 00:30",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Ben",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Cola 0,5 l",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × €2.50",
+          "right": "-€5.00 A",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Bratwurst im Brötchen mit Senf und Röstzwiebeln",
+          "right": "-€3.50 B",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Becherpfand",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × €2.00",
+          "right": "-€4.00 A",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Total",
+          "right": "-€12.50",
+          "strong": true
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "A Net",
+          "right": "-€7.56",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   19% VAT",
+          "right": "-€1.44",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "B Net",
+          "right": "-€3.27",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   7% VAT",
+          "right": "-€0.23",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Danke für deinen Besuch!",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Not a fiscal receipt.",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "     TSV Musterstadt e. V.\n        Am Sportplatz 1\n       12345 Musterstadt\n      St.-Nr. 12/345/67890\n           Sommerfest\n--------------------------------\n          CANCELLATION\nCancels receipt 1A2B3C4D\nReceipt 5E6F7A8B\n                21/06/2026 00:30\nBen\n--------------------------------\nCola 0,5 l\n  2 × €2.50             -€5.00 A\nBratwurst im Brötchen mit Senf\nund Röstzwiebeln        -€3.50 B\nBecherpfand\n  2 × €2.00             -€4.00 A\n--------------------------------\nTotal                    -€12.50\n--------------------------------\nA Net                     -€7.56\n   19% VAT                -€1.44\nB Net                     -€3.27\n   7% VAT                 -€0.23\n--------------------------------\n    Danke für deinen Besuch!\n     Not a fiscal receipt.\n",
+      "print42": "          TSV Musterstadt e. V.\n             Am Sportplatz 1\n            12345 Musterstadt\n           St.-Nr. 12/345/67890\n                Sommerfest\n------------------------------------------\n               CANCELLATION\nCancels receipt 1A2B3C4D\nReceipt 5E6F7A8B          21/06/2026 00:30\nBen\n------------------------------------------\nCola 0,5 l\n  2 × €2.50                       -€5.00 A\nBratwurst im Brötchen mit Senf und\nRöstzwiebeln                      -€3.50 B\nBecherpfand\n  2 × €2.00                       -€4.00 A\n------------------------------------------\nTotal                              -€12.50\n------------------------------------------\nA Net                               -€7.56\n   19% VAT                          -€1.44\nB Net                               -€3.27\n   7% VAT                           -€0.23\n------------------------------------------\n         Danke für deinen Besuch!\n          Not a fiscal receipt.\n",
+      "share": "TSV Musterstadt e. V.\nAm Sportplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890\nSommerfest\n\nCANCELLATION\nCancels receipt 1A2B3C4D\nReceipt 5E6F7A8B: 21/06/2026 00:30\nBen\n\nCola 0,5 l\n2 × €2.50: -€5.00 A\nBratwurst im Brötchen mit Senf und Röstzwiebeln: -€3.50 B\nBecherpfand\n2 × €2.00: -€4.00 A\n\nTotal: -€12.50\n\nA Net: -€7.56\n19% VAT: -€1.44\nB Net: -€3.27\n7% VAT: -€0.23\n\nDanke für deinen Besuch!\nNot a fiscal receipt.\n"
+    },
+    {
+      "name": "one without a rate",
+      "language": "de",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000003",
+        "listId": "00000000-0000-4000-8000-000000000701",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 550,
+        "tenderedCents": 1000,
+        "changeCents": 450,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Kaffee",
+            "kind": "product",
+            "priceCents": 250,
+            "taxRate": 700,
+            "quantity": 1,
+            "totalCents": 250
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Los",
+            "kind": "product",
+            "priceCents": 100,
+            "quantity": 3,
+            "totalCents": 300
+          }
+        ],
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "TSV Musterstadt e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Sportplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "St.-Nr. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Sommerfest",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Beleg 1A2B3C4D",
+          "right": "21.06.2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Kaffee",
+          "right": "2,50\u00A0€ A",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Los",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  3 × 1,00\u00A0€",
+          "right": "3,00\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Summe",
+          "right": "5,50\u00A0€",
+          "strong": true
+        },
+        {
+          "kind": "pair",
+          "left": "Bar gegeben",
+          "right": "10,00\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Rückgeld",
+          "right": "4,50\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "A Netto",
+          "right": "2,34\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   7\u00A0% MwSt.",
+          "right": "0,16\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Danke für deinen Besuch!",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Ohne TSE, kein Kassenbeleg nach § 146a AO.",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "     TSV Musterstadt e. V.\n        Am Sportplatz 1\n       12345 Musterstadt\n      St.-Nr. 12/345/67890\n           Sommerfest\n--------------------------------\nBeleg 1A2B3C4D  21.06.2026 00:05\nAnna                     Kasse 1\n--------------------------------\nKaffee                  2,50 € A\nLos\n  3 × 1,00 €              3,00 €\n--------------------------------\nSumme                     5,50 €\nBar gegeben              10,00 €\nRückgeld                  4,50 €\n--------------------------------\nA Netto                   2,34 €\n   7 % MwSt.              0,16 €\n--------------------------------\n    Danke für deinen Besuch!\nOhne TSE, kein Kassenbeleg nach\n           § 146a AO.\n",
+      "print42": "          TSV Musterstadt e. V.\n             Am Sportplatz 1\n            12345 Musterstadt\n           St.-Nr. 12/345/67890\n                Sommerfest\n------------------------------------------\nBeleg 1A2B3C4D            21.06.2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nKaffee                            2,50 € A\nLos\n  3 × 1,00 €                        3,00 €\n------------------------------------------\nSumme                               5,50 €\nBar gegeben                        10,00 €\nRückgeld                            4,50 €\n------------------------------------------\nA Netto                             2,34 €\n   7 % MwSt.                        0,16 €\n------------------------------------------\n         Danke für deinen Besuch!\nOhne TSE, kein Kassenbeleg nach § 146a AO.\n",
+      "share": "TSV Musterstadt e. V.\nAm Sportplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890\nSommerfest\n\nBeleg 1A2B3C4D: 21.06.2026 00:05\nAnna: Kasse 1\n\nKaffee: 2,50\u00A0€ A\nLos\n3 × 1,00\u00A0€: 3,00\u00A0€\n\nSumme: 5,50\u00A0€\nBar gegeben: 10,00\u00A0€\nRückgeld: 4,50\u00A0€\n\nA Netto: 2,34\u00A0€\n7\u00A0% MwSt.: 0,16\u00A0€\n\nDanke für deinen Besuch!\nOhne TSE, kein Kassenbeleg nach § 146a AO.\n"
+    },
+    {
+      "name": "one without a rate",
+      "language": "en",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000003",
+        "listId": "00000000-0000-4000-8000-000000000701",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 550,
+        "tenderedCents": 1000,
+        "changeCents": 450,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Kaffee",
+            "kind": "product",
+            "priceCents": 250,
+            "taxRate": 700,
+            "quantity": 1,
+            "totalCents": 250
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Los",
+            "kind": "product",
+            "priceCents": 100,
+            "quantity": 3,
+            "totalCents": 300
+          }
+        ],
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "TSV Musterstadt e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Sportplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "St.-Nr. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Sommerfest",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Receipt 1A2B3C4D",
+          "right": "21/06/2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Kaffee",
+          "right": "€2.50 A",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Los",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  3 × €1.00",
+          "right": "€3.00",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Total",
+          "right": "€5.50",
+          "strong": true
+        },
+        {
+          "kind": "pair",
+          "left": "Cash given",
+          "right": "€10.00",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Change",
+          "right": "€4.50",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "A Net",
+          "right": "€2.34",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   7% VAT",
+          "right": "€0.16",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Danke für deinen Besuch!",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Not a fiscal receipt.",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "     TSV Musterstadt e. V.\n        Am Sportplatz 1\n       12345 Musterstadt\n      St.-Nr. 12/345/67890\n           Sommerfest\n--------------------------------\nReceipt 1A2B3C4D\n                21/06/2026 00:05\nAnna                     Kasse 1\n--------------------------------\nKaffee                   €2.50 A\nLos\n  3 × €1.00                €3.00\n--------------------------------\nTotal                      €5.50\nCash given                €10.00\nChange                     €4.50\n--------------------------------\nA Net                      €2.34\n   7% VAT                  €0.16\n--------------------------------\n    Danke für deinen Besuch!\n     Not a fiscal receipt.\n",
+      "print42": "          TSV Musterstadt e. V.\n             Am Sportplatz 1\n            12345 Musterstadt\n           St.-Nr. 12/345/67890\n                Sommerfest\n------------------------------------------\nReceipt 1A2B3C4D          21/06/2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nKaffee                             €2.50 A\nLos\n  3 × €1.00                          €3.00\n------------------------------------------\nTotal                                €5.50\nCash given                          €10.00\nChange                               €4.50\n------------------------------------------\nA Net                                €2.34\n   7% VAT                            €0.16\n------------------------------------------\n         Danke für deinen Besuch!\n          Not a fiscal receipt.\n",
+      "share": "TSV Musterstadt e. V.\nAm Sportplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890\nSommerfest\n\nReceipt 1A2B3C4D: 21/06/2026 00:05\nAnna: Kasse 1\n\nKaffee: €2.50 A\nLos\n3 × €1.00: €3.00\n\nTotal: €5.50\nCash given: €10.00\nChange: €4.50\n\nA Net: €2.34\n7% VAT: €0.16\n\nDanke für deinen Besuch!\nNot a fiscal receipt.\n"
+    },
+    {
+      "name": "nothing about tax",
+      "language": "de",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000004",
+        "listId": "00000000-0000-4000-8000-000000000702",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 1550,
+        "tenderedCents": 1000,
+        "changeCents": -550,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Tee",
+            "kind": "product",
+            "priceCents": 350,
+            "quantity": 1,
+            "totalCents": 350
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Superkalifragilistigexpialigetisches_Überraschungspaket",
+            "kind": "product",
+            "priceCents": 100,
+            "quantity": 12,
+            "totalCents": 1200
+          }
+        ],
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "Flohmarkt der Grundschule am Rosengarten",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Beleg 1A2B3C4D",
+          "right": "21.06.2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Tee",
+          "right": "350\u00A0¥",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Superkalifragilistigexpialigetisches_Überraschungspaket",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  12 × 100\u00A0¥",
+          "right": "1.200\u00A0¥",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Summe",
+          "right": "1.550\u00A0¥",
+          "strong": true
+        },
+        {
+          "kind": "pair",
+          "left": "Bar gegeben",
+          "right": "1.000\u00A0¥",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Rückgeld",
+          "right": "-550\u00A0¥",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Ohne TSE, kein Kassenbeleg nach § 146a AO.",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "  Flohmarkt der Grundschule am\n          Rosengarten\n--------------------------------\nBeleg 1A2B3C4D  21.06.2026 00:05\nAnna                     Kasse 1\n--------------------------------\nTee                        350 ¥\nSuperkalifragilistigexpialigetis\nches_Überraschungspaket\n  12 × 100 ¥             1.200 ¥\n--------------------------------\nSumme                    1.550 ¥\nBar gegeben              1.000 ¥\nRückgeld                  -550 ¥\n--------------------------------\nOhne TSE, kein Kassenbeleg nach\n           § 146a AO.\n",
+      "print42": " Flohmarkt der Grundschule am Rosengarten\n------------------------------------------\nBeleg 1A2B3C4D            21.06.2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nTee                                  350 ¥\nSuperkalifragilistigexpialigetisches_Überr\naschungspaket\n  12 × 100 ¥                       1.200 ¥\n------------------------------------------\nSumme                              1.550 ¥\nBar gegeben                        1.000 ¥\nRückgeld                            -550 ¥\n------------------------------------------\nOhne TSE, kein Kassenbeleg nach § 146a AO.\n",
+      "share": "Flohmarkt der Grundschule am Rosengarten\n\nBeleg 1A2B3C4D: 21.06.2026 00:05\nAnna: Kasse 1\n\nTee: 350\u00A0¥\nSuperkalifragilistigexpialigetisches_Überraschungspaket\n12 × 100\u00A0¥: 1.200\u00A0¥\n\nSumme: 1.550\u00A0¥\nBar gegeben: 1.000\u00A0¥\nRückgeld: -550\u00A0¥\n\nOhne TSE, kein Kassenbeleg nach § 146a AO.\n"
+    },
+    {
+      "name": "nothing about tax",
+      "language": "en",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000004",
+        "listId": "00000000-0000-4000-8000-000000000702",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 1550,
+        "tenderedCents": 1000,
+        "changeCents": -550,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Tee",
+            "kind": "product",
+            "priceCents": 350,
+            "quantity": 1,
+            "totalCents": 350
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Superkalifragilistigexpialigetisches_Überraschungspaket",
+            "kind": "product",
+            "priceCents": 100,
+            "quantity": 12,
+            "totalCents": 1200
+          }
+        ],
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "Flohmarkt der Grundschule am Rosengarten",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Receipt 1A2B3C4D",
+          "right": "21/06/2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Tee",
+          "right": "¥350",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Superkalifragilistigexpialigetisches_Überraschungspaket",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  12 × ¥100",
+          "right": "¥1,200",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Total",
+          "right": "¥1,550",
+          "strong": true
+        },
+        {
+          "kind": "pair",
+          "left": "Cash given",
+          "right": "¥1,000",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Change",
+          "right": "-¥550",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Not a fiscal receipt.",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "  Flohmarkt der Grundschule am\n          Rosengarten\n--------------------------------\nReceipt 1A2B3C4D\n                21/06/2026 00:05\nAnna                     Kasse 1\n--------------------------------\nTee                         ¥350\nSuperkalifragilistigexpialigetis\nches_Überraschungspaket\n  12 × ¥100               ¥1,200\n--------------------------------\nTotal                     ¥1,550\nCash given                ¥1,000\nChange                     -¥550\n--------------------------------\n     Not a fiscal receipt.\n",
+      "print42": " Flohmarkt der Grundschule am Rosengarten\n------------------------------------------\nReceipt 1A2B3C4D          21/06/2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nTee                                   ¥350\nSuperkalifragilistigexpialigetisches_Überr\naschungspaket\n  12 × ¥100                         ¥1,200\n------------------------------------------\nTotal                               ¥1,550\nCash given                          ¥1,000\nChange                               -¥550\n------------------------------------------\n          Not a fiscal receipt.\n",
+      "share": "Flohmarkt der Grundschule am Rosengarten\n\nReceipt 1A2B3C4D: 21/06/2026 00:05\nAnna: Kasse 1\n\nTee: ¥350\nSuperkalifragilistigexpialigetisches_Überraschungspaket\n12 × ¥100: ¥1,200\n\nTotal: ¥1,550\nCash given: ¥1,000\nChange: -¥550\n\nNot a fiscal receipt.\n"
+    },
+    {
+      "name": "paid out",
+      "language": "de",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000005",
+        "listId": "00000000-0000-4000-8000-000000000701",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": -800,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Becher zurück",
+            "kind": "depositReturn",
+            "priceCents": 200,
+            "taxRate": 1900,
+            "quantity": 4,
+            "totalCents": -800
+          }
+        ],
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "TSV Musterstadt e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Sportplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "St.-Nr. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Sommerfest",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Beleg 1A2B3C4D",
+          "right": "21.06.2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Becher zurück",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  4 × 2,00\u00A0€",
+          "right": "-8,00\u00A0€ A",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Summe",
+          "right": "-8,00\u00A0€",
+          "strong": true
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "A Netto",
+          "right": "-6,72\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   19\u00A0% MwSt.",
+          "right": "-1,28\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Danke für deinen Besuch!",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Ohne TSE, kein Kassenbeleg nach § 146a AO.",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "     TSV Musterstadt e. V.\n        Am Sportplatz 1\n       12345 Musterstadt\n      St.-Nr. 12/345/67890\n           Sommerfest\n--------------------------------\nBeleg 1A2B3C4D  21.06.2026 00:05\nAnna                     Kasse 1\n--------------------------------\nBecher zurück\n  4 × 2,00 €           -8,00 € A\n--------------------------------\nSumme                    -8,00 €\n--------------------------------\nA Netto                  -6,72 €\n   19 % MwSt.            -1,28 €\n--------------------------------\n    Danke für deinen Besuch!\nOhne TSE, kein Kassenbeleg nach\n           § 146a AO.\n",
+      "print42": "          TSV Musterstadt e. V.\n             Am Sportplatz 1\n            12345 Musterstadt\n           St.-Nr. 12/345/67890\n                Sommerfest\n------------------------------------------\nBeleg 1A2B3C4D            21.06.2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nBecher zurück\n  4 × 2,00 €                     -8,00 € A\n------------------------------------------\nSumme                              -8,00 €\n------------------------------------------\nA Netto                            -6,72 €\n   19 % MwSt.                      -1,28 €\n------------------------------------------\n         Danke für deinen Besuch!\nOhne TSE, kein Kassenbeleg nach § 146a AO.\n",
+      "share": "TSV Musterstadt e. V.\nAm Sportplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890\nSommerfest\n\nBeleg 1A2B3C4D: 21.06.2026 00:05\nAnna: Kasse 1\n\nBecher zurück\n4 × 2,00\u00A0€: -8,00\u00A0€ A\n\nSumme: -8,00\u00A0€\n\nA Netto: -6,72\u00A0€\n19\u00A0% MwSt.: -1,28\u00A0€\n\nDanke für deinen Besuch!\nOhne TSE, kein Kassenbeleg nach § 146a AO.\n"
+    },
+    {
+      "name": "paid out",
+      "language": "en",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000005",
+        "listId": "00000000-0000-4000-8000-000000000701",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": -800,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Becher zurück",
+            "kind": "depositReturn",
+            "priceCents": 200,
+            "taxRate": 1900,
+            "quantity": 4,
+            "totalCents": -800
+          }
+        ],
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "TSV Musterstadt e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Sportplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "St.-Nr. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Sommerfest",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Receipt 1A2B3C4D",
+          "right": "21/06/2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Becher zurück",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  4 × €2.00",
+          "right": "-€8.00 A",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Total",
+          "right": "-€8.00",
+          "strong": true
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "A Net",
+          "right": "-€6.72",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   19% VAT",
+          "right": "-€1.28",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Danke für deinen Besuch!",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Not a fiscal receipt.",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "     TSV Musterstadt e. V.\n        Am Sportplatz 1\n       12345 Musterstadt\n      St.-Nr. 12/345/67890\n           Sommerfest\n--------------------------------\nReceipt 1A2B3C4D\n                21/06/2026 00:05\nAnna                     Kasse 1\n--------------------------------\nBecher zurück\n  4 × €2.00             -€8.00 A\n--------------------------------\nTotal                     -€8.00\n--------------------------------\nA Net                     -€6.72\n   19% VAT                -€1.28\n--------------------------------\n    Danke für deinen Besuch!\n     Not a fiscal receipt.\n",
+      "print42": "          TSV Musterstadt e. V.\n             Am Sportplatz 1\n            12345 Musterstadt\n           St.-Nr. 12/345/67890\n                Sommerfest\n------------------------------------------\nReceipt 1A2B3C4D          21/06/2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nBecher zurück\n  4 × €2.00                       -€8.00 A\n------------------------------------------\nTotal                               -€8.00\n------------------------------------------\nA Net                               -€6.72\n   19% VAT                          -€1.28\n------------------------------------------\n         Danke für deinen Besuch!\n          Not a fiscal receipt.\n",
+      "share": "TSV Musterstadt e. V.\nAm Sportplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890\nSommerfest\n\nReceipt 1A2B3C4D: 21/06/2026 00:05\nAnna: Kasse 1\n\nBecher zurück\n4 × €2.00: -€8.00 A\n\nTotal: -€8.00\n\nA Net: -€6.72\n19% VAT: -€1.28\n\nDanke für deinen Besuch!\nNot a fiscal receipt.\n"
+    }
+  ]
+}

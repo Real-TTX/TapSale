@@ -71,6 +71,9 @@ public sealed record SaleLine
     /// <summary>The price of one, never negative.</summary>
     public long PriceCents { get; set; }
 
+    /// <summary>The rate it was sold with, in hundredths of a percent; null: none was given.</summary>
+    public int? TaxRate { get; set; }
+
     public int Quantity { get; set; }
 
     /// <summary>Negative for a deposit returned and in a cancellation.</summary>

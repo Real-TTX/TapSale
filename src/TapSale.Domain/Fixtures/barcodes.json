@@ -1,0 +1,176 @@
+{
+  "about": "Barcodes of TapSale (TapSale.Domain Barcodes). \"clean\": what a scanner or a person gives, as it is kept and compared, and whether it can be kept. \"find\": the products on sale a scan finds, by their ids. Written by TapSale's tests; every port must give the same answers.",
+  "clean": [
+    {
+      "text": "4006381333931",
+      "code": "4006381333931",
+      "valid": true
+    },
+    {
+      "text": " 4006381333931\r\n",
+      "code": "4006381333931",
+      "valid": true
+    },
+    {
+      "text": "036000291452",
+      "code": "0036000291452",
+      "valid": true
+    },
+    {
+      "text": "036000291453",
+      "code": "036000291453",
+      "valid": true
+    },
+    {
+      "text": "0036000291452",
+      "code": "0036000291452",
+      "valid": true
+    },
+    {
+      "text": "96385074",
+      "code": "96385074",
+      "valid": true
+    },
+    {
+      "text": "LOS-7",
+      "code": "LOS-7",
+      "valid": true
+    },
+    {
+      "text": "a b c",
+      "code": "abc",
+      "valid": true
+    },
+    {
+      "text": "",
+      "code": "",
+      "valid": false
+    },
+    {
+      "text": " ",
+      "code": "",
+      "valid": false
+    },
+    {
+      "text": "Käse",
+      "code": "Käse",
+      "valid": false
+    },
+    {
+      "text": "1111111111111111111111111111111111111111111111111111111111111111",
+      "code": "1111111111111111111111111111111111111111111111111111111111111111",
+      "valid": true
+    },
+    {
+      "text": "11111111111111111111111111111111111111111111111111111111111111111",
+      "code": "11111111111111111111111111111111111111111111111111111111111111111",
+      "valid": false
+    }
+  ],
+  "products": [
+    {
+      "id": "00000000-0000-4000-8000-000000000801",
+      "versionId": "00000000-0000-0000-0000-000000000000",
+      "name": "Cola",
+      "priceCents": 0,
+      "kind": "product",
+      "barcode": "4006381333931",
+      "color": "#167D6D",
+      "icon": "tag",
+      "sortOrder": 0,
+      "isActive": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000802",
+      "versionId": "00000000-0000-0000-0000-000000000000",
+      "name": "Chips",
+      "priceCents": 0,
+      "kind": "product",
+      "barcode": "0036000291452",
+      "color": "#167D6D",
+      "icon": "tag",
+      "sortOrder": 0,
+      "isActive": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000803",
+      "versionId": "00000000-0000-0000-0000-000000000000",
+      "name": "Altes Bier",
+      "priceCents": 0,
+      "kind": "product",
+      "barcode": "4006381333931",
+      "color": "#167D6D",
+      "icon": "tag",
+      "sortOrder": 0,
+      "isActive": false
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000804",
+      "versionId": "00000000-0000-0000-0000-000000000000",
+      "name": "Los",
+      "priceCents": 0,
+      "kind": "product",
+      "barcode": "LOS-7",
+      "color": "#167D6D",
+      "icon": "tag",
+      "sortOrder": 0,
+      "isActive": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000805",
+      "versionId": "00000000-0000-0000-0000-000000000000",
+      "name": "Los, rot",
+      "priceCents": 0,
+      "kind": "product",
+      "barcode": "LOS-7",
+      "color": "#167D6D",
+      "icon": "tag",
+      "sortOrder": 0,
+      "isActive": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000806",
+      "versionId": "00000000-0000-0000-0000-000000000000",
+      "name": "Ohne",
+      "priceCents": 0,
+      "kind": "product",
+      "color": "#167D6D",
+      "icon": "tag",
+      "sortOrder": 0,
+      "isActive": true
+    }
+  ],
+  "find": [
+    {
+      "scanned": "4006381333931",
+      "found": [
+        "00000000-0000-4000-8000-000000000801"
+      ]
+    },
+    {
+      "scanned": "036000291452",
+      "found": [
+        "00000000-0000-4000-8000-000000000802"
+      ]
+    },
+    {
+      "scanned": "LOS-7",
+      "found": [
+        "00000000-0000-4000-8000-000000000804",
+        "00000000-0000-4000-8000-000000000805"
+      ]
+    },
+    {
+      "scanned": "los-7",
+      "found": []
+    },
+    {
+      "scanned": "",
+      "found": []
+    },
+    {
+      "scanned": "999",
+      "found": []
+    }
+  ]
+}

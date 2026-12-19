@@ -50,6 +50,27 @@ else
     <div class="mat-stat"><span class="mat-stat__label">@L["Reports.Cancellations"]</span><span class="mat-stat__value">@r.CancellationCount</span></div>
 </div>
 
+@if (r.ByTax.Count > 0)
+{
+    <section class="mat-section">
+        <h2>@L["Reports.ByTax"]</h2>
+        <mat-table caption="@L["Reports.ByTax"]">
+            <thead><tr><th scope="col">@L["Reports.TaxRate"]</th><th scope="col" class="mat-num">@L["Reports.Gross"]</th><th scope="col" class="mat-num">@L["Reports.Net"]</th><th scope="col" class="mat-num">@L["Reports.Tax"]</th></tr></thead>
+            <tbody>
+                @foreach (var tax in r.ByTax)
+                {
+                    <tr>
+                        <td data-label="@L["Reports.TaxRate"]">@(tax.TaxRate is { } rate ? TaxRates.Format(rate, Languages.Current) : L["Reports.NoTaxRate"].Value)</td>
+                        <td data-label="@L["Reports.Gross"]" class="mat-num ts-num">@Ui.Money(tax.GrossCents, Model.Currency)</td>
+                        <td data-label="@L["Reports.Net"]" class="mat-num ts-num">@(tax.TaxRate is null ? "–" : Ui.Money(tax.NetCents, Model.Currency))</td>
+                        <td data-label="@L["Reports.Tax"]" class="mat-num ts-num">@(tax.TaxRate is null ? "–" : Ui.Money(tax.TaxCents, Model.Currency))</td>
+                    </tr>
+                }
+            </tbody>
+        </mat-table>
+    </section>
+}
+
 @if (r.SaleCount + r.CancellationCount == 0)
 {
     <div class="mat-empty"><span class="mat-empty__icon">@Ui.Icon("bar-chart")</span><div class="mat-empty__title">@L["Reports.Empty.Title"]</div><p>@L["Reports.Empty.Text"]</p></div>

@@ -30,6 +30,9 @@ public static class Limits
 
     public const int ShiftName = 120;
 
+    /// <summary>The head and the foot of a receipt: so many characters in so many lines.</summary>
+    public const int ReceiptText = 400, ReceiptLines = 8;
+
     /// <summary>How far the clock of a till may be ahead.</summary>
     public static readonly TimeSpan ClockAhead = TimeSpan.FromDays(1);
 
@@ -38,6 +41,18 @@ public static class Limits
 
     /// <summary>A colour is <c>#RRGGBB</c>.</summary>
     public static bool IsColor(string? color) => color is { Length: 7 } && color[0] == '#' && color.AsSpan(1).IndexOfAnyExcept("0123456789abcdefABCDEF") < 0;
+
+    /// <summary>The lines of a text of a receipt, without spaces at their ends, control characters and empty lines around them.</summary>
+    public static List<string> Lines(string? text)
+    {
+        var lines = (text ?? string.Empty).ReplaceLineEndings("\n").Split('\n').Select(CleanName).ToList();
+        while (lines.Count > 0 && lines[^1].Length == 0)
+        {
+            lines.RemoveAt(lines.Count - 1);
+        }
+
+        return [.. lines.SkipWhile(l => l.Length == 0)];
+    }
 
     /// <summary>A name without spaces around it and without control characters; empty when nothing is left.</summary>
     public static string CleanName(string? name)

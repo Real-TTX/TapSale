@@ -127,7 +127,7 @@ public sealed class TakeoverService(IConfiguration configuration, AppDbContext d
             }
 
             // the present state has to be a version of its own
-            var present = product.Versions.FirstOrDefault(v => versions.GetValueOrDefault((p.Id, p.Version)) == v.Id && Mapping.Record(v).IsSameAs(p.Name, p.PriceCents, (ProductKind)p.Kind));
+            var present = product.Versions.FirstOrDefault(v => versions.GetValueOrDefault((p.Id, p.Version)) == v.Id && Mapping.Record(v).IsSameAs(p.Name, p.PriceCents, (ProductKind)p.Kind, null));
             if (present is null)
             {
                 present = new VersionRow { Id = Guid.NewGuid(), ProductId = product.Id, Name = p.Name, PriceCents = p.PriceCents, Kind = (ProductKind)p.Kind, CreateUserId = owner.Id };

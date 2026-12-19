@@ -697,3 +697,38 @@ body:has(.payment-dialog[open]) { overflow: hidden; }
   html, body { touch-action: manipulation; }
   input, textarea, select, .mat-input { font-size: max(16px, 1em); }
 }
+
+/* ---- receipts: the same rows on the screen and on paper ---------------------------------------------------------------------------------------------------- */
+.ts-receipt { max-width: 340px; padding: 18px 16px; border: 1px solid var(--line); border-radius: var(--mat-radius-md); background: #fff; color: #111; font: 400 14px/1.4 var(--mat-font, system-ui, sans-serif); font-variant-numeric: tabular-nums; }
+.ts-receipt p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ts-receipt hr { margin: 7px 0; border: 0; border-top: 1px dashed #777; }
+.ts-receipt__center { text-align: center; }
+.ts-receipt__pair { display: flex; justify-content: space-between; gap: 10px; }
+.ts-receipt__pair b { flex: none; font-weight: 500; }
+.ts-receipt__strong, .ts-receipt__strong b { font-size: 17px; font-weight: 750; }
+.ts-receipt-card { margin-block: 22px; }
+.ts-receipt-card h2 { margin: 0 0 10px; font-size: 1.1rem; }
+.ts-receipt-dialog .ts-receipt { flex: 0 1 auto; width: 100%; max-width: none; overflow-y: auto; }
+.ts-receipt-always { display: flex; align-items: center; gap: 9px; min-height: 44px; margin-top: 8px; }
+.ts-receipt-always input { width: 20px; height: 20px; accent-color: var(--brand); }
+
+.ts-last-receipt { display: flex; align-items: center; gap: 7px; min-height: 46px; padding: 9px 13px; border: 1px solid var(--line); border-radius: var(--mat-radius-lg); background: var(--card); color: var(--ink); font-weight: 750; }
+.ts-last-receipt[hidden] { display: none; }
+@media (max-width: 760px) { .ts-last-receipt span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .sale-controls:has(.ts-last-receipt:not([hidden])) { grid-template-columns: auto minmax(0, 1fr) auto; } }
+
+/* a product a scanner has just found */
+.product-card.is-scanned { animation: ts-scanned .9s ease-out; }
+@keyframes ts-scanned { from { box-shadow: 0 0 0 5px var(--brand); } to { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .product-card.is-scanned { animation: none; outline: 3px solid var(--brand); } }
+
+/* On paper there is only the receipt (js/receipt.js puts a copy at the end of the page). The width is that of a roll of 80 mm; a narrower one takes its own. */
+.ts-paper { display: none; }
+@page receipt { margin: 3mm; }
+@media print {
+  .ts-printing, .ts-printing body { display: block !important; width: auto; min-width: 0; height: auto; margin: 0; padding: 0; background: #fff; }
+  .ts-printing body > :not(.ts-paper) { display: none !important; }
+  .ts-printing .ts-paper { display: block; page: receipt; width: 72mm; max-width: 100%; }
+  .ts-paper .ts-receipt { max-width: none; padding: 0; border: 0; border-radius: 0; font-size: 10.5pt; }
+  .ts-paper .ts-receipt__strong, .ts-paper .ts-receipt__strong b { font-size: 13pt; }
+  .ts-paper .ts-receipt p { break-inside: avoid; }
+}

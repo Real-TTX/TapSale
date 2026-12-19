@@ -17,6 +17,13 @@
         <mat-field name="Display" kind="select" label="@L["Lists.Display"]" options="Model.Displays" value="@Model.Display" />
         <mat-field name="Active" kind="switch" label="@L["Lists.Active"]" value="@Model.Active" hint="@L["Lists.Active.Hint"]" />
     </div></div>
+    <div class="mat-card">
+        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("receipt")@L["Lists.Receipt"]</h2></div>
+        <div class="mat-card__body mat-form">
+            <mat-field name="Header" kind="textarea" rows="4" label="@L["Lists.Receipt.Header"]" optional maxlength="@Limits.ReceiptText" value="@Model.Header" hint="@L["Lists.Receipt.Header.Hint"]" />
+            <mat-field name="Footer" kind="textarea" rows="2" label="@L["Lists.Receipt.Footer"]" optional maxlength="@Limits.ReceiptText" value="@Model.Footer" hint="@L["Lists.Receipt.Footer.Hint"]" />
+        </div>
+    </div>
     <mat-buttons save="@L["Common.Save"]" back="@Url.Page("/Till/List", new { id = list.Id })" />
 </form>
 

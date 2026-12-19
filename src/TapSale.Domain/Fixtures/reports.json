@@ -439,7 +439,8 @@
             "countedCents": 11200,
             "differenceCents": -450
           }
-        ]
+        ],
+        "byTax": []
       }
     },
     {
@@ -542,7 +543,8 @@
             "countedCents": 11200,
             "differenceCents": -450
           }
-        ]
+        ],
+        "byTax": []
       }
     },
     {
@@ -645,7 +647,8 @@
             "countedCents": 11200,
             "differenceCents": -450
           }
-        ]
+        ],
+        "byTax": []
       }
     },
     {
@@ -733,7 +736,8 @@
             "countedCents": 0,
             "differenceCents": 0
           }
-        ]
+        ],
+        "byTax": []
       }
     },
     {
@@ -835,7 +839,8 @@
             "countedCents": 11200,
             "differenceCents": -450
           }
-        ]
+        ],
+        "byTax": []
       }
     },
     {
@@ -917,7 +922,8 @@
             "cancellationCount": 0,
             "expectedCents": 5450
           }
-        ]
+        ],
+        "byTax": []
       }
     },
     {
@@ -996,7 +1002,8 @@
             "countedCents": 11200,
             "differenceCents": -450
           }
-        ]
+        ],
+        "byTax": []
       }
     },
     {
@@ -1012,7 +1019,8 @@
         "byProduct": [],
         "byDay": [],
         "bySeller": [],
-        "byShift": []
+        "byShift": [],
+        "byTax": []
       }
     },
     {
@@ -1115,7 +1123,8 @@
             "countedCents": 11200,
             "differenceCents": -450
           }
-        ]
+        ],
+        "byTax": []
       }
     }
   ],

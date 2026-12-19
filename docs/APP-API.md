@@ -30,25 +30,26 @@ A server without this API answers 404: "the server needs an update".
 { "id", "name", "currency": "EUR",                                                        // ISO 4217, see "Currency"
   "categoryDisplayMode": "filter|sections|drilldown", "isActive": true,
   "role": "owner|manager|seller", "owner": { "id", "name" }, "memberCount": 3,          // people beside the owner
+  "receiptHeader"?, "receiptFooter"?,                                                    // see "Tax, barcode, receipt"
   "scope": "all|own",                                                                    // whose sales the feed carries
   "categories": [ Category ], "products": [ Product ], "revision": 41, "updatedAt" }
 // Category
 { "id", "name", "color": "#167D6D", "icon": "tag", "sortOrder": 10, "isActive": true }
 // Product
-{ "id", "versionId", "name", "priceCents": 350, "kind": "product|depositCharge|depositReturn", "categoryId"?, "color", "icon", "imageId"?, "sortOrder", "isActive" }
+{ "id", "versionId", "name", "priceCents": 350, "kind": "product|depositCharge|depositReturn", "taxRate"?: 1900, "barcode"?, "categoryId"?, "color", "icon", "imageId"?, "sortOrder", "isActive" }
 // Shift
 { "id", "listId", "seller": { "id", "name" }, "name"?, "openingCents", "openedAt", "closedAt"?, "countedCents"?, "revision" }
 // Sale
 { "id", "listId", "shiftId"?, "kind": "sale|cancellation", "originalId"?, "seller": { "id", "name" }, "device", "soldAt", "recordedAt",
   "totalCents", "tenderedCents"?, "changeCents"?, "lines": [ Line ], "revision" }
 // Line
-{ "productId", "versionId", "name", "kind", "priceCents", "quantity", "totalCents" }     // priceCents ≥ 0; totalCents is negative for depositReturn and in a cancellation
+{ "productId", "versionId", "name", "kind", "priceCents", "taxRate"?, "quantity", "totalCents" }     // priceCents ≥ 0; totalCents is negative for depositReturn and in a cancellation
 ```
 
 Person ids are strings of the host. Icons: the set of `ProductIconCatalog` (`tag drink beer food sausage dessert coffee wine snack icecream ticket deposit`); an
 unknown one is shown as `tag`.
 
-**A product's version.** `versionId` names one state of name, price and kind. A client that changes one of them makes a **new** `versionId`; every other change keeps
+**A product's version.** `versionId` names one state of name, price, kind and tax rate. A client that changes one of them makes a **new** `versionId`; every other change keeps
 it. The server keeps every version for good. A sale names the version it was sold with, so a price changed offline and the sales after it arrive right.
 
 ## Currency
@@ -63,17 +64,34 @@ decimals an amount has** (0, 2 or 3: `350` is 3.50 €, 350 ¥, 0.350 KWD – fo
 - A code a client does not know (a newer server): two decimals, the code as the sign.
 - **Amounts of different currencies are never added**: a report over several lists is of one currency. The CSV names the currency in a column of its own.
 
+## Tax, barcode, receipt
+
+Three things a product or list may have; each has its own word in `features` (`tax`, `barcode`, `receipt`). The rules are `TapSale.Domain` `TaxRates`, `Barcodes` and `Receipt`
+(fixtures `tax.json`, `barcodes.json`, `receipts.json`).
+
+- **A field that is left out of a `PUT` changes nothing**, because an app from before knows none of them. Taking one away is said: `taxRate: -1`, `barcode: ""`,
+  `receiptHeader: ""`, `receiptFooter: ""`. Answers never carry these: what is not there is left out.
+- **`taxRate`** is the tax inside the end price in hundredths of a percent (`1900` = 19 %, `810` = 8.1 %, `0` = "0 %"; 0 … 10000). Not there means: **nothing is said about tax** –
+  not on a receipt, not in a report, not in a form that nobody asked. A client never proposes a rate the person did not type somewhere in that list: whoever charges no tax
+  owes it as soon as a receipt states a rate (§ 14c UStG). The rate belongs to the version of the product; a sale keeps the one it was sold with.
+- **`barcode`** is 1 … 64 printable ASCII characters, kept as `Barcodes.Clean` writes it (no spaces; a UPC-A of 12 digits with a nought in front). It belongs to no version. Two
+  products may have the same one (two devices without a network): the till asks then, and a form says who has it already.
+- **`receiptHeader`, `receiptFooter`**: at most 8 lines and 400 characters, apart by `\n`. Without a header the name of the list stands at the top.
+- **The receipt** is made by every client itself, from the sale and the list, so it is there without a network: `Receipt.Rows` gives the rows, the client draws them for its printer.
+  The last row says that it is no fiscal receipt, and it stays.
+- A server without one of the words ignores the field: a client hides it there ("the server needs an update") and does not move a list there that uses it.
+
 ## Calls
 
 | Call | Answer |
 |---|---|
-| `GET me` | `{ id, name, email, language, timeZone, server: "tapsale" \| "matcloud", version, limits: { salesPerBatch: 100, imageBytes: 5242880 }, features: ["share", "images", "wait", "currency"] }` |
+| `GET me` | `{ id, name, email, language, timeZone, server: "tapsale" \| "matcloud", version, limits: { salesPerBatch: 100, imageBytes: 5242880 }, features: ["share", "images", "wait", "currency", "tax", "barcode", "receipt"] }` |
 | `GET lists` | `{ state, lists: [ List ] }`, everything the person sees, archived too, with `ETag: "<state>"`; `If-None-Match` → 304 |
 | `GET wait?state=<state>&timeout=25` | a long poll, ≤ 30 s: `{ state }` as soon as it is another one (a list, a sale, a shift, a share), else the same one |
-| `PUT lists/{id}` `{ name, currency?, categoryDisplayMode?, isActive? }` | made (201, the caller is the owner) or changed (200, owner or manager) → `List`; 409 `currency_fixed` ("Currency") |
+| `PUT lists/{id}` `{ name, currency?, categoryDisplayMode?, isActive?, receiptHeader?, receiptFooter? }` | made (201, the caller is the owner) or changed (200, owner or manager) → `List`; 409 `currency_fixed` ("Currency") |
 | `DELETE lists/{id}` | owner; 409 `has_sales` while it has sales, unless `?sales=true` (the app asks by typing the name) → 204 |
 | `PUT lists/{id}/categories/{id}` `Category` · `DELETE …` | owner, manager → `Category` · 204 (its products keep living without a category) |
-| `PUT lists/{id}/products/{id}` `Product` · `DELETE …` | owner, manager → `Product`; 409 `version_conflict` when `versionId` is known with another name, price or kind · 204, or 409 `has_sales` (archive it: `isActive: false`) |
+| `PUT lists/{id}/products/{id}` `Product` · `DELETE …` | owner, manager → `Product`; 409 `version_conflict` when `versionId` is known with another name, price, kind or tax rate · 204, or 409 `has_sales` (archive it: `isActive: false`) |
 | `PUT lists/{id}/order` `{ categories: [id], products: [id] }` | → 204 |
 | `PUT lists/{id}/products/{id}/image` (the bytes) · `DELETE …/image` | PNG, JPEG, GIF, WebP (by content), ≤ 5 MB → `Product` with a new `imageId` · `Product` |
 | `GET images/{imageId}` | the bytes, only for people who see the list; `Cache-Control: private, immutable` |

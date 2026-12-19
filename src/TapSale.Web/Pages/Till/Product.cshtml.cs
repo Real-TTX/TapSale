@@ -5,8 +5,8 @@ using TapSale.Services;
 namespace TapSale.Pages;
 
 /// <summary>
-/// A product: new, or changed. Its name, price and kind belong to a version that is never changed (the sales of before keep theirs); this page names a new version when one
-/// of the three changes and keeps the old one otherwise.
+/// A product: new, or changed. Its name, price, kind and tax rate belong to a version that is never changed (the sales of before keep theirs); this page names a new version
+/// when one of the four changes and keeps the old one otherwise.
 /// </summary>
 public sealed class ProductModel(ListService lists, SaleOptions where) : ListPageModel(lists)
 {
@@ -18,6 +18,11 @@ public sealed class ProductModel(ListService lists, SaleOptions where) : ListPag
     [BindProperty] public string Name { get; set; } = string.Empty;
 
     [BindProperty] public string Price { get; set; } = string.Empty;
+
+    /// <summary>Percent as typed; empty: nothing is said about tax.</summary>
+    [BindProperty] public string? Tax { get; set; }
+
+    [BindProperty] public string? Barcode { get; set; }
 
     [BindProperty] public ProductKind Kind { get; set; }
 
@@ -39,6 +44,8 @@ public sealed class ProductModel(ListService lists, SaleOptions where) : ListPag
 
     public Currency Currency => Currencies.Of(List.Currency);
 
+    private static string? Percent(int? rate) => rate is { } r ? TaxRates.Plain(r, Languages.Current) : null;
+
     public string? PictureUrl => Known?.ImageId is { } image ? $"{where.BrowserApi}/images/{image}" : null;
 
     public IEnumerable<Choice> Kinds { get; } = Enum.GetValues<ProductKind>().Select(k => new Choice(k.ToString(), Text.T("Products.Kind." + k)));
@@ -56,6 +63,13 @@ public sealed class ProductModel(ListService lists, SaleOptions where) : ListPag
         if (Known is { } p)
         {
             (Name, Price, Kind, Category, Icon, Color, Active) = (p.Name, Ui.Amount(p.PriceCents, Currency), p.Kind, p.CategoryId?.ToString(), p.Icon, p.Color, p.IsActive);
+            (Tax, Barcode) = (Percent(p.TaxRate), p.Barcode);
+        }
+        else
+        {
+            // the rate of the product before: whoever gave none gets none here either
+            Tax = Percent(List.Products.Where(x => x.IsActive).MaxBy(x => x.SortOrder)?.TaxRate);
+            Barcode = Request.Query["barcode"];
         }
 
         return Page();
@@ -73,6 +87,16 @@ public sealed class ProductModel(ListService lists, SaleOptions where) : ListPag
             AddError(nameof(Price), Text.T("Products.Price.Invalid", Ui.Example(350, Currency)));
         }
 
+        if (!TaxRates.TryParse(Tax, out var rate))
+        {
+            AddError(nameof(Tax), Text.T("Products.Tax.Invalid", TaxRates.Plain(810, Languages.Current)));
+        }
+
+        if (Active && Barcodes.Other(List.Products, Barcode, id ?? ProductId) is { } other)
+        {
+            AddError(nameof(Barcode), Text.T("Products.Barcode.Taken", other.Name));
+        }
+
         if (Picture is { Length: > Limits.ImageBytes })
         {
             AddError(nameof(Picture), Text.T("Products.Image.TooLarge"));
@@ -85,11 +109,11 @@ public sealed class ProductModel(ListService lists, SaleOptions where) : ListPag
 
         var product = new Product
         {
-            Id = id ?? ProductId, VersionId = VersionId, Name = Limits.CleanName(Name), PriceCents = cents, Kind = Kind, CategoryId = Guid.TryParse(Category, out var c) ? c : null,
+            Id = id ?? ProductId, VersionId = VersionId, Name = Limits.CleanName(Name), PriceCents = cents, Kind = Kind, TaxRate = rate ?? TaxRates.None, Barcode = Barcode ?? string.Empty, CategoryId = Guid.TryParse(Category, out var c) ? c : null,
             Icon = Icon, Color = Color, IsActive = Active,
             SortOrder = Known?.SortOrder ?? List.Products.Select(p => p.SortOrder).DefaultIfEmpty(0).Max() + 10,
         };
-        if (Known is { } known && known.Version().IsSameAs(product.Name, product.PriceCents, product.Kind))
+        if (Known is { } known && known.Version().IsSameAs(product.Name, product.PriceCents, product.Kind, rate))
         {
             product.VersionId = known.VersionId;
         }
@@ -114,7 +138,7 @@ public sealed class ProductModel(ListService lists, SaleOptions where) : ListPag
 
         if (!saved.Ok)
         {
-            return Refused(saved.Problem!, ("name", nameof(Name)), ("priceCents", nameof(Price)), ("kind", nameof(Kind)), ("icon", nameof(Icon)), ("color", nameof(Color)));
+            return Refused(saved.Problem!, ("name", nameof(Name)), ("priceCents", nameof(Price)), ("kind", nameof(Kind)), ("taxRate", nameof(Tax)), ("barcode", nameof(Barcode)), ("icon", nameof(Icon)), ("color", nameof(Color)));
         }
 
         Flash(Text.T("Common.SavedNamed", saved.Value!.Name));

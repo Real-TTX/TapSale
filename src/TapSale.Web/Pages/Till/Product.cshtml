@@ -15,6 +15,8 @@
     <div class="mat-card"><div class="mat-card__body mat-form">
         <mat-field name="Name" label="@L["Common.Name"]" required maxlength="@Limits.ProductName" value="@Model.Name" msg-required="@L["Common.Name.Required"]" />
         <mat-field name="Price" label="@L["Products.Price", Model.Currency.Sign]" required inputmode="decimal" autocomplete="off" value="@Model.Price" hint="@L["Products.Price.Hint"]" msg-required="@L["Products.Price.Invalid", Ui.Example(350, Model.Currency)]" />
+        <mat-field name="Tax" label="@L["Products.Tax"]" optional inputmode="decimal" autocomplete="off" value="@Model.Tax" hint="@L["Products.Tax.Hint"]" />
+        <mat-field name="Barcode" label="@L["Products.Barcode"]" optional autocomplete="off" maxlength="@Barcodes.MaxLength" value="@Model.Barcode" hint="@L["Products.Barcode.Hint"]" data-barcode />
         <mat-field name="Kind" kind="select" label="@L["Products.Kind"]" options="Model.Kinds" value="@Model.Kind" />
         @if (Model.List.Categories.Count > 0)
         {
@@ -33,3 +35,6 @@
     </div></div>
     <mat-buttons save="@L[Model.IsNew ? "Products.Create" : "Common.Save"]" back="@back" delete-handler="@(Model.IsNew ? null : "Delete")" delete-confirm="@L["Products.Delete.Confirm", Model.Name]" />
 </form>
+@section Scripts {
+    <script src="~/_content/TapSale.Web/js/receipt.js" asp-append-version="true" defer></script>
+}

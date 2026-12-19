@@ -44,6 +44,19 @@ public sealed class RecordFormatTests
             JsonSerializer.Serialize(List(), RecordFormat.Options));
 
     [Fact]
+    public void Tax_barcode_and_receipt_are_only_there_when_they_are_set()
+    {
+        var list = List() with { ReceiptHeader = "TSV\nMusterstadt" };
+        list.Products[0].TaxRate = 0;
+        list.Products[0].Barcode = "4006381333931";
+        var json = JsonSerializer.Serialize(list, RecordFormat.Options);
+        Assert.Contains("\"kind\":\"depositReturn\",\"taxRate\":0,\"barcode\":\"4006381333931\"", json, StringComparison.Ordinal);
+        Assert.Contains("\"receiptHeader\":\"TSV\\nMusterstadt\"", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("receiptFooter", json, StringComparison.Ordinal);
+        Assert.Equal(JsonSerializer.Serialize(list, Reflection), json);
+    }
+
+    [Fact]
     public void Unknown_fields_are_ignored_and_missing_ones_keep_their_default()
     {
         var product = JsonSerializer.Deserialize<Product>("""{"id":"00000000-0000-4000-8000-000000000013","name":"Cola","priceCents":250,"somethingNew":{"a":1}}""", RecordFormat.Options)!;

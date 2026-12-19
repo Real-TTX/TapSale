@@ -33,6 +33,9 @@ Tap the products, take the cash, hand back the change. Self-hosted: one app cont
 - Payment with its **own keypad** and the notes of the currency (€5, €10, €20, €50), the **change** large; more deposit back than sold is **paid out**
 - The payment never scrolls: on a low screen it folds step by step until everything fits
 - **Deposit** charged and returned as products of their own
+- **Barcodes**: a scanner with a cable or by Bluetooth adds the product to the order, wherever the focus is – and never while somebody pays
+- **Receipts** to print (any printer of the device, a receipt printer with its driver too) or to share, also without a network, with head and foot of one's own
+- **Tax rates** per product, if one charges tax: the tax stands on the receipt and in the report. Without a rate not a word is said about tax
 
 **Without a network**
 - Installed as an app the till **starts and sells offline**; sales wait on the device and are sent by themselves, in portions, each exactly once
@@ -46,7 +49,7 @@ Tap the products, take the cash, hand back the change. Self-hosted: one app cont
 **Counting**
 - **Cash shifts** with the opening cash, the counted cash and the difference – one open shift per person and list, and a closed one stays as it was counted
 - **History** with search and filters, **cancelling** by an opposite entry (once, whoever taps), **CSV** for the spreadsheet of the language
-- **Report** by product, day (in the time zone of the person), person and shift, with deposit apart from revenue
+- **Report** by product, day (in the time zone of the person), person, shift and tax rate, with deposit apart from revenue
 
 **Running it**
 - Accounts with e-mail and password, or through **MatIdentity**; the first account is the administrator, then the registration is closed

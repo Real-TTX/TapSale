@@ -1,0 +1,19 @@
+@model IReadOnlyList<ReceiptRow>
+@* The rows of a receipt as they go on paper (TapSale.Domain Receipt); js/receipt.js draws the same for the till and prints them. *@
+<div class="ts-receipt">
+    @foreach (var row in Model)
+    {
+        if (row.Kind == ReceiptRowKind.Line)
+        {
+            <hr />
+        }
+        else if (row.Kind == ReceiptRowKind.Pair)
+        {
+            <p class="ts-receipt__pair@(row.Strong ? " ts-receipt__strong" : "")"><span>@row.Left</span><b>@row.Right</b></p>
+        }
+        else
+        {
+            <p class="ts-receipt__@(row.Kind == ReceiptRowKind.Center ? "center" : "text")@(row.Strong ? " ts-receipt__strong" : "")">@row.Left</p>
+        }
+    }
+</div>

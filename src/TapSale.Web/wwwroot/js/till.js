@@ -7,10 +7,11 @@
   const { t, api, language, person } = window.TapSale;
   const outbox = window.TapSaleOutbox;
   const { format, whole, parse, euro } = window.TapSaleMoney;
+  const receipts = window.TapSaleReceipt;
   const $ = id => document.getElementById(id);
 
   const grid = $('productGrid'), categoryFilter = $('categoryFilter'), payBar = $('payBar');
-  const listDialog = $('saleListDialog'), listOpen = $('saleListOpen'), dialog = $('paymentDialog'), refusedDialog = $('refusedDialog');
+  const listDialog = $('saleListDialog'), listOpen = $('saleListOpen'), dialog = $('paymentDialog'), refusedDialog = $('refusedDialog'), receiptDialog = $('receiptDialog');
   const restaurantToggle = $('restaurantToggle'), orderLines = $('orderLines'), shiftLink = $('cashShiftLink');
   const paymentReceipt = $('paymentReceipt'), paymentReceiptToggle = $('paymentReceiptToggle'), paymentReceiptOverlay = $('paymentReceiptOverlay');
   const paymentActions = dialog.querySelector('.payment-actions'), givenInput = $('givenInput'), complete = $('completeSale');
@@ -323,7 +324,7 @@
   showWide();
 
   listOpen.onclick = () => listDialog.showModal();
-  for (const d of [listDialog, refusedDialog]) d.addEventListener('click', event => { if (event.target === d) d.close(); });
+  for (const d of [listDialog, refusedDialog, receiptDialog]) d.addEventListener('click', event => { if (event.target === d) d.close(); });
 
   // ---- the payment -------------------------------------------------------------------------------------------------------------------------------------
 
@@ -456,6 +457,10 @@
       id: saleId, listId, shiftId: shift()?.id, soldAt: new Date().toISOString(), totalCents: due, tenderedCents: due > 0 ? given : undefined,
       lines: order.map(p => ({ productId: p.id, versionId: p.versionId, quantity: cart[p.id] })),
     };
+    showReceipt({
+      ...sale, seller: { name: data.till?.seller ?? '' }, device: data.till?.device ?? '', changeCents: due > 0 ? given - due : undefined,
+      lines: order.map(p => ({ name: p.name, priceCents: p.priceCents, taxRate: p.taxRate, quantity: cart[p.id], totalCents: signedPrice(p) * cart[p.id] })),
+    }, currentList(), currency());
     const show = { list: currentList().name, currency: currency(), lines: order.map(p => ({ name: p.name, quantity: cart[p.id], totalCents: signedPrice(p) * cart[p.id] })) };
     try {
       await outbox.add(person, sale, show);
@@ -472,7 +477,53 @@
     dialog.close();
     render();
     sync();
+    $('lastReceipt').hidden = false;
+    if (always.checked) receiptDialog.showModal();
   };
+
+  // ---- the receipt of the last sale: drawn here, so it is there without a network too ----------------------------------------------------------------------
+
+  const always = $('receiptAlways');
+  always.checked = keep.get('tapsaleReceiptAlways') === 'on';
+  always.onchange = () => keep.set('tapsaleReceiptAlways', always.checked ? 'on' : 'off');
+  const showReceipt = (sale, list, money) => receipts.draw($('receiptPaper'), receipts.rows(sale, list, money, data.till?.timeZone, language));
+  $('lastReceipt').onclick = () => receiptDialog.showModal();
+
+  // ---- a scanner: a keyboard that types faster than a person and ends with Enter -----------------------------------------------------------------------------
+
+  const FAST = 60, SHORTEST = 4;       // milliseconds between two keys; signs of a code
+  let scan = '', lastKey = 0, before = null;
+  addEventListener('keydown', event => {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+    const now = performance.now();
+    if (now - lastKey > FAST) { scan = ''; before = { given, inputDigits }; }
+    lastKey = now;
+    if (event.key.length === 1) { scan += event.key; return; }
+    if (event.key !== 'Enter') return;
+    const code = scan;
+    scan = '';
+    if (code.length < SHORTEST) return;
+    event.preventDefault(); event.stopPropagation();
+    if (dialog.open) {
+      // somebody pays: the digits of the code are no money, and its Enter completes nothing
+      ({ given, inputDigits } = before);
+      updatePayment();
+    } else if (!document.querySelector('dialog[open]')) scanned(code);
+  }, true);
+
+  async function scanned(code) {
+    const found = receipts.find(products(), code), list = currentList();
+    if (found.length === 1) {
+      setQuantity(found[0].id, (cart[found[0].id] ?? 0) + 1);
+      $('scanState').textContent = t('Js.Scan.Added', found[0].name);
+      const card = grid.querySelector(`[data-product="${CSS.escape(found[0].id)}"]`);
+      card?.classList.add('is-scanned');
+      card?.scrollIntoView({ block: 'nearest' });
+    } else if (found.length) window.MatUi.alert(t('Js.Scan.Several', found.map(p => p.name).join(', ')));
+    else if (list.id && list.role !== 'seller' && navigator.onLine !== false) {
+      if (await window.MatUi.confirm(t('Js.Scan.Unknown', code), { ok: t('Js.Scan.Create') })) location.href = `${$('tillAddProduct').href}?barcode=${encodeURIComponent(code)}`;
+    } else window.MatUi.alert(t('Js.Scan.Unknown', code));
+  }
 
   // ---- the server --------------------------------------------------------------------------------------------------------------------------------------
 
@@ -495,7 +546,7 @@
     if (body.person !== person) { location.reload(); return false; }
     signedOut = false;
     token = { header: body.header, value: body.token };
-    const next = { at: new Date().toISOString(), state: body.state, lists: body.lists, currencies: body.currencies, shifts: body.shifts };
+    const next = { at: new Date().toISOString(), state: body.state, lists: body.lists, currencies: body.currencies, till: body.till, shifts: body.shifts };
     const changed = body.state !== data.state;
     data.state = body.state;
     if (changed || !sameShifts(body.shifts)) take(next);

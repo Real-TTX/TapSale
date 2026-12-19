@@ -33,6 +33,15 @@ public sealed record SaleList
     /// <summary>Whose sales the feed carries.</summary>
     public SaleScope Scope { get; set; } = SaleScope.All;
 
+    /// <summary>
+    /// What stands at the top of a receipt: who sells, with the address and the tax number, up to <see cref="Selling.Limits.ReceiptLines"/> lines. Null: the name of the list.
+    /// Sent, an empty text takes it away and a field left out changes nothing.
+    /// </summary>
+    public string? ReceiptHeader { get; set; }
+
+    /// <summary>What stands at the bottom of a receipt ("Thank you!"); null and sent like <see cref="ReceiptHeader"/>.</summary>
+    public string? ReceiptFooter { get; set; }
+
     public List<Category> Categories { get; set; } = [];
 
     public List<Product> Products { get; set; } = [];
@@ -64,7 +73,7 @@ public sealed record Product
 {
     public Guid Id { get; set; }
 
-    /// <summary>The state of name, price and kind (<see cref="ProductVersion"/>): a new one whenever one of them changes.</summary>
+    /// <summary>The state of name, price, kind and tax rate (<see cref="ProductVersion"/>): a new one whenever one of them changes.</summary>
     public Guid VersionId { get; set; }
 
     public string Name { get; set; } = string.Empty;
@@ -73,6 +82,15 @@ public sealed record Product
     public long PriceCents { get; set; }
 
     public ProductKind Kind { get; set; }
+
+    /// <summary>
+    /// The tax inside the price in hundredths of a percent (<see cref="Selling.TaxRates"/>); null: nothing is said about tax. Sent, <see cref="Selling.TaxRates.None"/> takes it
+    /// away and a field left out changes nothing (an app from before).
+    /// </summary>
+    public int? TaxRate { get; set; }
+
+    /// <summary>What a scanner reads (<see cref="Selling.Barcodes"/>), or null. Sent, an empty text takes it away and a field left out changes nothing.</summary>
+    public string? Barcode { get; set; }
 
     public Guid? CategoryId { get; set; }
 
@@ -88,10 +106,10 @@ public sealed record Product
     public bool IsActive { get; set; } = true;
 
     /// <summary>The version a sale of this product names now.</summary>
-    public ProductVersion Version() => new() { Id = VersionId, ProductId = Id, Name = Name, PriceCents = PriceCents, Kind = Kind };
+    public ProductVersion Version() => new() { Id = VersionId, ProductId = Id, Name = Name, PriceCents = PriceCents, Kind = Kind, TaxRate = TaxRate };
 }
 
-/// <summary>One state of name, price and kind of a product, kept for good: a sale names the one it was sold with.</summary>
+/// <summary>One state of name, price, kind and tax rate of a product, kept for good: a sale names the one it was sold with.</summary>
 public sealed record ProductVersion
 {
     public Guid Id { get; set; }
@@ -104,8 +122,10 @@ public sealed record ProductVersion
 
     public ProductKind Kind { get; set; }
 
-    /// <summary>Whether another state of the product is the same version: name, price and kind are alike. Everything else keeps the version.</summary>
-    public bool IsSameAs(string name, long priceCents, ProductKind kind) => Name == name && PriceCents == priceCents && Kind == kind;
+    public int? TaxRate { get; set; }
+
+    /// <summary>Whether another state of the product is the same version: name, price, kind and tax rate are alike. Everything else keeps the version.</summary>
+    public bool IsSameAs(string name, long priceCents, ProductKind kind, int? taxRate) => Name == name && PriceCents == priceCents && Kind == kind && TaxRate == taxRate;
 }
 
 /// <summary>Somebody a list is shared with, or its owner.</summary>

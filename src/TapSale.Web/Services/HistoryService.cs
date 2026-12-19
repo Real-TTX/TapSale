@@ -31,7 +31,7 @@ public sealed record HistoryFilter
 public sealed record HistoryRow(Sale Sale, string ListName, Currency Currency, string? ShiftName, bool IsCancelled);
 
 /// <summary>One sale with everything its page shows.</summary>
-public sealed record SaleDetails(Sale Sale, string ListName, Currency Currency, Shift? Shift, Sale? Cancellation, Sale? Original, bool CanCancel);
+public sealed record SaleDetails(Sale Sale, string ListName, Currency Currency, List<ReceiptRow> Receipt, Shift? Shift, Sale? Cancellation, Sale? Original, bool CanCancel);
 
 /// <summary>A choice of a filter.</summary>
 public sealed record NamedId(string Id, string Name);
@@ -64,7 +64,10 @@ public sealed class HistoryService(TapSaleDb db)
         var cancellation = await db.SalesOf(me.PersonId).AsNoTracking().Include(s => s.Seller).Include(s => s.Lines).FirstOrDefaultAsync(s => s.OriginalId == id, ct);
         var original = sale.OriginalId is { } o ? await db.SalesOf(me.PersonId).AsNoTracking().Include(s => s.Seller).Include(s => s.Lines).FirstOrDefaultAsync(s => s.Id == o, ct) : null;
         var manages = await db.Lists.Where(l => l.Id == sale.ListId).AnyAsync(Visibility.Manages(me.PersonId), ct);
-        return new SaleDetails(Mapping.Record(sale), sale.List!.Name, Currencies.Of(sale.List.Currency), sale.Shift is null ? null : Mapping.Record(sale.Shift), cancellation is null ? null : Mapping.Record(cancellation),
+        var record = Mapping.Record(sale);
+        var receipt = Receipt.Rows(record, new SaleList { Name = sale.List!.Name, Currency = sale.List.Currency, ReceiptHeader = sale.List.ReceiptHeader, ReceiptFooter = sale.List.ReceiptFooter },
+            Days.Zone(me.TimeZone), Languages.Current);
+        return new SaleDetails(record, sale.List.Name, Currencies.Of(sale.List.Currency), receipt, sale.Shift is null ? null : Mapping.Record(sale.Shift), cancellation is null ? null : Mapping.Record(cancellation),
             original is null ? null : Mapping.Record(original), manages && sale.Kind == SaleKind.Sale && cancellation is null);
     }
 

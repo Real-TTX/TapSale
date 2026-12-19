@@ -8,7 +8,7 @@ namespace TapSale.Domain.Reports;
 
 /// <summary>
 /// The sales as a table for a spreadsheet: a row per line of a sale, <c>;</c> between the columns, the time in the zone of the person, amounts with a decimal comma in
-/// German (Excel reads them as numbers) and their currency in a column of its own, and no text that a spreadsheet would run as a formula.
+/// German (Excel reads them as numbers) and their currency and tax rate (percent, empty without one) in columns of their own, and no text that a spreadsheet would run as a formula.
 /// </summary>
 public static class SaleCsv
 {
@@ -16,7 +16,7 @@ public static class SaleCsv
     public static IReadOnlyList<(string German, string English)> Columns { get; } =
     [
         ("Zeit", "Time"), ("Beleg", "Receipt"), ("Verkäufer", "Seller"), ("Verkaufsliste", "SaleList"), ("Schicht", "Shift"), ("Gerät", "Device"), ("Vorgang", "Entry"),
-        ("Produkt", "Product"), ("Art", "Kind"), ("Menge", "Quantity"), ("Einzelpreis", "UnitPrice"), ("Summe", "Total"), ("Währung", "Currency"),
+        ("Produkt", "Product"), ("Art", "Kind"), ("Menge", "Quantity"), ("Einzelpreis", "UnitPrice"), ("Summe", "Total"), ("Währung", "Currency"), ("Steuersatz", "TaxRate"),
     ];
 
     /// <summary>
@@ -50,7 +50,8 @@ public static class SaleCsv
                     (sale.Kind == SaleKind.Cancellation ? -line.Quantity : line.Quantity).ToString(CultureInfo.InvariantCulture),
                     Money.Plain(line.PriceCents, currency, language),
                     Money.Plain(line.TotalCents, currency, language),
-                    currency.Code).Append("\r\n");
+                    currency.Code,
+                    line.TaxRate is { } rate ? TaxRates.Plain(rate, language) : string.Empty).Append("\r\n");
             }
         }
 

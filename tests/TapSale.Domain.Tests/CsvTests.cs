@@ -28,24 +28,33 @@ public sealed class CsvTests
     [Fact]
     public void German_amounts_have_a_decimal_comma()
     {
-        Assert.Contains(";2;2,50;5,00;EUR\r\n", Write("de"));
-        Assert.Contains(";2;2.50;5.00;EUR\r\n", Write("en"));
+        Assert.Contains(";2;2,50;5,00;EUR;\r\n", Write("de"));
+        Assert.Contains(";2;2.50;5.00;EUR;\r\n", Write("en"));
         Assert.Contains("2026-06-21 00:00:00;", Write("de"));
     }
 
     [Fact]
     public void Every_row_says_its_currency_and_has_its_decimals()
     {
-        Assert.Contains(";2;250;500;JPY\r\n", Write("de", currency: "JPY"));
-        Assert.Contains(";2;0.250;0.500;KWD\r\n", Write("en", currency: "KWD"));
+        Assert.Contains(";2;250;500;JPY;\r\n", Write("de", currency: "JPY"));
+        Assert.Contains(";2;0.250;0.500;KWD;\r\n", Write("en", currency: "KWD"));
     }
+
+    [Fact]
+    public void A_rate_is_a_number_of_percent()
+    {
+        Assert.Contains(";2;2,50;5,00;EUR;19\r\n", Taxed("de"));
+        Assert.Contains(";1;2.50;2.50;EUR;7\r\n", Taxed("en"));
+    }
+
+    private static string Taxed(string language) => SaleCsv.Write(ReceiptTests.Sales.Values.Where(s => s.ListId == ReceiptTests.Club.Id), _ => "Sommerfest", _ => "EUR", _ => null, Days.Zone("Europe/Berlin"), language);
 
     [Fact]
     public void Every_line_of_a_sale_is_a_row_and_the_totals_add_up()
     {
         var rows = Write("en").Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Skip(1).ToList();
         Assert.Equal(Sample.Sales.Sum(s => s.Lines.Count), rows.Count);
-        Assert.Equal(Sample.Sales.Sum(s => s.TotalCents), rows.Sum(r => (long)(decimal.Parse(r.Split(';')[^2], CultureInfo.InvariantCulture) * 100)));
+        Assert.Equal(Sample.Sales.Sum(s => s.TotalCents), rows.Sum(r => (long)(decimal.Parse(r.Split(';')[^3], CultureInfo.InvariantCulture) * 100)));
         Assert.Equal([0xEF, 0xBB, 0xBF], SaleCsv.Bytes("x")[..3]);
     }
 
@@ -63,6 +72,11 @@ public sealed class CsvTests
             new JsonObject { ["language"] = "en", ["timeZone"] = "UTC", ["expect"] = Write("en", "UTC") },
             new JsonObject { ["language"] = "de", ["timeZone"] = "Asia/Tokyo", ["currency"] = "JPY", ["expect"] = Write("de", "Asia/Tokyo", "JPY") },
             new JsonObject { ["language"] = "en", ["timeZone"] = "Asia/Kuwait", ["currency"] = "KWD", ["expect"] = Write("en", "Asia/Kuwait", "KWD") }),
+        ["taxed"] = new JsonObject
+        {
+            ["sales"] = Fixture.Array(ReceiptTests.Sales.Values.Where(s => s.ListId == ReceiptTests.Club.Id), Fixture.Json), ["list"] = "Sommerfest", ["timeZone"] = "Europe/Berlin",
+            ["de"] = Taxed("de"), ["en"] = Taxed("en"),
+        },
         ["texts"] = Fixture.Array(["=1+1", "+49 123", "-x", "@cmd", "\t=1", "\r\n", "Bier; \"groß\"", "a=b", "", "'x"], t => new JsonObject { ["text"] = t, ["cell"] = SaleCsv.Text(t) }),
     });
 }

@@ -19,9 +19,9 @@ without them), [docs/REVIEW.md](docs/REVIEW.md) (the faults of the first version
 ## Three projects and a domain (MatDesign docs/PRODUCT-MODULES.md)
 
 - `src/TapSale.Domain` – THE rules, pure and trimmable: records of the API (`Records/`, source-generated JSON `RecordFormat`), money (`Money`: one parser for every language;
-  `Currencies`: ISO 4217, decimals, sign, notes, regions – the decimals of a code never change),
+  `Currencies`: ISO 4217, decimals, sign, notes, regions – the decimals of a code never change), `TaxRates`, `Barcodes`, the rows of a `Receipt`,
   totals and validation of a sale (`SaleRules`), shift expectation (`ShiftRules`), reports by days of a zone (`Reports/`), CSV. A package for the apps (workflow `domain.yml`: a
-  change needs a new `<Version>`). `Fixtures/*.json` are the cases every port passes: the tests here, the till's `money.js`, the Swift package `TapSaleFixtures`.
+  change needs a new `<Version>`). `Fixtures/*.json` are the cases every port passes: the tests here, the till's `money.js` and `receipt.js`, the Swift package `TapSaleFixtures`.
 - `src/TapSale.Web` – THE product, a Razor class library (root namespace `TapSale`): `Data/` (`TapSaleDb`, schema `tapsale` with its own history table), `Services/` (the
   business layer), `Api/` (`AppsApi` = docs/APP-API.md, `TillApi` = what the till fetches), `Pages/Till/`, texts, scripts, styles, the service worker (`Resources/sw.js`).
 - `src/TapSale` – the standalone server: accounts, sessions, sign-in, device sign-in, administration, MatPlatform, layout, PWA manifest, the takeover of the old SQLite file.
@@ -42,13 +42,17 @@ Rules, kept by `tests/TapSale.Tests/Rules/ArchitectureTests.cs`:
   the feed (`after`) has no gaps. Never write one of these tables outside of it.
 - **A list has one currency** (`SaleList.Currency`), and every call of `Money`/`Ui.Money`/`TapSaleMoney` names it – there is no default to forget. `…Cents` is its smallest
   unit. It is fixed once there is a sale or a shift (`Currencies.CanChange`, 409 `currency_fixed`); a report is of one currency, never a sum of two.
-- **A product version never changes.** Name, price and kind belong to it; another one of them means a new `versionId`. The server computes names and totals from the version.
+- **Nobody gets a tax rate they did not type** (`TaxRates`): null is "nothing is said about tax", 0 is "0 %". A receipt that states a rate makes whoever charges no tax owe it
+  (§ 14c UStG, BFH XI R 41/12), so no default, no proposal by country, and no word about tax where there is no rate.
+- **A field an old app does not know stays** when its `PUT` leaves it out (`taxRate`, `barcode`, `receiptHeader`, `receiptFooter`); `-1` and `""` take it away.
+- **A product version never changes.** Name, price, kind and tax rate belong to it; another one of them means a new `versionId`. The server computes names and totals from the version.
 - **An answer per sale** (`SaleService.TakeAsync`): accepted, duplicate or refused with a reason. A refused sale never stops the others.
 - A sale names its shift; the server never guesses one. One open shift per person and list (partial unique index), one cancellation per sale (unique index), a closed shift
   does not change any more.
 - The till writes a sale to IndexedDB (`js/outbox.js`, database `TapSale`) before anything else, its id is made when the payment opens, `complete` is locked while it writes.
   Batches of 100, one after the other. The store of the till before (`TabSale`) is still read and sent through `legacy-sales`.
-- While the payment is open nothing changes: a new state waits (`take`).
+- While the payment is open nothing changes: a new state waits (`take`), and a scanner is not heard – its digits are no money, its Enter completes nothing (`till.js` "a scanner").
+- A receipt is drawn from the domain's rows (`Receipt.Rows`, `js/receipt.js`), in the till without a network; only its copy `.ts-paper` is printed.
 - The service worker keeps only the till (`/Sale`), its files and the pictures; the cache carries the build in its name. Signing out removes it, never the unsent sales.
 
 ## The till's layout

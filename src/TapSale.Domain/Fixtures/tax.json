@@ -1,0 +1,336 @@
+{
+  "about": "Tax rates of TapSale (TapSale.Domain TaxRates), hundredths of a percent. \"parse\": a text as a person types it, its rate (null: none) and whether it is one at all. \"format\": a rate for people and as it is typed. \"included\": the tax inside an amount. \"sums\": lines (rate, cents) by rate, the highest first. Written by TapSale's tests; every port must give the same answers.",
+  "parse": [
+    {
+      "text": "19",
+      "ok": true,
+      "rate": 1900
+    },
+    {
+      "text": "19 %",
+      "ok": true,
+      "rate": 1900
+    },
+    {
+      "text": "8,1",
+      "ok": true,
+      "rate": 810
+    },
+    {
+      "text": "8.1",
+      "ok": true,
+      "rate": 810
+    },
+    {
+      "text": "5.5%",
+      "ok": true,
+      "rate": 550
+    },
+    {
+      "text": "7,00",
+      "ok": true,
+      "rate": 700
+    },
+    {
+      "text": "0",
+      "ok": true,
+      "rate": 0
+    },
+    {
+      "text": "0,5",
+      "ok": true,
+      "rate": 50
+    },
+    {
+      "text": "100",
+      "ok": true,
+      "rate": 10000
+    },
+    {
+      "text": "100,01",
+      "ok": false,
+      "rate": null
+    },
+    {
+      "text": "101",
+      "ok": false,
+      "rate": null
+    },
+    {
+      "text": "",
+      "ok": true,
+      "rate": null
+    },
+    {
+      "text": " ",
+      "ok": true,
+      "rate": null
+    },
+    {
+      "text": "%",
+      "ok": false,
+      "rate": null
+    },
+    {
+      "text": "-7",
+      "ok": false,
+      "rate": null
+    },
+    {
+      "text": "8,125",
+      "ok": false,
+      "rate": null
+    },
+    {
+      "text": "7,",
+      "ok": false,
+      "rate": null
+    },
+    {
+      "text": ",5",
+      "ok": false,
+      "rate": null
+    },
+    {
+      "text": "1.900,0",
+      "ok": false,
+      "rate": null
+    },
+    {
+      "text": "sieben",
+      "ok": false,
+      "rate": null
+    },
+    {
+      "text": "0019",
+      "ok": false,
+      "rate": null
+    },
+    {
+      "text": "019",
+      "ok": true,
+      "rate": 1900
+    }
+  ],
+  "format": [
+    {
+      "rate": 0,
+      "de": "0\u00A0%",
+      "en": "0%",
+      "plainDe": "0",
+      "plainEn": "0"
+    },
+    {
+      "rate": 50,
+      "de": "0,5\u00A0%",
+      "en": "0.5%",
+      "plainDe": "0,5",
+      "plainEn": "0.5"
+    },
+    {
+      "rate": 260,
+      "de": "2,6\u00A0%",
+      "en": "2.6%",
+      "plainDe": "2,6",
+      "plainEn": "2.6"
+    },
+    {
+      "rate": 550,
+      "de": "5,5\u00A0%",
+      "en": "5.5%",
+      "plainDe": "5,5",
+      "plainEn": "5.5"
+    },
+    {
+      "rate": 700,
+      "de": "7\u00A0%",
+      "en": "7%",
+      "plainDe": "7",
+      "plainEn": "7"
+    },
+    {
+      "rate": 810,
+      "de": "8,1\u00A0%",
+      "en": "8.1%",
+      "plainDe": "8,1",
+      "plainEn": "8.1"
+    },
+    {
+      "rate": 1005,
+      "de": "10,05\u00A0%",
+      "en": "10.05%",
+      "plainDe": "10,05",
+      "plainEn": "10.05"
+    },
+    {
+      "rate": 1900,
+      "de": "19\u00A0%",
+      "en": "19%",
+      "plainDe": "19",
+      "plainEn": "19"
+    },
+    {
+      "rate": 10000,
+      "de": "100\u00A0%",
+      "en": "100%",
+      "plainDe": "100",
+      "plainEn": "100"
+    }
+  ],
+  "included": [
+    {
+      "cents": 0,
+      "rate": 1900,
+      "tax": 0
+    },
+    {
+      "cents": 1,
+      "rate": 1900,
+      "tax": 0
+    },
+    {
+      "cents": 3,
+      "rate": 1900,
+      "tax": 0
+    },
+    {
+      "cents": 350,
+      "rate": 700,
+      "tax": 23
+    },
+    {
+      "cents": -350,
+      "rate": 700,
+      "tax": -23
+    },
+    {
+      "cents": 700,
+      "rate": 1900,
+      "tax": 112
+    },
+    {
+      "cents": 107,
+      "rate": 700,
+      "tax": 7
+    },
+    {
+      "cents": 119,
+      "rate": 1900,
+      "tax": 19
+    },
+    {
+      "cents": 5000,
+      "rate": 810,
+      "tax": 375
+    },
+    {
+      "cents": 1234,
+      "rate": 550,
+      "tax": 64
+    },
+    {
+      "cents": 99999,
+      "rate": 260,
+      "tax": 2534
+    },
+    {
+      "cents": 1,
+      "rate": 10000,
+      "tax": 1
+    },
+    {
+      "cents": -1,
+      "rate": 10000,
+      "tax": -1
+    },
+    {
+      "cents": 99999999999,
+      "rate": 1900,
+      "tax": 15966386554
+    }
+  ],
+  "sums": [
+    {
+      "lines": [
+        {
+          "rate": null,
+          "cents": 500
+        },
+        {
+          "rate": null,
+          "cents": 200
+        }
+      ],
+      "expect": []
+    },
+    {
+      "lines": [
+        {
+          "rate": 700,
+          "cents": 350
+        },
+        {
+          "rate": null,
+          "cents": 200
+        },
+        {
+          "rate": 1900,
+          "cents": 250
+        },
+        {
+          "rate": 1900,
+          "cents": 250
+        },
+        {
+          "rate": 0,
+          "cents": 100
+        }
+      ],
+      "expect": [
+        {
+          "taxRate": 1900,
+          "grossCents": 500,
+          "taxCents": 80,
+          "netCents": 420
+        },
+        {
+          "taxRate": 700,
+          "grossCents": 350,
+          "taxCents": 23,
+          "netCents": 327
+        },
+        {
+          "taxRate": 0,
+          "grossCents": 100,
+          "taxCents": 0,
+          "netCents": 100
+        },
+        {
+          "grossCents": 200,
+          "taxCents": 0,
+          "netCents": 200
+        }
+      ]
+    },
+    {
+      "lines": [
+        {
+          "rate": 700,
+          "cents": 350
+        },
+        {
+          "rate": 700,
+          "cents": -350
+        }
+      ],
+      "expect": [
+        {
+          "taxRate": 700,
+          "grossCents": 0,
+          "taxCents": 0,
+          "netCents": 0
+        }
+      ]
+    }
+  ]
+}

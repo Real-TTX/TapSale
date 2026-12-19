@@ -27,11 +27,11 @@ public static class Mapping
 
     public static Product Record(ProductRow p) => new()
     {
-        Id = p.Id, VersionId = p.VersionId, Name = p.Name, PriceCents = p.PriceCents, Kind = p.Kind, CategoryId = p.CategoryId, Color = p.Color, Icon = p.Icon, ImageId = p.ImageId,
+        Id = p.Id, VersionId = p.VersionId, Name = p.Name, PriceCents = p.PriceCents, Kind = p.Kind, TaxRate = p.TaxRate, Barcode = p.Barcode, CategoryId = p.CategoryId, Color = p.Color, Icon = p.Icon, ImageId = p.ImageId,
         SortOrder = p.SortOrder, IsActive = p.IsActive,
     };
 
-    public static ProductVersion Record(VersionRow v) => new() { Id = v.Id, ProductId = v.ProductId, Name = v.Name, PriceCents = v.PriceCents, Kind = v.Kind };
+    public static ProductVersion Record(VersionRow v) => new() { Id = v.Id, ProductId = v.ProductId, Name = v.Name, PriceCents = v.PriceCents, Kind = v.Kind, TaxRate = v.TaxRate };
 
     public static Shift Record(ShiftRow s) => new()
     {
@@ -45,14 +45,14 @@ public static class Mapping
         SoldAt = Moment(s.SoldAt), RecordedAt = Moment(s.RecordedAt), TotalCents = s.TotalCents, TenderedCents = s.TenderedCents, ChangeCents = s.ChangeCents, Revision = s.Revision,
         Lines = [.. s.Lines.OrderBy(l => l.Position).Select(l => new SaleLine
         {
-            ProductId = l.ProductId, VersionId = l.VersionId, Name = l.Name, Kind = l.Kind, PriceCents = l.PriceCents, Quantity = l.Quantity, TotalCents = l.TotalCents,
+            ProductId = l.ProductId, VersionId = l.VersionId, Name = l.Name, Kind = l.Kind, PriceCents = l.PriceCents, TaxRate = l.TaxRate, Quantity = l.Quantity, TotalCents = l.TotalCents,
         })],
     };
 
     /// <summary>The lines of a sale as rows, in their order.</summary>
     public static List<SaleLineRow> Rows(IEnumerable<SaleLine> lines) => [.. lines.Select((l, i) => new SaleLineRow
     {
-        Position = i, ProductId = l.ProductId, VersionId = l.VersionId, Name = l.Name, Kind = l.Kind, PriceCents = l.PriceCents, Quantity = l.Quantity, TotalCents = l.TotalCents,
+        Position = i, ProductId = l.ProductId, VersionId = l.VersionId, Name = l.Name, Kind = l.Kind, PriceCents = l.PriceCents, TaxRate = l.TaxRate, Quantity = l.Quantity, TotalCents = l.TotalCents,
     })];
 }
 

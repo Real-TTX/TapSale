@@ -27,13 +27,14 @@ public static class TillApi
         var my = routes.MapGroup(where.BrowserApi).RequireAuthorization().DisableAntiforgery().AddEndpointFilter(PlainAsync).AddEndpointFilter(TapSaleWeb.EnsurePersonAsync);
 
         // everything the till needs, and the token its next call has to carry (a till that was started without a network has an old one)
-        my.MapGet("till", async (HttpContext http, CurrentPerson me, ListService lists, SaleService sales, IAntiforgery antiforgery, CancellationToken ct) =>
+        my.MapGet("till", async (HttpContext http, CurrentPerson me, ISaleHost host, ListService lists, SaleService sales, IAntiforgery antiforgery, CancellationToken ct) =>
         {
             var answer = await lists.ListsAsync(me.Required.PersonId, ct);
             var tokens = antiforgery.GetAndStoreTokens(http);
             return Results.Json(new
             {
                 person = Mapping.IdOf(me.Required.PersonId),
+                till = await TillOfAsync(host, me.Required, ct),
                 state = answer.State,
                 header = tokens.HeaderName,
                 token = tokens.RequestToken,
@@ -72,6 +73,10 @@ public static class TillApi
         routes.MapGet(where.BasePath + "/sw.js", (HttpContext http) => Worker(http, where)).AllowAnonymous();
         return my;
     }
+
+    /// <summary>What a receipt says of the person and the till, also without a network (js/receipt.js).</summary>
+    internal static async Task<object> TillOfAsync(ISaleHost host, SaleActor me, CancellationToken ct)
+        => new { seller = (await host.ActorAsync(ct))?.DisplayName ?? me.DisplayName, device = me.Device, timeZone = me.TimeZone };
 
     /// <summary>What js/money.js has to know about the currencies of these lists, by their code.</summary>
     internal static Dictionary<string, object> CurrenciesOf(IEnumerable<SaleList> lists)
