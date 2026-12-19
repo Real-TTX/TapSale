@@ -226,6 +226,8 @@ public sealed class FiscalTests(FiscalFactory factory) : IClassFixture<FiscalFac
         });
         record = (await RecordsAsync(list.Id)).Single();
         Assert.Equal((string.Empty, string.Empty, FiscalState.Signed), (record.SellerId, record.SellerName, record.State));
+        Assert.Equal((null, null, null, null), (record.CreateUserId, record.UpdateUserId, record.Till!.CreateUserId, record.Till.UpdateUserId));
+        Assert.Equal(anna.PersonId, record.Till.Device!.OwnerId);
     }
 
     [DbFact]

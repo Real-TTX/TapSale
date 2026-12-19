@@ -100,7 +100,7 @@ public sealed class PeopleService(TapSaleDb db, PictureStore pictures, LiveSigna
         }
 
         // who wrote a row is a trace of the person too
-        foreach (var table in (string[])["SaleList", "Member", "Category", "Product", "ProductVersion", "Picture", "Shift", "Sale", "Person"])
+        foreach (var table in (string[])["SaleList", "Member", "Category", "Product", "ProductVersion", "Picture", "Shift", "Sale", "Person", "FiscalBusiness", "FiscalDevice", "FiscalTill", "FiscalRecord", "FiscalClosing"])
         {
 #pragma warning disable EF1002 // the table names are the constants above
             await db.Database.ExecuteSqlRawAsync(
