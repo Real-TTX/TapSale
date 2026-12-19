@@ -1,0 +1,21 @@
+@page "/Admin/Appearance"
+@model TapSale.Pages.Admin.AppearanceModel
+@{
+    ViewData["Title"] = L["Appearance.Title"].Value;
+    ViewData["PageSub"] = L["Appearance.Sub"].Value;
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Admin.Title"].Value, null), (L["Appearance.Title"].Value, null) };
+    ViewData["Width"] = "narrow";
+}
+
+<form class="mat-form" method="post" novalidate>
+    <partial name="_MatFormSummary" model="ViewData.ModelState" />
+    <div class="mat-card">
+        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("palette")@L["Appearance.Title"]</h2></div>
+        <div class="mat-card__body mat-form">
+            <mat-field name="Look" kind="radios" label="@L["Appearance.Look"]" value="@Model.Look" options="Model.Looks" hint="@L["Appearance.Look.Hint"]" />
+            <mat-field name="AccentColor" kind="colour" label="@L["Appearance.Accent"]" value="@Model.AccentColor" clearable optional
+                       swatches="@Model.Swatches" hint="@L["Appearance.Accent.Hint"]" />
+        </div>
+    </div>
+    <mat-buttons save="@L["Common.Save"]" back="/Sale" />
+</form>

@@ -1,0 +1,12 @@
+{
+  "Sales.IdTaken": { "en": "The id of this cancellation is taken already.", "de": "Die Kennung dieses Stornos ist schon vergeben." },
+  "Sales.AlreadyCancelled": { "en": "This sale is cancelled already.", "de": "Dieser Verkauf ist schon storniert." },
+  "Sales.IsCancellation": { "en": "A cancellation cannot be cancelled.", "de": "Ein Storno lässt sich nicht stornieren." },
+
+  "Shifts.Title": { "en": "Shifts", "de": "Schichten" },
+  "Shifts.One": { "en": "Cash shift", "de": "Kassenschicht" },
+  "Shifts.Unnamed": { "en": "Unnamed shift", "de": "Schicht ohne Namen" },
+  "Shifts.Amount.Invalid": { "en": "Please enter an amount like 120.50.", "de": "Bitte einen Betrag wie 120,50 eingeben." },
+  "Shifts.AlreadyOpen": { "en": "You have an open shift at this list already.", "de": "Du hast an dieser Liste schon eine offene Schicht." },
+  "Shifts.AlreadyClosed": { "en": "This shift is closed already.", "de": "Diese Schicht ist schon abgeschlossen." }
+}

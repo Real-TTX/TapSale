@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="mat-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <!-- The icons only TapSale has, drawn like the toolkit's (24 x 24, a line of 2, round ends; the colour is the text colour). -->
+  <symbol id="mat-i-tapsale" viewBox="0 0 24 24"><path d='M6 10h12l2.2 9.2A1.5 1.5 0 0 1 18.7 21H5.300a1.5 1.5 0 0 1-1.5-1.800z'/><path d='M8.5 10V4.500A1.5 1.5 0 0 1 10 3h4a1.5 1.5 0 0 1 1.5 1.500V10'/><path d='M8.5 13.500h7M8.5 17h.01M12 17h.01M15.5 17h.01'/></symbol>
+  <symbol id="mat-i-receipt" viewBox="0 0 24 24"><path d='M5 3v18l2.3-1.500L9.7 21l2.3-1.500L14.3 21l2.4-1.500L19 21V3z'/><path d='M9 8h6M9 12h6M9 16h3'/></symbol>
+  <symbol id="mat-i-history" viewBox="0 0 24 24"><path d='M3 12a9 9 0 1 0 3-6.700L3 8'/><path d='M3 3v5h5'/><path d='M12 7v5l3 2'/></symbol>
+</svg>

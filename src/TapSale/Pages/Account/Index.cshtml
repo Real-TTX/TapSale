@@ -1,0 +1,35 @@
+@page "/Account"
+@model TapSale.Pages.Account.IndexModel
+@{
+    ViewData["Title"] = L["Settings.Profile"].Value;
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, null), (L["Settings.Profile"].Value, null) };
+    ViewData["Width"] = "narrow";
+}
+
+@* the app and its name first, as in every app of the family *@
+<div class="ts-apphead">
+    <img src="~/img/logo/tapsale-mark.svg" alt="" width="56" height="56" />
+    <div><strong>TapSale</strong><span class="mat-muted">@L["Settings.Version", AppInfo.Version]</span></div>
+</div>
+
+<form class="mat-form" method="post" novalidate>
+    <partial name="_MatFormSummary" model="ViewData.ModelState" />
+    <div class="mat-card">
+        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("user")@L["Settings.Profile"]</h2></div>
+        <div class="mat-card__body mat-form">
+            <mat-field name="DisplayName" label="@L["Account.Name"]" required value="@Model.DisplayName" maxlength="120" autocomplete="name" hint="@L["Settings.Name.Hint"]" msg-required="@L["Account.Name.Required"]" />
+            @if (Model.UserName is { } old)
+            {
+                <mat-field name="Email" kind="email" label="@L["Account.Email"]" value="@Model.Email" autocomplete="email" inputmode="email" optional hint="@L["Settings.Email.Name", old]" />
+            }
+            else
+            {
+                <mat-field name="EmailShown" kind="email" label="@L["Account.Email"]" value="@Model.Email" disabled hint="@L["Settings.Email.Hint"]" />
+            }
+            <mat-field name="Language" kind="radios" label="@L["Common.Language"]" value="@Model.Language" options="Model.LanguageChoices" />
+            <mat-field name="TimeZone" kind="picker" label="@L["Settings.TimeZone"]" value="@Model.TimeZone" options="Model.Zones" picker="search" hint="@L["Settings.TimeZone.Hint"]" />
+            <mat-field name="Scheme" kind="radios" label="@L["Settings.Scheme"]" value="@Model.Scheme" options="Model.Schemes" />
+        </div>
+    </div>
+    <mat-buttons save="@L["Common.Save"]" back="/Sale" />
+</form>

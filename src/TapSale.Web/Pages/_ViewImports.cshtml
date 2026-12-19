@@ -1,3 +1,16 @@
-@using TapSale.Web
-@namespace TapSale.Web.Pages
+@using TapSale
+@using TapSale.Data
+@using TapSale.Domain.Records
+@using TapSale.Domain.Selling
+@using TapSale.Hosting
+@using TapSale.Localization
+@using TapSale.Services
+@using MatUi.Razor
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<SharedResource> L
+@inject ISaleHost SaleHost
+@inject SaleOptions Where
+@namespace TapSale.Pages
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@addTagHelper *, MatUi
+@addTagHelper *, TapSale.Web

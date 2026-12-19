@@ -1,0 +1,41 @@
+@model string
+@inject CurrentUser Me
+@*
+    The menus (SHELL-01 .. SHELL-19): one panel per menu of the switcher at the foot (SHELL-15), the one of the page shown.
+    - sale:     the product's menu (_TapSaleMenu of TapSale.Web): selling, shift, history, report, sale lists, help
+    - settings: profile, password, connected apps, my data
+    - admin:    users, connections, appearance, system (administrators only)
+*@
+@{
+    var path = Context.Request.Path;
+    string Cls(bool active) => "mat-nav__item" + (active ? " is-active" : string.Empty);
+    string Cur(bool active) => active ? "page" : null!;
+    var settings = new[] { ("/Account", "Settings.Profile", "user"), ("/Account/Password", "Password.Title", "lock"), ("/Account/Apps", "Apps.Title", "smartphone"), ("/Account/Data", "Data.Title", "database") };
+    var admin = new[] { ("/Admin/Users", "Users.Title", "users"), ("/Admin/Connections", "Connections.Title", "plug"), ("/Admin/Appearance", "Appearance.Title", "palette"), ("/Admin/System", "System.Title", "settings") };
+    bool Here(string url) => url == "/Account" ? path.Equals("/Account", StringComparison.OrdinalIgnoreCase) : path.StartsWithSegments(url, StringComparison.OrdinalIgnoreCase);
+}
+<nav class="mat-nav__scroll" aria-label="@L["Menu.Till"]" data-nav-panel="sale" hidden="@(Model != "sale")">
+    @* the product's own menu (TapSale.Web: Pages/Shared/_TapSaleMenu) *@
+    <partial name="_TapSaleMenu" />
+</nav>
+
+<nav class="mat-nav__scroll" aria-label="@L["Settings.Title"]" data-nav-panel="settings" hidden="@(Model != "settings")">
+    <ul class="mat-nav__list">
+        @foreach (var (url, title, icon) in settings)
+        {
+            <li><a class="@Cls(Here(url))" href="@url" aria-current="@Cur(Here(url))">@Ui.Icon(icon)<span>@L[title]</span></a></li>
+        }
+    </ul>
+</nav>
+
+@if (Me.IsAdmin)
+{
+    <nav class="mat-nav__scroll" aria-label="@L["Admin.Title"]" data-nav-panel="admin" hidden="@(Model != "admin")">
+        <ul class="mat-nav__list">
+            @foreach (var (url, title, icon) in admin)
+            {
+                <li><a class="@Cls(Here(url))" href="@url" aria-current="@Cur(Here(url))">@Ui.Icon(icon)<span>@L[title]</span></a></li>
+            }
+        </ul>
+    </nav>
+}

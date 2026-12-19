@@ -1,0 +1,12 @@
+{
+  "name": "matdo-e2e",
+  "private": true,
+  "description": "Browser checks of the standalone MatDo against a running server (Playwright with its own headless shell, never an installed Edge or Chrome on Windows).",
+  "type": "module",
+  "scripts": {
+    "check": "node run.mjs http://localhost:6006"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.56.0"
+  }
+}

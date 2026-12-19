@@ -1,0 +1,21 @@
+@*
+    The layout of TapSale's pages inside the layout of its host (ISaleHost.Layout: the standalone TapSale's _Layout, MatCloud's _Layout). It brings what TapSale needs on
+    every page and a host does not know: TapSale's icons, where the pages and the API are, the texts of the scripts (_TapSaleShell), and passes the sections TopActions and
+    Scripts on. The standalone layout sees ViewData["TapSaleShell"] and leaves its own copy out; it has TapSale's icons in its sprite (ViewData["TapSaleIcons"] elsewhere).
+*@
+@{
+    Layout = SaleHost.Layout;
+    ViewData["TapSaleShell"] = true;
+}
+@if (SaleHost.ServerKind != "tapsale")
+{
+    @Html.Raw(SaleAssets.AppIcons)
+}
+<partial name="_TapSaleShell" />
+@RenderBody()
+@section TopActions {
+    @await RenderSectionAsync("TopActions", required: false)
+}
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

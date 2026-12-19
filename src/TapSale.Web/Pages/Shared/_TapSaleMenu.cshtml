@@ -1,0 +1,21 @@
+@*
+    TapSale's part of the host's menu (the standalone TapSale: the panel "sale" of its switcher; MatCloud: the menu of the module).
+*@
+@{
+    var page = ViewContext.RouteData.Values["page"] as string ?? string.Empty;
+    var entries = new[]
+    {
+        ("/TapSale/Sale", "Menu.Sell", "tapsale", page == "/TapSale/Sale"),
+        ("/TapSale/Shift", "Shifts.One", "clock", page == "/TapSale/Shift"),
+        ("/TapSale/History", "History.Title", "history", page is "/TapSale/History" or "/TapSale/Receipt"),
+        ("/TapSale/Reports", "Reports.Title", "bar-chart", page == "/TapSale/Reports"),
+        ("/TapSale/Lists", "Lists.Title", "list", page.StartsWith("/TapSale/List", StringComparison.Ordinal) || page is "/TapSale/Product" or "/TapSale/Category"),
+        ("/TapSale/Help", "Help.Title", "help-circle", page == "/TapSale/Help"),
+    };
+}
+<ul class="mat-nav__list">
+    @foreach (var (target, title, icon, active) in entries)
+    {
+        <li><a class="mat-nav__item@(active ? " is-active" : "")" asp-page="@target" aria-current="@(active ? "page" : null)">@Ui.Icon(icon)<span>@L[title]</span></a></li>
+    }
+</ul>

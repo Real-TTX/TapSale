@@ -1,0 +1,43 @@
+@page "/Admin/System"
+@model TapSale.Pages.Admin.SystemModel
+@{
+    ViewData["Title"] = L["System.Title"].Value;
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Admin.Title"].Value, null), (L["System.Title"].Value, null) };
+    var c = Model.Counts;
+}
+
+<div class="mat-cols">
+    <div class="mat-col-12 mat-col-lg-7">
+        <form class="mat-form" method="post" novalidate>
+            <partial name="_MatFormSummary" model="ViewData.ModelState" />
+            <div class="mat-card">
+                <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("settings")@L["System.Settings"]</h2></div>
+                <div class="mat-card__body mat-form">
+                    <mat-field name="RegistrationOpen" kind="switch" label="@L["System.RegistrationOpen"]" value="@Model.RegistrationOpen.ToString()" hint="@L["System.RegistrationOpen.Hint"]" />
+                    <mat-field name="PublicUrl" kind="url" label="@L["System.PublicUrl"]" value="@Model.PublicUrl" placeholder="https://kasse.example.com" optional="@(!Model.PublicUrlFixed)" disabled="@Model.PublicUrlFixed"
+                               hint="@L[Model.PublicUrlFixed ? "System.PublicUrl.Fixed" : "System.PublicUrl.Hint"]" />
+                </div>
+            </div>
+            <mat-buttons save="@L["Common.Save"]" back="/Sale" />
+        </form>
+    </div>
+    <div class="mat-col-12 mat-col-lg-5">
+        <div class="mat-card">
+            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("info")@L["System.About"]</h2></div>
+            <div class="mat-card__body">
+                <dl class="mat-kv">
+                    <dt>@L["System.Version"]</dt><dd class="mat-mono">@AppInfo.Version</dd>
+                    <dt>@L["System.Database"]</dt><dd class="mat-mono">@Model.Database</dd>
+                    <dt>@L["Users.Title"]</dt><dd>@c.Users</dd>
+                    <dt>@L["Lists.Title"]</dt><dd>@c.Lists</dd>
+                    <dt>@L["System.Sales7"]</dt><dd>@c.SalesLast7Days</dd>
+                    <dt>@L["System.LastSale"]</dt><dd>@(c.LastSaleUtc is null ? L["Common.Never"].Value : Dates.Stamp(c.LastSaleUtc, Model.Zone))</dd>
+                    <dt>@L["Apps.Title"]</dt><dd>@c.Apps</dd>
+                </dl>
+                <form method="post" asp-page-handler="CleanUp">
+                    <button type="submit" class="mat-btn mat-btn--secondary">@Ui.Icon("broom")<span>@L["System.CleanUp"]</span></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,7 @@
+@*
+    What TapSale's scripts need to know on a page: where its pages and its API are, who is signed in, the texts (Js.*); and shell.js, which starts the service worker and
+    clears the till at sign-out. The host's layout draws it on its own pages; TapSale's pages bring it through _TapSaleLayout.
+*@
+<div id="ts-shell" hidden data-base="@Where.BasePath" data-api="@Where.BrowserApi" data-person="@(SaleHost.Actor is { } actor ? Mapping.IdOf(actor.PersonId) : null)"></div>
+@ClientTexts.Script()
+<script src="~/_content/TapSale.Web/js/shell.js" asp-append-version="true" defer></script>

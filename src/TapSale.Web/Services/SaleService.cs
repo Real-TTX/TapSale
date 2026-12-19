@@ -1,133 +1,393 @@
 using Microsoft.EntityFrameworkCore;
-using TapSale.Web.Data;
-using TapSale.Web.Models;
+using TapSale.Data;
+using TapSale.Domain.Texts;
+using TapSale.Localization;
 
-namespace TapSale.Web.Services;
+namespace TapSale.Services;
 
-/// <summary>What the till sends for one sale. <paramref name="Token"/> identifies it, so a sale that arrives twice is stored once.</summary>
-public sealed record SaleInput(Guid Token, Guid DeviceToken, long SaleListId, DateTimeOffset SoldDate, long? TenderedCents, List<SaleLineInput> Lines);
-
-/// <summary>One line of a sale: the product in the price version the till showed, and how many.</summary>
-public sealed record SaleLineInput(long ProductId, int Version, int Quantity);
-
-public enum SaleOutcome { Ok, BadRequest, Forbidden, NotFound, Conflict }
-
-/// <summary>How a sale operation ended. <see cref="Error"/> is an English text for the client; only a refusal has one.</summary>
-public record SaleResult(SaleOutcome Outcome, string? Error = null)
+/// <summary>A pending sale of the old TapSale's till (its IndexedDB store "TabSale"): the keys are the numbers of before.</summary>
+public sealed record LegacySale
 {
-    public bool IsOk => Outcome == SaleOutcome.Ok;
+    public Guid Token { get; set; }
 
-    public static SaleResult Success() => new(SaleOutcome.Ok);
+    public long SaleListId { get; set; }
+
+    public DateTimeOffset SoldDate { get; set; }
+
+    public long? TenderedCents { get; set; }
+
+    public List<LegacySaleLine> Lines { get; set; } = [];
 }
 
-/// <summary>A <see cref="SaleResult"/> with what the operation produced when it went through.</summary>
-public sealed record SaleResult<T>(SaleOutcome Outcome, string? Error, T? Value) : SaleResult(Outcome, Error)
+public sealed record LegacySaleLine
 {
-    public static SaleResult<T> Success(T value) => new(SaleOutcome.Ok, null, value);
+    public long ProductId { get; set; }
 
-    public static SaleResult<T> Fail(SaleOutcome outcome, string? error = null) => new(outcome, error, default);
+    public int Version { get; set; }
+
+    public int Quantity { get; set; }
 }
 
 /// <summary>
-/// Selling: taking in the sales the tills send, cancelling a sale, and opening and closing a cash shift. The signed-in user is the one
-/// who sells; whether they may use a sale list is decided here, not by the caller.
+/// Selling: taking in what the tills send, cancelling a sale, opening and closing a shift. Names, prices and totals are computed here from the versions of the products;
+/// who may do what is decided here too.
 /// </summary>
-public sealed class SaleService(AppDbContext db, CurrentUser current)
+public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals signals, TimeProvider clock)
 {
-    /// <summary>The most sales one sync takes; a till that has more sends the rest with the next one.</summary>
-    public const int MaxSalesPerSync = 100;
+    private DateTimeOffset Now => Moments.Clean(clock.GetUtcNow());
 
     /// <summary>
-    /// Stores the sales a till sends, one after the other. Returns the tokens of the sales that are now stored (those that were already
-    /// there count too). The first sale that cannot be taken ends the run: what came before it is stored, nothing after it.
+    /// Stores the sales a till sends, each on its own: one that cannot be taken is refused with its reason and holds up none of the others. A sale that is there already is
+    /// answered as a duplicate, also when the same batch arrives twice at the same moment.
     /// </summary>
-    public async Task<SaleResult<List<Guid>>> SyncAsync(IReadOnlyList<SaleInput> sales)
+    public async Task<SalesAnswer> TakeAsync(SaleActor me, IReadOnlyList<SaleInput?> sales, CancellationToken ct = default)
     {
-        if (sales.Count > MaxSalesPerSync) return SaleResult<List<Guid>>.Fail(SaleOutcome.BadRequest, "Too many sales.");
-        var accepted = new List<Guid>();
-        foreach (var input in sales)
+        ArgumentNullException.ThrowIfNull(sales);
+        var answer = new SalesAnswer();
+        var versions = new Dictionary<Guid, Dictionary<Guid, ProductVersion>>();
+        var changed = new HashSet<Guid>();
+        foreach (var sale in sales)
         {
-            if (await db.Sale.AnyAsync(x => x.Token == input.Token)) { accepted.Add(input.Token); continue; }
-            if (!await CanUseListAsync(input.SaleListId)) return SaleResult<List<Guid>>.Fail(SaleOutcome.Forbidden);
-            if (input.Lines.Count == 0 || input.Lines.Any(x => x.Quantity <= 0 || x.Quantity > 999)) return SaleResult<List<Guid>>.Fail(SaleOutcome.BadRequest, "Invalid lines.");
-            var keys = input.Lines.Select(x => new { x.ProductId, x.Version }).ToList();
-            var productIds = keys.Select(x => x.ProductId).Distinct().ToList();
-            var versions = await db.ProductPriceVersion.Where(x => productIds.Contains(x.ProductId)).ToListAsync();
-            var soldDate = input.SoldDate.ToUniversalTime();
-            var sale = new Models.Sale
+            var (state, error) = sale is null ? (SaleState.Refused, SaleErrors.Invalid) : await TakeAsync(me, sale, versions, ct);
+            if (state == SaleState.Accepted)
             {
-                Token = input.Token, DeviceToken = input.DeviceToken, UserId = current.Id, SaleListId = input.SaleListId,
-                SoldDate = soldDate, SoldDateUnixMilliseconds = soldDate.ToUnixTimeMilliseconds(), Kind = SaleKind.Sale, TenderedCents = input.TenderedCents,
-                CashShiftId = await db.CashShift.Where(x => x.UserId == current.Id && x.SaleListId == input.SaleListId && x.ClosedDate == null).Select(x => (long?)x.Id).FirstOrDefaultAsync(),
-                CreateUserId = current.Id, UpdateUserId = current.Id
-            };
-            foreach (var line in input.Lines)
-            {
-                var version = versions.SingleOrDefault(x => x.ProductId == line.ProductId && x.Version == line.Version);
-                if (version is null) return SaleResult<List<Guid>>.Fail(SaleOutcome.BadRequest, "Unknown product version.");
-                var total = SaleCalculator.LineTotal(version.Kind, version.UnitPriceCents, line.Quantity);
-                sale.Lines.Add(new SaleLine { ProductId = line.ProductId, ProductName = version.Name, ProductKind = version.Kind, ProductVersion = version.Version, UnitPriceCents = version.UnitPriceCents, Quantity = line.Quantity, LineTotalCents = total, CreateUserId = current.Id, UpdateUserId = current.Id });
+                changed.Add(sale!.ListId);
             }
-            sale.TotalCents = sale.Lines.Sum(x => x.LineTotalCents);
-            if (sale.TotalCents > 0)
-            {
-                if (sale.TenderedCents is null || sale.TenderedCents < sale.TotalCents) return SaleResult<List<Guid>>.Fail(SaleOutcome.BadRequest, "Insufficient cash.");
-                sale.ChangeCents = SaleCalculator.Change(sale.TotalCents, sale.TenderedCents.Value);
-            }
-            else { sale.TenderedCents = null; sale.ChangeCents = null; }
-            db.Sale.Add(sale); await db.SaveChangesAsync(); accepted.Add(input.Token);
+
+            answer.Results.Add(new SaleResult { Id = sale?.Id ?? Guid.Empty, State = state, Error = error, Message = error is null ? null : DomainTexts.Refusal(error, Languages.Current) });
         }
-        var session = await db.UserSession.SingleOrDefaultAsync(x => x.Token == current.SessionToken);
-        if (session is not null) { session.LastSyncDate = DateTimeOffset.UtcNow; await db.SaveChangesAsync(); }
-        return SaleResult<List<Guid>>.Success(accepted);
-    }
 
-    /// <summary>Cancels a sale by booking the opposite sale. A sale can be cancelled once. Returns the id of the cancellation.</summary>
-    public async Task<SaleResult<long>> CancelAsync(long id)
-    {
-        var original = await db.Sale.Include(x => x.Lines).SingleOrDefaultAsync(x => x.Id == id);
-        if (original is null) return SaleResult<long>.Fail(SaleOutcome.NotFound);
-        if (!current.IsAdmin && !await CanUseListAsync(original.SaleListId)) return SaleResult<long>.Fail(SaleOutcome.Forbidden);
-        if (original.Kind == SaleKind.Cancellation || await db.Sale.AnyAsync(x => x.OriginalSaleId == id)) return SaleResult<long>.Fail(SaleOutcome.Conflict, "Already cancelled.");
-        var cancellationDate = DateTimeOffset.UtcNow;
-        var cancellation = new Models.Sale
+        foreach (var list in changed)
         {
-            Token = Guid.NewGuid(), DeviceToken = current.SessionToken, UserId = current.Id, SaleListId = original.SaleListId, CashShiftId = original.CashShiftId, Kind = SaleKind.Cancellation,
-            OriginalSaleId = original.Id, SoldDate = cancellationDate, SoldDateUnixMilliseconds = cancellationDate.ToUnixTimeMilliseconds(), TotalCents = -original.TotalCents, CreateUserId = current.Id, UpdateUserId = current.Id,
-            Lines = original.Lines.Select(x => new SaleLine { ProductId = x.ProductId, ProductName = x.ProductName, ProductKind = x.ProductKind, ProductVersion = x.ProductVersion, UnitPriceCents = x.UnitPriceCents, Quantity = x.Quantity, LineTotalCents = -x.LineTotalCents, CreateUserId = current.Id, UpdateUserId = current.Id }).ToList()
-        };
-        db.Sale.Add(cancellation); await db.SaveChangesAsync();
-        return SaleResult<long>.Success(cancellation.Id);
+            signals.Changed(await lists.PeopleOfAsync(list, ct));
+        }
+
+        return answer;
     }
 
-    /// <summary>Opens a cash shift for the user on a sale list. A user has at most one open shift per list. Returns the token of the shift.</summary>
-    public async Task<SaleResult<Guid>> OpenShiftAsync(long saleListId, long openingCents)
+    private async Task<(SaleState State, string? Error)> TakeAsync(SaleActor me, SaleInput input, Dictionary<Guid, Dictionary<Guid, ProductVersion>> known, CancellationToken ct)
     {
-        if (!await CanUseListAsync(saleListId)) return SaleResult<Guid>.Fail(SaleOutcome.Forbidden);
-        if (await db.CashShift.AnyAsync(x => x.UserId == current.Id && x.SaleListId == saleListId && x.ClosedDate == null)) return SaleResult<Guid>.Fail(SaleOutcome.Conflict);
-        var shift = new CashShift { Token = Guid.NewGuid(), UserId = current.Id, SaleListId = saleListId, OpeningCents = openingCents, OpenedDate = DateTimeOffset.UtcNow, CreateUserId = current.Id, UpdateUserId = current.Id };
-        db.CashShift.Add(shift); await db.SaveChangesAsync();
-        return SaleResult<Guid>.Success(shift.Token);
+        if (!SaleRules.IsWellFormed(input, Now))
+        {
+            return (SaleState.Refused, SaleErrors.Invalid);
+        }
+
+        var state = SaleState.Accepted;
+        var outcome = await ListLock.RunAsync<string?>(db, input.ListId, async () =>
+        {
+            // what is there already was taken: the answer of the first time was lost
+            if (await db.Sales.AsNoTracking().Where(s => s.Id == input.Id).Select(s => new { s.ListId, s.SellerId, s.Kind, s.TotalCents }).FirstOrDefaultAsync(ct) is { } there)
+            {
+                state = SaleState.Duplicate;
+                return there.ListId == input.ListId && there.SellerId == me.PersonId && there.Kind == SaleKind.Sale && there.TotalCents == input.TotalCents
+                    ? new Outcome<string?>(null)
+                    : Refused(SaleErrors.IdTaken);
+            }
+
+            state = SaleState.Accepted;
+            if (await lists.RoleAsync(me.PersonId, input.ListId, ct) is null)
+            {
+                return Refused(SaleErrors.ListUnknown);
+            }
+
+            if (input.ShiftId is { } shiftId)
+            {
+                var shift = await db.Shifts.AsNoTracking().Include(s => s.Seller).FirstOrDefaultAsync(s => s.Id == shiftId, ct);
+                if (shift is null || !SaleRules.FitsShift(Mapping.Record(shift), input.ListId, Mapping.IdOf(me.PersonId), input.SoldAt))
+                {
+                    return Refused(SaleErrors.ShiftUnknown);
+                }
+            }
+
+            // a version never changes, so what one sale of the batch looked up serves the next; one that is missing may have come since
+            if (!known.TryGetValue(input.ListId, out var versions) || input.Lines.Any(l => !versions.ContainsKey(l.VersionId)))
+            {
+                known[input.ListId] = versions = await db.Versions.AsNoTracking().Where(v => v.Product!.ListId == input.ListId).ToDictionaryAsync(v => v.Id, Mapping.Record, ct);
+            }
+
+            var sale = SaleRules.Compute(input, versions.GetValueOrDefault, Now);
+            if (sale.Error is { } error)
+            {
+                return Refused(error);
+            }
+
+            db.Sales.Add(new SaleRow
+            {
+                Id = input.Id,
+                ListId = input.ListId,
+                ShiftId = input.ShiftId,
+                Kind = SaleKind.Sale,
+                SellerId = me.PersonId,
+                Device = Cut(me.Device),
+                SoldAt = Mapping.Utc(input.SoldAt),
+                RecordedAt = Mapping.Utc(Now),
+                TotalCents = sale.TotalCents,
+                TenderedCents = sale.TenderedCents,
+                ChangeCents = sale.ChangeCents,
+                Revision = await ListLock.NextRevisionAsync(db, input.ListId, ct),
+                Lines = Mapping.Rows(sale.Lines),
+            });
+            await db.SaveChangesAsync(ct);
+            return new Outcome<string?>(null);
+        }, ct);
+        return outcome.Ok ? (state, null) : (SaleState.Refused, outcome.Problem!.Code);
+
+        static Outcome<string?> Refused(string error) => new Problem(ProblemKind.Invalid, error, error);
     }
 
-    /// <summary>Closes the user's open shift with the counted cash and an optional name.</summary>
-    public async Task<SaleResult> CloseShiftAsync(Guid token, long countedCents, string? name)
+    /// <summary>
+    /// The pending sales of a till of before the takeover (<see cref="Data.LegacyId"/>): their numbers become the ids of today, then they are sales like any other. Their id is
+    /// the token of before. They carried no shift and no total: the sale counts in none and comes to what its versions say.
+    /// </summary>
+    public async Task<SalesAnswer> TakeLegacyAsync(SaleActor me, IReadOnlyList<LegacySale> sales, CancellationToken ct = default)
     {
-        var shift = await db.CashShift.SingleOrDefaultAsync(x => x.Token == token && x.UserId == current.Id && x.ClosedDate == null);
-        if (shift is null) return new SaleResult(SaleOutcome.NotFound);
-        shift.Name = NormalizeShiftName(name);
-        shift.CountedClosingCents = countedCents; shift.ClosedDate = DateTimeOffset.UtcNow; shift.UpdateUserId = current.Id;
-        await db.SaveChangesAsync();
-        return SaleResult.Success();
+        ArgumentNullException.ThrowIfNull(sales);
+        var oldLists = sales.Select(s => s.SaleListId).Distinct().ToList();
+        var oldProducts = sales.SelectMany(s => s.Lines ?? []).Select(l => l.ProductId).Distinct().ToList();
+        var listIds = await db.LegacyIds.Where(l => l.Kind == LegacyKind.List && oldLists.Contains(l.Old)).ToDictionaryAsync(l => l.Old, l => l.NewId, ct);
+        var versionIds = await db.LegacyIds.Where(l => l.Kind == LegacyKind.Version && oldProducts.Contains(l.Old)).ToDictionaryAsync(l => (l.Old, l.OldVersion), l => l.NewId, ct);
+        var ids = versionIds.Values.ToList();
+        var versions = await db.Versions.AsNoTracking().Where(v => ids.Contains(v.Id)).ToDictionaryAsync(v => v.Id, Mapping.Record, ct);
+
+        return await TakeAsync(me, [.. sales.Select(s =>
+        {
+            var lines = (s.Lines ?? []).Select(l => (Line: l, Version: versionIds.TryGetValue((l.ProductId, l.Version), out var id) ? versions.GetValueOrDefault(id) : null)).ToList();
+            return new SaleInput
+            {
+                Id = s.Token,
+                ListId = listIds.TryGetValue(s.SaleListId, out var list) ? list : NoList,
+                SoldAt = s.SoldDate,
+                TenderedCents = s.TenderedCents,
+                TotalCents = lines.Sum(l => l.Version is { } v && l.Line.Quantity is >= Limits.MinQuantity and <= Limits.MaxQuantity ? SaleRules.LineTotal(v.Kind, v.PriceCents, l.Line.Quantity) : 0),
+                Lines = [.. lines.Select(l => new SaleLineInput { ProductId = l.Version?.ProductId ?? Guid.Empty, VersionId = l.Version?.Id ?? Guid.Empty, Quantity = l.Line.Quantity })],
+            };
+        })], ct);
     }
 
-    private Task<bool> CanUseListAsync(long listId) => current.IsAdmin
-        ? db.SaleList.AnyAsync(x => x.Id == listId && x.IsActive)
-        : db.UserSaleList.AnyAsync(x => x.UserId == current.Id && x.SaleListId == listId && x.SaleList.IsActive);
+    /// <summary>A list nobody has: an old number that was not taken over is an unknown list, not a broken sale.</summary>
+    private static readonly Guid NoList = new("00000000-0000-4000-8000-00000000dead");
 
-    private static string? NormalizeShiftName(string? name)
+    /// <summary>
+    /// Cancels a sale by the opposite sale. Once: the same id again answers the cancellation there is, another one is a conflict. It counts in the shift of the sale while
+    /// that is open, else in the open shift of who cancels, else in none (<see cref="SaleRules.ShiftOfCancellation"/>).
+    /// </summary>
+    public async Task<Outcome<Sale>> CancelAsync(SaleActor me, Guid saleId, CancelInput input, CancellationToken ct = default)
     {
-        var value = name?.Trim();
-        return string.IsNullOrEmpty(value) ? null : value[..Math.Min(value.Length, 120)];
+        ArgumentNullException.ThrowIfNull(input);
+        if (input.Id == Guid.Empty)
+        {
+            return Problem.Invalid("id", "Api.Invalid.Id");
+        }
+
+        var at = Moments.Clean(input.CancelledAt ?? Now);
+        if (at > Now + Limits.ClockAhead || at <= DateTimeOffset.UnixEpoch)
+        {
+            return Problem.Invalid("cancelledAt", "Api.Invalid.Moment");
+        }
+
+        // only what the person sees can be cancelled; that they see it does not say they may
+        if (await db.SalesOf(me.PersonId).Where(s => s.Id == saleId).Select(s => (Guid?)s.ListId).FirstOrDefaultAsync(ct) is not { } listId)
+        {
+            return Problem.NotFound();
+        }
+
+        var outcome = await ListLock.RunAsync<bool>(db, listId, async () =>
+        {
+            switch (await lists.RoleAsync(me.PersonId, listId, ct))
+            {
+                case null:
+                    return Problem.NotFound();
+                case ListRole.Seller:
+                    return Problem.Forbidden();
+            }
+
+            if (await db.Sales.AsNoTracking().Where(s => s.Id == input.Id).Select(s => new { s.OriginalId }).FirstOrDefaultAsync(ct) is { } there)
+            {
+                return there.OriginalId == saleId ? false : Problem.Conflict(SaleErrors.IdTaken, "Sales.IdTaken");
+            }
+
+            var row = await db.Sales.AsNoTracking().Include(s => s.Lines).Include(s => s.Seller).Include(s => s.Shift).FirstOrDefaultAsync(s => s.Id == saleId, ct);
+            if (row is null)
+            {
+                return Problem.NotFound();
+            }
+
+            if (row.Kind == SaleKind.Cancellation || await db.Sales.AnyAsync(s => s.OriginalId == saleId, ct))
+            {
+                return Problem.Conflict("already_cancelled", row.Kind == SaleKind.Cancellation ? "Sales.IsCancellation" : "Sales.AlreadyCancelled");
+            }
+
+            var own = await db.Shifts.AsNoTracking().FirstOrDefaultAsync(s => s.ListId == listId && s.SellerId == me.PersonId && s.ClosedAt == null, ct);
+            var shift = SaleRules.ShiftOfCancellation(row.Shift is null ? null : Mapping.Record(row.Shift), own is null ? null : Mapping.Record(own));
+            var cancellation = SaleRules.Cancel(Mapping.Record(row), input.Id, new PersonName { Id = Mapping.IdOf(me.PersonId) }, Cut(me.Device), shift, at);
+            db.Sales.Add(new SaleRow
+            {
+                Id = cancellation.Id,
+                ListId = listId,
+                ShiftId = cancellation.ShiftId,
+                Kind = SaleKind.Cancellation,
+                OriginalId = saleId,
+                SellerId = me.PersonId,
+                Device = cancellation.Device,
+                SoldAt = Mapping.Utc(at),
+                RecordedAt = Mapping.Utc(Now),
+                TotalCents = cancellation.TotalCents,
+                Revision = await ListLock.NextRevisionAsync(db, listId, ct),
+                Lines = Mapping.Rows(cancellation.Lines),
+            });
+            await db.SaveChangesAsync(ct);
+            return new Outcome<bool>(true, Created: true);
+        }, ct);
+        if (!outcome.Ok)
+        {
+            return outcome.Problem!;
+        }
+
+        if (outcome.Created)
+        {
+            signals.Changed(await lists.PeopleOfAsync(listId, ct));
+        }
+
+        var sale = await db.Sales.AsNoTracking().Include(s => s.Lines).Include(s => s.Seller).FirstAsync(s => s.Id == input.Id, ct);
+        return new Outcome<Sale>(Mapping.Record(sale), Created: outcome.Created);
     }
+
+    // ---- shifts ------------------------------------------------------------------------------------------------------------------------------------------
+
+    /// <summary>Opens a shift of the person at a list; they have at most one open there. The same id again answers the shift there is.</summary>
+    public async Task<Outcome<Shift>> OpenShiftAsync(SaleActor me, Guid id, ShiftInput input, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (id == Guid.Empty || input.ListId == Guid.Empty)
+        {
+            return Problem.Invalid(id == Guid.Empty ? "id" : "listId", "Api.Invalid.Id");
+        }
+
+        if (input.OpeningCents is < 0 or > Limits.MaxCashCents)
+        {
+            return Problem.Invalid("openingCents", "Shifts.Amount.Invalid");
+        }
+
+        var at = Moments.Clean(input.OpenedAt ?? Now);
+        if (at > Now + Limits.ClockAhead || at <= DateTimeOffset.UnixEpoch)
+        {
+            return Problem.Invalid("openedAt", "Api.Invalid.Moment");
+        }
+
+        return await ShiftAsync(input.ListId, id, async () =>
+        {
+            if (await lists.RoleAsync(me.PersonId, input.ListId, ct) is null)
+            {
+                return Problem.NotFound();
+            }
+
+            if (await db.Shifts.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id, ct) is { } there)
+            {
+                return there.SellerId == me.PersonId && there.ListId == input.ListId ? false : Problem.NotFound();
+            }
+
+            if (await db.Shifts.AnyAsync(s => s.ListId == input.ListId && s.SellerId == me.PersonId && s.ClosedAt == null, ct))
+            {
+                return Problem.Conflict("shift_open", "Shifts.AlreadyOpen");
+            }
+
+            db.Shifts.Add(new ShiftRow
+            {
+                Id = id, ListId = input.ListId, SellerId = me.PersonId, OpeningCents = input.OpeningCents, OpenedAt = Mapping.Utc(at),
+                Revision = await ListLock.NextRevisionAsync(db, input.ListId, ct),
+            });
+            await db.SaveChangesAsync(ct);
+            return new Outcome<bool>(true, Created: true);
+        }, ct);
+    }
+
+    /// <summary>Closes the person's own shift with the cash they counted. A closed shift stays as it was counted; the same values again are answered as done.</summary>
+    public async Task<Outcome<Shift>> CloseShiftAsync(SaleActor me, Guid id, ShiftCloseInput input, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (input.CountedCents is < -Limits.MaxCashCents or > Limits.MaxCashCents)
+        {
+            return Problem.Invalid("countedCents", "Shifts.Amount.Invalid");
+        }
+
+        var name = Limits.CleanName(input.Name);
+        if (name.Length > Limits.ShiftName)
+        {
+            return Problem.Invalid("name", "Api.Invalid.TooLong", Limits.ShiftName);
+        }
+
+        var at = Moments.Clean(input.ClosedAt ?? Now);
+        if (at > Now + Limits.ClockAhead)
+        {
+            return Problem.Invalid("closedAt", "Api.Invalid.Moment");
+        }
+
+        if (await db.ShiftsOf(me.PersonId).Where(s => s.Id == id).Select(s => new { s.ListId, s.SellerId }).FirstOrDefaultAsync(ct) is not { } found)
+        {
+            return Problem.NotFound();
+        }
+
+        if (found.SellerId != me.PersonId)
+        {
+            return Problem.Forbidden();
+        }
+
+        return await ShiftAsync(found.ListId, id, async () =>
+        {
+            var shift = await db.Shifts.FirstOrDefaultAsync(s => s.Id == id, ct);
+            if (shift is null || await lists.RoleAsync(me.PersonId, found.ListId, ct) is null)
+            {
+                return Problem.NotFound();
+            }
+
+            var called = name.Length == 0 ? null : name;
+            if (shift.ClosedAt is not null)
+            {
+                return shift.CountedCents == input.CountedCents && shift.Name == called ? false : Problem.Conflict("shift_closed", "Shifts.AlreadyClosed");
+            }
+
+            shift.Name = called;
+            shift.CountedCents = input.CountedCents;
+            shift.ClosedAt = Mapping.Utc(at) < shift.OpenedAt ? shift.OpenedAt : Mapping.Utc(at);
+            shift.Revision = await ListLock.NextRevisionAsync(db, found.ListId, ct);
+            await db.SaveChangesAsync(ct);
+            return true;
+        }, ct);
+    }
+
+    private async Task<Outcome<Shift>> ShiftAsync(Guid listId, Guid id, Func<Task<Outcome<bool>>> change, CancellationToken ct)
+    {
+        var outcome = await ListLock.RunAsync(db, listId, change, ct);
+        if (!outcome.Ok)
+        {
+            return outcome.Problem!;
+        }
+
+        if (outcome.Value)
+        {
+            signals.Changed(await lists.PeopleOfAsync(listId, ct));
+        }
+
+        var shift = await db.Shifts.AsNoTracking().Include(s => s.Seller).FirstAsync(s => s.Id == id, ct);
+        return new Outcome<Shift>(Mapping.Record(shift), Created: outcome.Created);
+    }
+
+    /// <summary>The person's open shifts, for the till: a sale names the one of its list.</summary>
+    public async Task<List<Shift>> OpenShiftsAsync(long personId, CancellationToken ct = default)
+        => [.. (await db.Shifts.AsNoTracking().Include(s => s.Seller).Where(s => s.SellerId == personId && s.ClosedAt == null).ToListAsync(ct)).Select(Mapping.Record)];
+
+    /// <summary>The open shift of a person at a list with what its drawer should hold; null when there is none.</summary>
+    public async Task<(Shift Shift, long ExpectedCents, int Sales)?> OpenShiftAsync(long personId, Guid listId, CancellationToken ct = default)
+    {
+        var shift = await db.Shifts.AsNoTracking().Include(s => s.Seller).FirstOrDefaultAsync(s => s.ListId == listId && s.SellerId == personId && s.ClosedAt == null, ct);
+        if (shift is null)
+        {
+            return null;
+        }
+
+        var totals = await db.Sales.Where(s => s.ShiftId == shift.Id).Select(s => s.TotalCents).ToListAsync(ct);
+        return (Mapping.Record(shift), ShiftRules.Expected(shift.OpeningCents, totals), totals.Count);
+    }
+
+    private static string Cut(string text) => text.Length <= 120 ? text : text[..120];
 }

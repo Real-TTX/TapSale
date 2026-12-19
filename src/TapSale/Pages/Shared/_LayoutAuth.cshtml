@@ -1,0 +1,59 @@
+@inject Assets Toolkit
+@inject AppearanceService Looks
+@{
+    // A page without a menu: sign-in, registration, errors, the start page. A centred card on the plain page background (SHELL-11), with the language switch.
+    var title = ViewData["Title"] as string ?? Ui.AppName;
+    var description = L["Landing.Description"].Value;
+    var index = ViewData["Index"] is true;
+    var look = await Looks.GetAsync(Context.RequestAborted);
+}
+<!DOCTYPE html>
+<html @ClientTexts.RootAttributes() data-app="@Ui.AppId" @AppearanceService.Attribute(look)>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="@Ui.Accent" />
+    <meta name="description" content="@description" />
+    <meta name="robots" content="@(index ? "index,follow" : "noindex")" />
+    <title>@(title == Ui.AppName ? Ui.AppName : $"{title} · {Ui.AppName}")</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/img/favicon-32.png" />
+    <link rel="manifest" href="~/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="~/img/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="@Ui.AppName" />
+    @* MatUi from the package (no copy): the boot script, then the parts of the toolkit in the order of its bundle and the Razor helpers' styles *@
+    <script src="@UiAssets.BootScript" asp-append-version="true"></script>
+    @foreach (var stylesheet in UiAssets.Stylesheets)
+    {
+        <link rel="stylesheet" href="@stylesheet" asp-append-version="true" />
+    }
+    <partial name="_TapSaleHead" />
+    @if (look.Accent is not null)
+    {
+        <link rel="stylesheet" href="/appearance.css?v=@look.Accent[1..]" />
+    }
+</head>
+<body>
+    <a class="mat-skip" href="#main">@L["Shell.SkipToContent"]</a>
+    @Html.Raw(Toolkit.Sprite)
+    <main class="mat-auth @(ViewData["AuthClass"])" id="main">
+        @RenderBody()
+        <footer class="mat-footer mat-footer--plain ts-auth-foot">
+            <partial name="_LanguageSwitch" />
+            <p class="mat-footer__text">@Ui.AppName · @AppInfo.Version</p>
+        </footer>
+    </main>
+    @if (TempData["Flash"] is string flash)
+    {
+        <div data-toast="@flash" data-tone="success" hidden></div>
+    }
+    <script src="@UiAssets.Script" asp-append-version="true"></script>
+    <partial name="_TapSaleShell" />
+    <script src="~/js/pwa.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

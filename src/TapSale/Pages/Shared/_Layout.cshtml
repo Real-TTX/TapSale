@@ -1,0 +1,201 @@
+@inject Assets Toolkit
+@inject CurrentUser Me
+@inject AppearanceService Looks
+@{
+    // A page fills these in: Title, PageSub (one line under it), Crumbs (the breadcrumb: a list of (Text, Url?)), Width ("narrow" or "wide"),
+    // OwnHead (the page draws its own head), PageClass. The menu (selling, settings, administration) follows the address.
+    var user = Me.Snapshot!;
+    var look = await Looks.GetAsync(Context.RequestAborted);
+    var title = ViewData["Title"] as string ?? Ui.AppName;
+    var sub = ViewData["PageSub"] as string;
+    var crumbs = ViewData["Crumbs"] as IReadOnlyList<(string Text, string? Url)> ?? [];
+    var width = ViewData["Width"] as string;
+    var ownHead = ViewData["OwnHead"] is true;
+    var themeAttr = user.Theme is "light" or "dark" ? $" data-theme=\"{user.Theme}\"" : string.Empty;
+    var area = ShellMenu.AreaOf(Context.Request.Path);
+    var areas = ShellMenu.Areas(Me.IsAdmin);
+    var current = areas.First(a => a.Id == area);
+}
+<!DOCTYPE html>
+<html @ClientTexts.RootAttributes() data-app="@Ui.AppId" @AppearanceService.Attribute(look) data-user="@user.Id" data-scheme="@user.Scheme"@Html.Raw(themeAttr)>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f5f4f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151514" media="(prefers-color-scheme: dark)" />
+    <meta name="robots" content="noindex" />
+    <title>@title · @Ui.AppName</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/img/favicon-32.png" />
+    <link rel="manifest" href="~/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="~/img/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="@Ui.AppName" />
+    @* MatUi from the package (no copy): the boot script, then the parts of the toolkit in the order of its bundle and the Razor helpers' styles *@
+    <script src="@UiAssets.BootScript" asp-append-version="true"></script>
+    @foreach (var stylesheet in UiAssets.Stylesheets)
+    {
+        <link rel="stylesheet" href="@stylesheet" asp-append-version="true" />
+    }
+    <partial name="_TapSaleHead" />
+    @if (look.Accent is not null)
+    {
+        <link rel="stylesheet" href="/appearance.css?v=@look.Accent[1..]" />
+    }
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="mat-skip" href="#main">@L["Shell.SkipToContent"]</a>
+    @Html.Raw(Toolkit.Sprite)
+
+    <div class="mat-app">
+        <aside class="mat-nav" id="mat-nav">
+            <div class="mat-nav__brand">
+                <a href="/Sale" aria-label="@L["Shell.HomeLabel"]">
+                    @* the word mark: one image for light and one for dark surfaces, app.css shows the one of the theme *@
+                    <img class="ts-brandmark ts-brandmark--light" src="~/img/logo/tapsale-logo.svg" alt="@Ui.AppName" width="166" height="40" />
+                    <img class="ts-brandmark ts-brandmark--dark" src="~/img/logo/tapsale-logo-dark.svg" alt="@Ui.AppName" width="166" height="40" />
+                </a>
+                <button type="button" class="mat-btn mat-btn--ghost mat-btn--icon mat-nav__close" data-nav-close aria-label="@L["Shell.CloseMenu"]">@Ui.Icon("x")</button>
+            </div>
+
+            <partial name="_Menu" model="area" />
+
+            <div class="mat-nav__foot">
+                <div class="mat-nav__switch mat-nav__switch--foot">
+                    <button type="button" class="mat-switcher" data-menu-toggle="nav-switch-menu" data-menu-place="top" aria-haspopup="menu" aria-expanded="false">
+                        <span class="mat-switcher__icon">@Ui.Icon(current.Icon)</span>
+                        <span class="mat-switcher__text"><small data-nav-label="@L["Shell.Menu"]">@L["Shell.Menu"]</small><span class="mat-switcher__name">@current.Title</span></span>
+                        @Ui.Icon("chevron-up", "mat-switcher__chev")
+                        <span class="mat-switcher__dot" hidden></span>
+                    </button>
+                </div>
+                <div class="mat-nav__account">
+                    <button type="button" class="mat-user" data-menu-toggle="user-menu" data-menu-place="top" aria-haspopup="menu" aria-expanded="false">
+                        <span class="mat-avatar" aria-hidden="true">@Ui.Initials(user.DisplayName)</span>
+                        <span class="mat-user__text">
+                            <span class="mat-user__name">@user.DisplayName</span>
+                            <span class="mat-user__role">@Me.RoleName</span>
+                        </span>
+                        @Ui.Icon("chevron-up", "mat-user__chev")
+                    </button>
+                    <button type="button" class="mat-theme" data-theme-toggle data-theme-state="@user.Theme" data-theme-save-url="/Account?handler=Theme" aria-label="@L["Shell.Theme"]" title="@L["Shell.Theme"]">
+                        <svg class="mat-icon" data-theme-icon="system" aria-hidden="true" focusable="false"><use href="#mat-i-monitor"></use></svg>
+                        <svg class="mat-icon" data-theme-icon="light" aria-hidden="true" focusable="false"><use href="#mat-i-sun"></use></svg>
+                        <svg class="mat-icon" data-theme-icon="dark" aria-hidden="true" focusable="false"><use href="#mat-i-moon"></use></svg>
+                    </button>
+                </div>
+                @* the version leads to the About page *@
+                <div class="mat-nav__version"><a href="/Help" title="@L["Help.Title"]">@AppInfo.Version</a></div>
+            </div>
+        </aside>
+
+        <div class="mat-main">
+            <header class="mat-topbar">
+                <button type="button" class="mat-burger" data-nav-toggle aria-label="@L["Shell.OpenMenu"]" aria-controls="mat-nav" aria-expanded="false">@Ui.Icon("menu")</button>
+                <nav class="mat-crumbs" aria-label="@L["Shell.Breadcrumb"]">
+                    <ol>
+                        @if (crumbs.Count == 0)
+                        {
+                            <li aria-current="page">@title</li>
+                        }
+                        else
+                        {
+                            @for (var i = 0; i < crumbs.Count; i++)
+                            {
+                                var c = crumbs[i];
+                                if (i == crumbs.Count - 1 || c.Url is null)
+                                {
+                                    <li aria-current="page">@c.Text</li>
+                                }
+                                else
+                                {
+                                    <li><a href="@c.Url">@c.Text</a></li>
+                                }
+                            }
+                        }
+                    </ol>
+                </nav>
+                <div class="mat-topbar__actions">
+                    @* the network: shown only while the device is offline (offline.js); a click tries again *@
+                    <button type="button" class="ts-offline" id="ts-offline" hidden>@Ui.Icon("network")<span data-offline-text></span></button>
+                    @await RenderSectionAsync("TopActions", required: false)
+                </div>
+            </header>
+
+            <main class="mat-page @(width == "narrow" ? "mat-page--narrow" : width == "wide" ? "mat-page--wide" : "") @(ViewData["PageClass"])" id="main">
+                @if (!ownHead)
+                {
+                    <div class="mat-page__head">
+                        <div class="mat-page__title">
+                            <h1>@title</h1>
+                            @if (!string.IsNullOrEmpty(sub))
+                            {
+                                <p class="mat-page__sub">@sub</p>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    @* the switcher of the menus (SHELL-15): the documents, the settings and – for an administrator – the administration *@
+    <div class="mat-menu" id="nav-switch-menu" role="menu" aria-label="@L["Shell.Menus"]" data-nav-scope="mat-nav" hidden>
+        @foreach (var a in areas)
+        {
+            <button type="button" class="mat-menu__item" role="menuitemradio" aria-checked="@(a.Id == area ? "true" : "false")" data-nav-set="@a.Id" data-nav-title="@a.Title">
+                @Ui.Icon(a.Icon)<span>@a.Title</span>
+                @Ui.Icon("check", "mat-menu__check")
+            </button>
+        }
+    </div>
+
+    @* The menus of TapSale in the bar of a shell that shows it in a window (MatOS; Services/AppMenus). matui.js gives them to the shell; MatPlatform's
+       MatAppMenuTagHelper names the shells (data-app-shell from MAT_FRAME_ANCESTORS). *@
+    <template data-app-menu>@Html.Raw(AppMenus.ToJson(AppMenus.For(Me.IsAdmin)))</template>
+
+    @* TapSale (the product): where its pages and its API are, the texts of its scripts (TapSale.Web: Pages/Shared/_TapSaleShell). Its own pages bring it themselves. *@
+    @if (ViewData["TapSaleShell"] is not true)
+    {
+        <partial name="_TapSaleShell" />
+    }
+
+    <div class="mat-menu" id="user-menu" role="menu" aria-label="@user.DisplayName" hidden>
+        <div class="mat-menu__head">
+            <span class="mat-avatar" aria-hidden="true">@Ui.Initials(user.DisplayName)</span>
+            <div><strong>@user.DisplayName</strong><small>@user.Email</small></div>
+        </div>
+        <a class="mat-menu__item" role="menuitem" href="/Account">@Ui.Icon("settings")<span>@L["Settings.Title"]</span></a>
+        <button type="button" class="mat-menu__item" role="menuitem" data-pwa-install hidden>@Ui.Icon("download")<span>@L["Shell.Install"]</span></button>
+        <div class="mat-menu__sep" role="separator"></div>
+        <form method="post" action="/Account/Logout" data-logout>
+            @Html.AntiForgeryToken()
+            <button type="submit" class="mat-menu__item mat-menu__item--danger" role="menuitem">@Ui.Icon("logout")<span>@L["Shell.SignOut"]</span></button>
+        </form>
+    </div>
+
+    @* the anti-forgery token of the page: the scripts send it with their requests *@
+    <form hidden data-page-token>@Html.AntiForgeryToken()</form>
+
+    @if (TempData["Flash"] is string flash)
+    {
+        <div data-toast="@flash" data-tone="success" hidden></div>
+    }
+
+    @if (TempData["FlashError"] is string flashError)
+    {
+        <div data-toast="@flashError" data-tone="danger" hidden></div>
+    }
+
+    <script src="@UiAssets.Script" asp-append-version="true"></script>
+    <script src="~/js/offline.js" asp-append-version="true"></script>
+    <script src="~/js/pwa.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

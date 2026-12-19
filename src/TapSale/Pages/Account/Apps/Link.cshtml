@@ -1,0 +1,47 @@
+@page "/Account/Apps/Link"
+@model TapSale.Pages.Account.Apps.LinkModel
+@{
+    ViewData["Title"] = L["Apps.Link.Title"].Value;
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, "/Account"), (L["Apps.Title"].Value, "/Account/Apps"), (L["Apps.Link.Title"].Value, null) };
+    ViewData["Width"] = "narrow";
+    var r = Model.Device;
+}
+
+@if (r is not null)
+{
+    <form class="mat-form" method="post" novalidate>
+        <input type="hidden" name="Code" value="@r.UserCode" />
+        <div class="mat-card">
+            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("plug")@L["Apps.Link.Question", r.DeviceName]</h2></div>
+            <div class="mat-card__body">
+                <p class="ts-device-code" aria-label="@L["Apps.Link.Code"]" data-device-code>@r.UserCode</p>
+                <dl class="ts-dl">
+                    <dt>@L["Apps.Link.App"]</dt><dd>@AppDeviceService.ClientName(r.Client)</dd>
+                    <dt>@L["Apps.Link.Device"]</dt><dd>@r.DeviceName</dd>
+                </dl>
+                <p>@L["Apps.Link.Check"]</p>
+                <p class="mat-muted">@L["Apps.Link.Rights", Model.AccountName]</p>
+            </div>
+        </div>
+        <div class="mat-btn-row">
+            <button type="submit" class="mat-btn mat-btn--primary" asp-page-handler="Allow">@Ui.Icon("check")<span>@L["Apps.Link.Allow"]</span></button>
+            <button type="submit" class="mat-btn mat-btn--secondary" asp-page-handler="Deny">@Ui.Icon("x")<span>@L["Apps.Link.Deny"]</span></button>
+        </div>
+    </form>
+}
+else
+{
+    <form class="mat-form" method="get" novalidate>
+        <partial name="_MatFormSummary" model="ViewData.ModelState" />
+        <div class="mat-card">
+            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("key")@L["Apps.Link.Enter"]</h2></div>
+            <div class="mat-card__body mat-form">
+                <mat-field name="Code" label="@L["Apps.Link.Code"]" required value="@Model.Code" maxlength="9" autocomplete="off" hint="@L["Apps.Link.CodeHint"]" msg-required="@L["Apps.Link.CodeRequired"]" />
+            </div>
+        </div>
+        <div class="mat-btn-row">
+            <button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("arrow-right")<span>@L["Apps.Link.Next"]</span></button>
+            <a class="mat-btn mat-btn--secondary" href="/Account/Apps">@L["Common.Back"]</a>
+        </div>
+    </form>
+}

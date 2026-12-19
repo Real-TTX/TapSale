@@ -1,0 +1,95 @@
+name: module
+
+# The packages TapSale.Web (the product: pages, business layer, data, the API for apps) and TapSale.CloudModule (the adapter for MatCloud) with ONE version
+# (TapSaleModuleVersion in Directory.Build.props), the module MatCloud takes by version (MatDesign docs/PRODUCT-MODULES.md section 1). Every run builds
+# the adapter against MatCloud's contract MatCloud.Modules (GitHub Packages, PrivateAssets="all") and runs the tests; a push to dev or main publishes a
+# version that is not published yet and tags its commit TapSale.Module/v<version>. A change of the module without a new version fails: a published version
+# never changes. TapSale.Web names TapSale.Domain as a dependency: that package is published by domain.yml.
+
+on:
+  push:
+    branches: [main, dev]
+    paths: ['src/TapSale.Web/**', 'src/TapSale.CloudModule/**', 'tests/**', 'Directory.Build.props', 'global.json', '.github/workflows/module.yml']
+  pull_request:
+    branches: [main, dev]
+    paths: ['src/TapSale.Web/**', 'src/TapSale.CloudModule/**', 'tests/**', 'Directory.Build.props', 'global.json', '.github/workflows/module.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # the tag of a published version
+  packages: write   # GitHub Packages (and read: MatCloud.Modules)
+
+jobs:
+  module:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: tapsale
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          source-url: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
+
+
+      - name: Test
+        env:
+          TAPSALE_TEST_DB: Host=localhost;Port=5432;Username=postgres;Password=tapsale;Database=postgres
+        run: dotnet test TapSale.slnx -c Release --logger GitHubActions
+
+      - name: Pack
+        run: |
+          dotnet pack src/TapSale.Web/TapSale.Web.csproj -c Release -o out
+          dotnet pack src/TapSale.CloudModule/TapSale.CloudModule.csproj -c Release -o out
+
+      - name: Version
+        id: ver
+        shell: bash
+        run: |
+          v=$(dotnet msbuild src/TapSale.Web/TapSale.Web.csproj -getProperty:Version | tr -d '[:space:]')
+          tag="TapSale.Module/v$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            if git diff --quiet "$tag" HEAD -- src/TapSale.Web src/TapSale.CloudModule; then
+              echo "published=yes" >> "$GITHUB_OUTPUT"
+            else
+              echo "::error::the module changed since $tag: raise TapSaleModuleVersion in Directory.Build.props (a published version never changes)."
+              exit 1
+            fi
+          else
+            echo "published=no" >> "$GITHUB_OUTPUT"
+          fi
+          printf '### TapSale module\n\n- version: `%s`\n' "$v" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish to GitHub Packages and tag
+        if: github.event_name != 'pull_request' && steps.ver.outputs.published == 'no'
+        shell: bash
+        run: |
+          for p in TapSale.Web TapSale.CloudModule; do
+            dotnet nuget push "out/$p.${{ steps.ver.outputs.version }}.nupkg" \
+              --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
+              --api-key "${{ secrets.GITHUB_TOKEN }}" --skip-duplicate
+          done
+          git tag "${{ steps.ver.outputs.tag }}" "$GITHUB_SHA"
+          git push origin "refs/tags/${{ steps.ver.outputs.tag }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TapSale.Module
+          path: out/*.nupkg

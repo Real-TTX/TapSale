@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>TapSale</RootNamespace>
+    <AssemblyName>TapSale</AssemblyName>
+
+    <!-- The UI culture (en, de) chooses the texts; dates and amounts are formatted by the app itself. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.13" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.13" />
+    <!-- Microsoft.IdentityModel.Tokens brings Microsoft.Bcl.Cryptography 10.0.2 (GHSA-jhxf-6qff-p2jg): pinned to the patched release (MatPlatform). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <!-- Reads the database of the TapSale of before, once (Services/Takeover). -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.*" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.*">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- The product (MatDesign docs/PRODUCT-MODULES.md): data, business layer, pages with the till, API, texts and scripts; this project is its standalone shell (accounts,
+       sign-in, administration, MatPlatform, the layout, the PWA). -->
+  <ItemGroup>
+    <ProjectReference Include="..\TapSale.Web\TapSale.Web.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="MatUi.Razor" />
+    <Using Include="TapSale.Hosting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TapSale.Tests" />
+    <EmbeddedResource Include="Resources\Texts\*.json" />
+    <Content Remove="Resources\Texts\*.json" />
+    <None Remove="Resources\Texts\*.json" />
+  </ItemGroup>
+
+</Project>

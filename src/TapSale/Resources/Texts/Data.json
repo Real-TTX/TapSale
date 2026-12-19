@@ -1,0 +1,16 @@
+{
+  "Data.Title": { "en": "Your data", "de": "Deine Daten" },
+  "Data.Export": { "en": "Export", "de": "Exportieren" },
+  "Data.Export.Text": { "en": "Everything TapSale keeps about you in one JSON file: your account and settings, your sale lists with products, sales and shifts, the lists shared with you, apps and sessions – without passwords or tokens.", "de": "Alles, was TapSale über dich speichert, in einer JSON-Datei: Konto und Einstellungen, deine Verkaufslisten mit Produkten, Verkäufen und Schichten, die mit dir geteilten Listen, Apps und Sitzungen – ohne Passwörter und Tokens." },
+  "Data.Export.Button": { "en": "Download (JSON)", "de": "Herunterladen (JSON)" },
+  "Data.Delete": { "en": "Delete account", "de": "Konto löschen" },
+  "Data.Delete.Text": { "en": "Deletes your account for good. Your sale lists go with every sale in them, for everybody you share them with. What you sold at the lists of others stays with them, without your name. This cannot be undone – download your data first if you want to keep it.", "de": "Löscht dein Konto endgültig. Deine Verkaufslisten gehen mit allen Verkäufen, für alle, mit denen du sie teilst. Was du an Listen anderer verkauft hast, bleibt dort ohne deinen Namen. Das lässt sich nicht rückgängig machen – lade deine Daten vorher herunter, wenn du sie behalten willst." },
+  "Data.Delete.Password": { "en": "Your password", "de": "Dein Passwort" },
+  "Data.Delete.Button": { "en": "Delete account", "de": "Konto löschen" },
+  "Data.Delete.Confirm": { "en": "Delete the account {0} and all its data for good?", "de": "Das Konto {0} und alle seine Daten endgültig löschen?" },
+  "Data.Delete.WrongPassword": { "en": "The password is not right.", "de": "Das Passwort stimmt nicht." },
+  "Data.Delete.LastAdmin": { "en": "You are the last administrator. Make someone else an administrator first.", "de": "Du bist der letzte Administrator. Mach zuerst jemand anderen zum Administrator." },
+  "Data.Delete.Done": { "en": "Your account and its data are deleted.", "de": "Dein Konto und seine Daten sind gelöscht." },
+  "Data.Delete.TypeName": { "en": "Type {0} to confirm", "de": "Gib zur Bestätigung {0} ein" },
+  "Data.Delete.WrongName": { "en": "This is not your address.", "de": "Das ist nicht deine Adresse." }
+}

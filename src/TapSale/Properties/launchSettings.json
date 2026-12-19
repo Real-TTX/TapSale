@@ -1,0 +1,5 @@
+{
+  "profiles": {
+    "TapSale": { "commandName": "Project", "applicationUrl": "http://localhost:9262", "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" } }
+  }
+}

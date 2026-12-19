@@ -1,0 +1,40 @@
+# TapSale - Release (branch main, image :latest)
+#   docker compose up -d        ->  http://localhost:9262
+# The first account that registers is the administrator. No variable is needed: TapSale does its whole job without them.
+# Optional under "environment:" of web (Mattiverse sets them by itself, see README):
+#   MAT_PUBLIC_URL       public address (the sign-in of the apps shows it); fixed on Administration -> System while set
+#   MAT_FRAME_ANCESTORS  origins that may show TapSale in a frame (Mattiverse)
+#   MAT_API_KEY          key of the platform API
+#   MATIDENTITY_*        sign-in through MatIdentity
+name: tapsale
+
+services:
+  web:
+    image: ghcr.io/real-ttx/tapsale:latest
+    restart: unless-stopped
+    ports:
+      - "9262:9262"
+    volumes:
+      - web-data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tapsale
+      POSTGRES_USER: tapsale
+      POSTGRES_PASSWORD: tapsale
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tapsale -d tapsale"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  web-data:
+  db-data:

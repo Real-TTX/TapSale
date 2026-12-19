@@ -1,0 +1,46 @@
+@page "/Account/Apps"
+@model TapSale.Pages.Account.Apps.IndexModel
+@{
+    ViewData["Title"] = L["Apps.Title"].Value;
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Settings.Title"].Value, "/Account"), (L["Apps.Title"].Value, null) };
+    ViewData["Width"] = "narrow";
+}
+
+<p class="mat-muted ts-intro">@L["Apps.Intro"]</p>
+
+<div class="mat-card">
+    <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("plug")@L["Apps.Title"]</h2></div>
+    @if (Model.Devices.Count == 0)
+    {
+        <div class="mat-card__body">
+            <div class="mat-empty">
+                <span class="mat-empty__icon">@Ui.Icon("plug")</span>
+                <div class="mat-empty__title">@L["Apps.Empty.Title"]</div>
+                <p>@L["Apps.Empty.Text"]</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <ul class="mat-itemlist" aria-label="@L["Apps.Title"]">
+            @foreach (var d in Model.Devices)
+            {
+                <li class="mat-item">
+                    <div class="mat-item__main">
+                        <span class="mat-item__body">
+                            <span class="mat-item__title">@d.DeviceName</span>
+                            <span class="mat-item__text">@AppDeviceService.ClientName(d.Client) · @(d.LastUsedDate is { } used ? L["Apps.Device.LastUsed", Dates.Stamp(used, Model.Zone)] : L["Apps.Device.Never"])</span>
+                            <span class="mat-item__text">@L["Apps.Device.Added", Dates.Stamp(d.CreateDate, Model.Zone)]</span>
+                        </span>
+                    </div>
+                    <div class="mat-item__aside">
+                        <form method="post" asp-page-handler="Disconnect" asp-route-id="@d.Id">
+                            <button type="submit" class="mat-btn mat-btn--secondary mat-btn--sm mat-btn--collapse" data-tip="@L["Apps.Disconnect"]" aria-label="@L["Apps.DisconnectNamed", d.DeviceName]"
+                                    data-confirm="@L["Apps.DisconnectConfirm", d.DeviceName]" data-confirm-ok="@L["Apps.Disconnect"]">@Ui.Icon("power")<span>@L["Apps.Disconnect"]</span></button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</div>

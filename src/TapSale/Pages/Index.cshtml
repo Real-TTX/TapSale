@@ -1,0 +1,31 @@
+@page "/"
+@model TapSale.Pages.IndexModel
+@{
+    Layout = "_LayoutAuth";
+    ViewData["Title"] = Ui.AppName;
+    ViewData["Index"] = true;
+    ViewData["AuthClass"] = "ts-landing";
+}
+
+<section class="ts-hero">
+    <img src="~/img/logo/tapsale-mark.svg" alt="" width="84" height="84" />
+    <h1>TapSale</h1>
+    <p class="ts-hero__lead">@L["Landing.Lead"]</p>
+    <div class="mat-btn-row mat-btn-row--plain ts-hero__actions">
+        @if (Model.RegistrationOpen)
+        {
+            <a class="mat-btn mat-btn--primary mat-btn--lg" href="/Account/Register">@Ui.Icon("rocket")<span>@L["Landing.Register"]</span></a>
+        }
+        <a class="mat-btn @(Model.RegistrationOpen ? "mat-btn--secondary" : "mat-btn--primary") mat-btn--lg" href="/Account/Login">@Ui.Icon("login")<span>@L["Account.Login.Title"]</span></a>
+    </div>
+</section>
+
+<section class="ts-features" aria-label="@L["Landing.Features"]">
+    @foreach (var (key, icon) in new[] { ("Till", "tapsale"), ("Offline", "network"), ("Share", "users"), ("Report", "bar-chart") })
+    {
+        <div class="mat-card"><div class="mat-card__body">
+            <h2>@Ui.Icon(icon)@L[$"Landing.{key}.Title"]</h2>
+            <p>@L[$"Landing.{key}.Text"]</p>
+        </div></div>
+    }
+</section>

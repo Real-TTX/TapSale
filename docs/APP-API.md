@@ -90,3 +90,23 @@ was gone, the client reads its feed from 0 again and replaces what it has. A lis
 
 List → categories → products → pictures → shift opened → sales (batches of 100) → shift closed. One queue, in the order things happened, is enough: every call may be sent twice.
 "Übertragen nach …" of a list on this device writes exactly these calls for everything it has.
+
+## Clarifications (from building the server, 19.12.2026)
+
+Nothing above changed its meaning; this is what it left open.
+
+- **Moments** are written with milliseconds and `Z` (`2026-12-19T17:30:00.000Z`) and kept in whole milliseconds; every ISO 8601 moment with an offset is read.
+- **A `DELETE` of what is gone already answers 404.** For an outbox that replays, that is "done", not a message for the person.
+- **Products**: `imageId` is the server's, a `PUT` of the product does not change it. A `categoryId` the list does not have (any more) is left out instead of refusing the
+  product. The id of a category or product that lives in another list answers 404.
+- **`scope: "own"`** carries the person's own sales and shifts and the cancellations others made of them: without those their drawer would not add up. A client computes a
+  shift from every sale that names it, whoever the seller is.
+- **`POST sales`** with more than 100 sales (or none to read) is no batch: 400 `invalid_body`. The same `id` is a `duplicate` when list, seller and total are the same, else
+  `id_taken`. A sale into an archived list is accepted: it was sold.
+- **A closed shift** takes a sale with `soldAt` between `openedAt` and `closedAt`, with a minute of grace at both ends; an open shift takes any of its person at its list.
+  Closing a closed shift with other values: 409 `shift_closed`. A shift may be closed without `countedCents` (the account of its person was deleted).
+- **Cancelling**: a cancellation cannot be cancelled (409 `already_cancelled`); an `id` that another sale has: 409 `id_taken`.
+- **A deleted account**: its sales at the lists of others stay, with the seller "Deleted account" / "Gelöschtes Konto" (another id, the same for all of them) and an empty
+  `device`. They come in the feed again with new revisions; a client replaces by `id`.
+- **Codes not named above**: 401 `unauthorized` · 413 `too_large` · 507 `storage_full` · 422 `invalid` with `field` `role` or `person` for members.
+- `GET lists` orders lists by name, categories and products by `sortOrder`, then name. `GET wait` with `timeout` above 30 waits 30 s.

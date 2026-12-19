@@ -1,0 +1,15 @@
+{
+  "Api.InvalidBody": { "en": "The request could not be read.", "de": "Die Anfrage konnte nicht gelesen werden." },
+  "Api.BadToken": { "en": "The page is too old. Please load it again.", "de": "Die Seite ist zu alt. Bitte neu laden." },
+  "Api.TooManySales": { "en": "At most {0} sales at once.", "de": "Höchstens {0} Verkäufe auf einmal." },
+  "Api.TooLarge": { "en": "That is too large.", "de": "Das ist zu groß." },
+  "Api.RateLimited": { "en": "Too many requests. Please wait a moment.", "de": "Zu viele Anfragen. Bitte einen Moment warten." },
+  "Api.NotFound": { "en": "This does not exist (any more).", "de": "Das gibt es nicht (mehr)." },
+  "Api.NoCall": { "en": "This server does not know this call. It may need an update.", "de": "Diesen Aufruf kennt der Server nicht. Vielleicht braucht er ein Update." },
+  "Api.Forbidden": { "en": "Your role at this sale list does not allow this.", "de": "Das erlaubt deine Rolle an dieser Verkaufsliste nicht." },
+  "Api.Invalid.Id": { "en": "An id is missing.", "de": "Eine Kennung fehlt." },
+  "Api.Invalid.Value": { "en": "This value is not known.", "de": "Diesen Wert gibt es nicht." },
+  "Api.Invalid.TooLong": { "en": "At most {0} characters.", "de": "Höchstens {0} Zeichen." },
+  "Api.Invalid.Color": { "en": "A colour looks like #167D6D.", "de": "Eine Farbe sieht so aus: #167D6D." },
+  "Api.Invalid.Moment": { "en": "The time is not right. Please check the clock of the device.", "de": "Die Zeit stimmt nicht. Bitte die Uhr des Geräts prüfen." }
+}

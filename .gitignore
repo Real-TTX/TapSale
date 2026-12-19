@@ -1,10 +1,33 @@
-.vs/
-.vscode/
+# Build output
 **/bin/
 **/obj/
-*.db
-*.db-shm
-*.db-wal
-.env
-TestResults/
+publish/
 artifacts/
+TestResults/
+*.log
+
+# IDE / OS
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.swp
+Thumbs.db
+.DS_Store
+
+# Local runtime data (never commit)
+/data/
+**/App_Data/
+tmp/
+.env
+*.pfx
+*.pem
+*.key
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/worktrees/
+
+# Node tooling (screenshots / helper scripts)
+node_modules/
