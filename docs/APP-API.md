@@ -1,0 +1,92 @@
+# The app API
+
+Spoken by TapSale for Windows, macOS, iPhone and iPad. The same calls and bodies in two places:
+
+| Where | Base | Sign-in |
+|---|---|---|
+| An own TapSale server | `https://<server>/api/apps/v1` | `device/start`, `device/poll` (below), token `tps_…` |
+| MatCloud | `https://<cloud>/api/v1/tapsale` | MatCloud's own (`/api/v1/devices/link`), app id `tapsale`, contract ≥ 1.39.0; header `X-MatCloud-Protocol: 1` |
+
+JSON, camelCase, enums as text in camelCase, nulls left out. Ids are GUIDs in lower case, **made by the client** unless said otherwise. Money is whole cents
+(`…Cents`, 64 bit). Moments are ISO 8601 in UTC. Unknown fields are ignored and never an error. `Authorization: Bearer <token>` on every call but the
+device sign-in.
+
+**Errors**: `{ "error": "<code>", "message": "<sentence in the person's language>", "field"? }`. The guard of MatCloud answers without `error`: go by the status.
+400 `invalid_body` · 401 signed out (the app signs the connection out, keeps its data and its outbox) · 403 `forbidden` (the person sees it, but their role is
+not enough) · 404 `not_found` (also: exists, but is not theirs) · 409 a conflict (code below) · 413 · 422 `invalid` with `field` · 429 `rate_limited` · 507 the
+space of the account is full. **An outbox keeps** a call after a network failure, 401, 408, 429 and 5xx (507 too); any other 4xx drops that one call and shows its message.
+
+## Device sign-in (own server only)
+
+As MatDo, MatPhoto and MatPaper (MatKit `DeviceSignIn`): `POST device/start { "client": "tapsale" | "tapsale-ios", "deviceName" }` →
+`{ deviceCode, userCode: "WXYZ-1234", verificationUrl: "<server>/Account/Apps/Link?code=…", interval: 3, expiresIn: 600 }`; `POST device/poll { deviceCode }` →
+428 `authorization_pending` · 200 `{ token, accountName }` exactly once · 400 `access_denied` · 400 `expired_token`. `POST device/logout` (with the token) → 204.
+A server without this API answers 404: "the server needs an update".
+
+## Records
+
+```jsonc
+// List
+{ "id", "name", "currency": "EUR", "categoryDisplayMode": "filter|sections|drilldown", "isActive": true,
+  "role": "owner|manager|seller", "owner": { "id", "name" }, "memberCount": 3,          // people beside the owner
+  "scope": "all|own",                                                                    // whose sales the feed carries
+  "categories": [ Category ], "products": [ Product ], "revision": 41, "updatedAt" }
+// Category
+{ "id", "name", "color": "#167D6D", "icon": "tag", "sortOrder": 10, "isActive": true }
+// Product
+{ "id", "versionId", "name", "priceCents": 350, "kind": "product|depositCharge|depositReturn", "categoryId"?, "color", "icon", "imageId"?, "sortOrder", "isActive" }
+// Shift
+{ "id", "listId", "seller": { "id", "name" }, "name"?, "openingCents", "openedAt", "closedAt"?, "countedCents"?, "revision" }
+// Sale
+{ "id", "listId", "shiftId"?, "kind": "sale|cancellation", "originalId"?, "seller": { "id", "name" }, "device", "soldAt", "recordedAt",
+  "totalCents", "tenderedCents"?, "changeCents"?, "lines": [ Line ], "revision" }
+// Line
+{ "productId", "versionId", "name", "kind", "priceCents", "quantity", "totalCents" }     // priceCents ≥ 0; totalCents is negative for depositReturn and in a cancellation
+```
+
+Person ids are strings of the host. Icons: the set of `ProductIconCatalog` (`tag drink beer food sausage dessert coffee wine snack icecream ticket deposit`); an
+unknown one is shown as `tag`.
+
+**A product's version.** `versionId` names one state of name, price and kind. A client that changes one of them makes a **new** `versionId`; every other change keeps
+it. The server keeps every version for good. A sale names the version it was sold with, so a price changed offline and the sales after it arrive right.
+
+## Calls
+
+| Call | Answer |
+|---|---|
+| `GET me` | `{ id, name, email, language, timeZone, server: "tapsale" \| "matcloud", version, limits: { salesPerBatch: 100, imageBytes: 5242880 }, features: ["share", "images", "wait"] }` |
+| `GET lists` | `{ state, lists: [ List ] }`, everything the person sees, archived too, with `ETag: "<state>"`; `If-None-Match` → 304 |
+| `GET wait?state=<state>&timeout=25` | a long poll, ≤ 30 s: `{ state }` as soon as it is another one (a list, a sale, a shift, a share), else the same one |
+| `PUT lists/{id}` `{ name, categoryDisplayMode?, isActive? }` | made (201, the caller is the owner) or changed (200, owner or manager) → `List` |
+| `DELETE lists/{id}` | owner; 409 `has_sales` while it has sales, unless `?sales=true` (the app asks by typing the name) → 204 |
+| `PUT lists/{id}/categories/{id}` `Category` · `DELETE …` | owner, manager → `Category` · 204 (its products keep living without a category) |
+| `PUT lists/{id}/products/{id}` `Product` · `DELETE …` | owner, manager → `Product`; 409 `version_conflict` when `versionId` is known with another name, price or kind · 204, or 409 `has_sales` (archive it: `isActive: false`) |
+| `PUT lists/{id}/order` `{ categories: [id], products: [id] }` | → 204 |
+| `PUT lists/{id}/products/{id}/image` (the bytes) · `DELETE …/image` | PNG, JPEG, GIF, WebP (by content), ≤ 5 MB → `Product` with a new `imageId` · `Product` |
+| `GET images/{imageId}` | the bytes, only for people who see the list; `Cache-Control: private, immutable` |
+| `POST sales` `{ sales: [ SaleInput ] }` (≤ 100) | **always 200** for a readable body: `{ results: [ { id, state: "accepted" \| "duplicate" \| "refused", error?, message? } ] }` in the order sent, each sale on its own |
+| `POST sales/{id}/cancel` `{ id, cancelledAt }` (`id` = of the cancellation) | owner, manager → 201 `Sale`; the same `id` again → 200; 409 `already_cancelled` |
+| `PUT shifts/{id}` `{ listId, openingCents, openedAt }` | opens one → 201 / 200; 409 `shift_open` while the person has another open one on that list |
+| `POST shifts/{id}/close` `{ countedCents, name?, closedAt }` | the person's own → `Shift`; again with the same values → 200 |
+| `GET lists/{id}/feed?after=<n>&limit=500` | `{ sales: [ Sale ], shifts: [ Shift ], next, hasMore }` by `revision`, oldest first, above `after` (0 = from the start) |
+| `GET lists/{id}/members` | owner, manager → `[ { id, name, email, role, isYou } ]`, the owner first |
+| `POST lists/{id}/members` `{ person, role: "manager" \| "seller" }` | owner; `person` = the sign-in name or e-mail, exact → 201 the member; 404 `person_unknown`, 409 `already_member` |
+| `PUT …/members/{personId}` `{ role }` · `DELETE …/members/{personId}` | owner → the member · 204. A member may delete themselves (leave) |
+
+`SaleInput`: `{ id, listId, shiftId?, soldAt, totalCents, tenderedCents?, lines: [ { productId, versionId, quantity } ] }`.
+
+- The server takes names, prices and kinds from the versions, computes every total itself, and refuses a sale whose `totalCents` differs (`total_mismatch`).
+- Refusals: `list_unknown`, `product_unknown`, `total_mismatch`, `insufficient_cash`, `shift_unknown`, `invalid` (no lines, quantity not 1…999, an empty id, `soldAt` more
+  than a day ahead), `id_taken`. The app keeps a refused sale under "Nicht übertragen" with the message, and can send it again or export it. **It never drops one by itself.**
+- A sale may name a closed shift when it was sold while that shift was open (it was offline). `shift_unknown` otherwise.
+- A total ≤ 0 (more deposit returned than bought) is a payout: `tenderedCents` is left out.
+- A cancellation goes into the original's shift while that is open, else into the canceller's own open shift of that list, else into none.
+
+**The feed.** `revision` counts per list, under a lock, so nothing above `next` was missed. When `scope` or `role` of a list changes, or the list comes back after it
+was gone, the client reads its feed from 0 again and replaces what it has. A list that is no longer in `GET lists` is gone: the client keeps unsent sales of it as refused
+(`list_unknown`) and removes the rest.
+
+## Order of a client's outbox
+
+List → categories → products → pictures → shift opened → sales (batches of 100) → shift closed. One queue, in the order things happened, is enough: every call may be sent twice.
+"Übertragen nach …" of a list on this device writes exactly these calls for everything it has.
