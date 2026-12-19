@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 40" width="150" height="40" role="img" aria-label="TapSale">
+  <svg x="2" y="2" width="36" height="36" viewBox="16 16 224 224">
+    <defs>
+    <linearGradient id="mk-tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#59A791"/>
+      <stop offset="1" stop-color="#076A5C"/>
+    </linearGradient>
+    <linearGradient id="mk-paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E5F4F0"/>
+    </linearGradient>
+    <filter id="mk-lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#012922" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#mk-tile)"/>
+  <rect x="96" y="46" width="64" height="62" rx="10" fill="#FFFFFF" fill-opacity="0.4"/>
+  <path d="M72 94H184Q194 94 196 104L206 188Q207 200 195 200H61Q49 200 50 188L60 104Q62 94 72 94Z" fill="url(#mk-paper)" filter="url(#mk-lift)"/>
+  <rect x="80" y="110" width="96" height="26" rx="9" fill="#075A4E"/>
+  <rect x="138" y="118" width="28" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.72"/>
+  <rect x="80" y="150" width="24" height="16" rx="6" fill="#075A4E" fill-opacity="0.4"/>
+  <rect x="116" y="150" width="24" height="16" rx="6" fill="#075A4E" fill-opacity="0.4"/>
+  <rect x="80" y="174" width="24" height="14" rx="6" fill="#075A4E" fill-opacity="0.4"/>
+  <rect x="116" y="174" width="24" height="14" rx="6" fill="#075A4E" fill-opacity="0.4"/>
+  <circle cx="164" cy="168" r="20" fill="none" stroke="#075A4E" stroke-opacity="0.22" stroke-width="6"/>
+  <circle cx="164" cy="168" r="10" fill="#075A4E"/>
+  </svg>
+  <text x="48" y="28.5" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4" fill="#F3F2EE">Tap<tspan fill="#7FCBBB">Sale</tspan></text>
+</svg>

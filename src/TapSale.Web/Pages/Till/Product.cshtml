@@ -1,0 +1,35 @@
+@page "/Lists/{listId:guid}/Product/{id:guid?}"
+@model TapSale.Pages.ProductModel
+@{
+    Layout = "_TapSaleLayout";
+    var title = Model.IsNew ? L["Products.New"].Value : Model.Known!.Name;
+    var back = Url.Page("/Till/List", new { id = Model.List.Id });
+    ViewData["Title"] = title;
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Lists.Title"].Value, Url.Page("/Till/Lists")), (Model.List.Name, back), (title, null) };
+    ViewData["Width"] = "narrow";
+}
+<form class="mat-form" method="post" enctype="multipart/form-data" novalidate>
+    <partial name="_MatFormSummary" model="ViewData.ModelState" />
+    <input type="hidden" name="ProductId" value="@Model.ProductId" />
+    <input type="hidden" name="VersionId" value="@Model.VersionId" />
+    <div class="mat-card"><div class="mat-card__body mat-form">
+        <mat-field name="Name" label="@L["Common.Name"]" required maxlength="@Limits.ProductName" value="@Model.Name" msg-required="@L["Common.Name.Required"]" />
+        <mat-field name="Price" label="@L["Products.Price"]" required inputmode="decimal" autocomplete="off" value="@Model.Price" hint="@L["Products.Price.Hint"]" msg-required="@L["Products.Price.Invalid"]" />
+        <mat-field name="Kind" kind="select" label="@L["Products.Kind"]" options="Model.Kinds" value="@Model.Kind" />
+        @if (Model.List.Categories.Count > 0)
+        {
+            <mat-field name="Category" kind="select" label="@L["Products.Category"]" options="Model.Categories" value="@Model.Category" />
+        }
+        <mat-field name="Active" kind="switch" label="@L["Products.Active"]" value="@Model.Active" />
+    </div></div>
+    <div class="mat-card"><div class="mat-card__body mat-form">
+        <partial name="_TapSaleIcons" model="Model.Icon" />
+        <mat-field name="Color" kind="colour" label="@L["Common.Color"]" value="@Model.Color" />
+        @if (Model.PictureUrl is { } picture)
+        {
+            <div class="ts-picture"><img class="ts-preview" src="@picture" alt="@L["Products.Image"]" /><mat-field name="RemovePicture" kind="check" label="@L["Products.Image.Remove"]" value="@Model.RemovePicture" /></div>
+        }
+        <mat-field name="Picture" kind="file" label="@L["Products.Image"]" optional accept="image/png,image/jpeg,image/gif,image/webp" max-size="@Limits.ImageBytes.ToString(System.Globalization.CultureInfo.InvariantCulture)" hint="@L["Products.Image.Hint"]" />
+    </div></div>
+    <mat-buttons save="@L[Model.IsNew ? "Products.Create" : "Common.Save"]" back="@back" delete-handler="@(Model.IsNew ? null : "Delete")" delete-confirm="@L["Products.Delete.Confirm", Model.Name]" />
+</form>

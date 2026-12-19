@@ -1,6 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using TapSale.Data;
 using TapSale.Localization;
 using TapSale.Services;
 using TapSale.Services.Accounts;
@@ -9,7 +7,7 @@ using TapSale.Services.Auth;
 namespace TapSale.Pages.Account;
 
 /// <summary>The data of the person (GDPR): download everything as JSON (Art. 15/20), and delete the account for good (Art. 17) after the password.</summary>
-public sealed class DataModel(AppDbContext db, AccountDataService data, PasswordService passwords) : ShellPageModel
+public sealed class DataModel(Profiles profiles, AccountDataService data) : ShellPageModel
 {
     [BindProperty] public string Password { get; set; } = string.Empty;
 
@@ -26,7 +24,7 @@ public sealed class DataModel(AppDbContext db, AccountDataService data, Password
     public async Task<IActionResult> OnPostDeleteAsync()
     {
         await LoadAsync();
-        var sure = HasPassword ? await Profiles.CheckPasswordAsync(db, passwords, UserId, Password, Ct) == true : AccountService.Normalize(Password) == SignInName;
+        var sure = HasPassword ? await profiles.CheckPasswordAsync(UserId, Password, Ct) == true : AccountService.Normalize(Password) == SignInName;
         if (!sure)
         {
             AddError(nameof(Password), Text.T(HasPassword ? "Data.Delete.WrongPassword" : "Data.Delete.WrongName"));
@@ -46,8 +44,9 @@ public sealed class DataModel(AppDbContext db, AccountDataService data, Password
 
     private async Task LoadAsync()
     {
-        var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == UserId, Ct);
-        SignInName = user.SignInName;
-        HasPassword = user.PasswordHash.Length > 0;
+        if (await profiles.GetAsync(UserId, Ct) is { } me)
+        {
+            (SignInName, HasPassword) = (me.SignInName, me.HasPassword);
+        }
     }
 }

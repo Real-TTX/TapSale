@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "TapSale",
+  "short_name": "TapSale",
+  "description": "The till for clubs and events, also without a network. Die Kasse für Vereine und Feste, auch ohne Netz.",
+  "start_url": "/Sale",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f5f4f1",
+  "theme_color": "#167d6d",
+  "categories": ["business", "utilities"],
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Sell / Verkaufen", "short_name": "Till", "url": "/Sale", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Cash shift / Kassenschicht", "short_name": "Shift", "url": "/Sale/Shift", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Report / Auswertung", "short_name": "Report", "url": "/Reports", "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

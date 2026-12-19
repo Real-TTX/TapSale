@@ -5,12 +5,12 @@
     var page = ViewContext.RouteData.Values["page"] as string ?? string.Empty;
     var entries = new[]
     {
-        ("/TapSale/Sale", "Menu.Sell", "tapsale", page == "/TapSale/Sale"),
-        ("/TapSale/Shift", "Shifts.One", "clock", page == "/TapSale/Shift"),
-        ("/TapSale/History", "History.Title", "history", page is "/TapSale/History" or "/TapSale/Receipt"),
-        ("/TapSale/Reports", "Reports.Title", "bar-chart", page == "/TapSale/Reports"),
-        ("/TapSale/Lists", "Lists.Title", "list", page.StartsWith("/TapSale/List", StringComparison.Ordinal) || page is "/TapSale/Product" or "/TapSale/Category"),
-        ("/TapSale/Help", "Help.Title", "help-circle", page == "/TapSale/Help"),
+        ("/Till/Sale", "Menu.Sell", "tapsale", page == "/Till/Sale"),
+        ("/Till/Shift", "Shifts.One", "clock", page == "/Till/Shift"),
+        ("/Till/History", "History.Title", "history", page is "/Till/History" or "/Till/Receipt"),
+        ("/Till/Reports", "Reports.Title", "bar-chart", page == "/Till/Reports"),
+        ("/Till/Lists", "Lists.Title", "list", page.StartsWith("/Till/List", StringComparison.Ordinal) || page is "/Till/Product" or "/Till/Category"),
+        ("/Till/Help", "Help.Title", "help-circle", page == "/Till/Help"),
     };
 }
 <ul class="mat-nav__list">

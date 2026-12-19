@@ -41,6 +41,7 @@
         <link rel="stylesheet" href="@stylesheet" asp-append-version="true" />
     }
     <partial name="_TapSaleHead" />
+    <link rel="stylesheet" href="~/css/shell.css" asp-append-version="true" />
     @if (look.Accent is not null)
     {
         <link rel="stylesheet" href="/appearance.css?v=@look.Accent[1..]" />
@@ -55,7 +56,7 @@
         <aside class="mat-nav" id="mat-nav">
             <div class="mat-nav__brand">
                 <a href="/Sale" aria-label="@L["Shell.HomeLabel"]">
-                    @* the word mark: one image for light and one for dark surfaces, app.css shows the one of the theme *@
+                    @* the word mark: one image for light and one for dark surfaces, shell.css shows the one of the theme *@
                     <img class="ts-brandmark ts-brandmark--light" src="~/img/logo/tapsale-logo.svg" alt="@Ui.AppName" width="166" height="40" />
                     <img class="ts-brandmark ts-brandmark--dark" src="~/img/logo/tapsale-logo-dark.svg" alt="@Ui.AppName" width="166" height="40" />
                 </a>
@@ -120,8 +121,8 @@
                     </ol>
                 </nav>
                 <div class="mat-topbar__actions">
-                    @* the network: shown only while the device is offline (offline.js); a click tries again *@
-                    <button type="button" class="ts-offline" id="ts-offline" hidden>@Ui.Icon("network")<span data-offline-text></span></button>
+                    @* the network: shown only while the device is offline (pwa.js); a click tries again *@
+                    <button type="button" class="ts-offline" id="ts-offline" data-text="@L["Shell.Offline"]" hidden>@Ui.Icon("network")<span data-offline-text></span></button>
                     @await RenderSectionAsync("TopActions", required: false)
                 </div>
             </header>
@@ -194,7 +195,6 @@
     }
 
     <script src="@UiAssets.Script" asp-append-version="true"></script>
-    <script src="~/js/offline.js" asp-append-version="true"></script>
     <script src="~/js/pwa.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

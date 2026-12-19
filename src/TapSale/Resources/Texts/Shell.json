@@ -32,6 +32,7 @@
   "Password.Changed": { "en": "Password changed. All other devices and apps are signed out.", "de": "Passwort geändert. Alle anderen Geräte und Apps sind abgemeldet." },
   "AppMenu.File": { "en": "File", "de": "Datei" },
   "AppMenu.Go": { "en": "Go", "de": "Gehe zu" },
+  "Shell.Offline": { "en": "Offline", "de": "Offline" },
   "Shell.Breadcrumb": { "en": "Where you are", "de": "Wo du bist" },
   "Settings.Version": { "en": "Version {0}", "de": "Version {0}" },
   "Settings.Name.Hint": { "en": "Your sales and receipts show it.", "de": "Deine Verkäufe und Belege zeigen ihn." },

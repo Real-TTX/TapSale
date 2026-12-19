@@ -1,0 +1,329 @@
+// The till in a real browser against a running test server: what docs/REVIEW.md found, and that selling goes on without a network.
+//   node run.mjs http://localhost:9262 [--only "double tap"]
+// Every case makes sale lists of its own for admin@example.com; kasse@example.com is the second person. Only for test servers.
+import { launch } from './browser.mjs';
+import { ADMIN, SELLER, app, signIn } from './lib.mjs';
+
+const args = process.argv.slice(2);
+const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
+const base = (args[0] || 'http://localhost:9262').replace(/\/$/, '');
+const admin = app(base, ADMIN), seller = app(base, SELLER);
+const browser = await launch();
+let checks = 0, failures = 0;
+
+function check(ok, what) {
+  checks++;
+  if (!ok) failures++;
+  console.log(`${ok ? '  ok  ' : '  FAIL'} ${what}`);
+}
+const equal = (got, wanted, what) => check(JSON.stringify(got) === JSON.stringify(wanted), `${what}${JSON.stringify(got) === JSON.stringify(wanted) ? '' : ` – got ${JSON.stringify(got)}, wanted ${JSON.stringify(wanted)}`}`);
+
+/** A till: a browser of its own, signed in, at the list. Errors of the page fail the case. */
+async function till(list, { email = ADMIN, width = 1280, height = 800, touch = false } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, locale: 'de-DE', timezoneId: 'Europe/Berlin', hasTouch: touch });
+  const page = await context.newPage();
+  page.errors = [];
+  page.on('pageerror', e => page.errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED|Failed to load resource|ERR_FAILED/.test(m.text())) page.errors.push(m.text()); });
+  await signIn(page, base, email);
+  if (list) { await page.goto(`${base}/Sale?list=${list.id}`); await page.waitForSelector('.product-card'); }
+  return page;
+}
+const tap = (page, name, times = 1) => page.locator(`.product-card:has-text("${name}") .product-add`).click({ clickCount: 1 }).then(() => (times > 1 ? tap(page, name, times - 1) : null));
+const pay = async (page, cash) => { await page.click('#payBar'); for (const c of [].concat(cash ?? [])) await page.click(`[data-cash="${c}"]`); };
+const count = (page, kind) => page.evaluate(k => window.TapSaleOutbox[k](window.TapSale.person).then(all => all.length), kind);
+const until = async (read, wanted, ms = 15000) => {
+  const end = Date.now() + ms;
+  for (let value; ; await new Promise(r => setTimeout(r, 150))) { value = await read(); if (JSON.stringify(value) === JSON.stringify(wanted) || Date.now() > end) return value; }
+};
+const close = async page => { equal(page.errors, [], 'no error on the page'); await page.context().close(); };
+
+const cases = {
+  async 'a sale with change'() {
+    const list = await admin.make('Verkauf', [['Cola', 250], ['Wurst', 350], ['Becher zurück', 200, { kind: 'depositReturn' }]]);
+    const page = await till(list);
+    await tap(page, 'Cola', 2); await tap(page, 'Wurst'); await tap(page, 'Becher zurück');
+    await page.click('.product-card:has-text("Cola") .product-minus');
+    equal(await page.textContent('#orderTotal'), '€4.00', 'the total of the order');
+    await page.click('#payBar');
+    check(await page.isDisabled('#completeSale'), 'nothing is completed without cash');
+    for (const key of ['3', '9', '9']) await page.click(`[data-key="${key}"]`);
+    check(await page.isDisabled('#completeSale'), 'nor with one cent too little');
+    await page.click('#clearGiven'); await page.click('[data-cash="1000"]');
+    equal(await page.textContent('#changeTotal'), '€6.00', 'the change');
+    await page.click('#completeSale');
+    const sales = await until(async () => (await admin.feed(list.id)).map(s => [s.totalCents, s.tenderedCents, s.changeCents, s.lines.length]), [[400, 1000, 600, 3]]);
+    equal(sales, [[400, 1000, 600, 3]], 'the sale as the server has it');
+    equal(await page.textContent('#orderTotal'), '€0.00', 'the order is empty again');
+    await tap(page, 'Becher zurück', 2); await page.click('#payBar');
+    equal(await page.textContent('#payoutTotal'), '€4.00', 'more deposit back than sold is paid out');
+    await page.click('#completeSale');
+    equal(await until(async () => (await admin.feed(list.id)).at(-1).totalCents, -400), -400, 'and booked as a payout');
+    await close(page);
+  },
+
+  // REVIEW 2
+  async 'double tap'() {
+    const list = await admin.make('Doppeltipp', [['Cola', 250]]);
+    const page = await till(list);
+    for (let round = 1; round <= 3; round++) {
+      await tap(page, 'Cola'); await pay(page, 500);
+      await page.evaluate(() => { const b = document.getElementById('completeSale'); b.click(); b.click(); b.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+      await page.waitForSelector('#paymentDialog:not([open])', { state: 'attached' });
+      await until(() => count(page, 'pending'), 0);
+      equal((await admin.feed(list.id)).length, round, `round ${round}: one sale, however often it was tapped`);
+    }
+    await close(page);
+  },
+
+  async 'offline'() {
+    const list = await admin.make('Ohne Netz', [['Cola', 250], ['Wurst', 350]]);
+    const page = await till(list);
+    // the worker keeps the till; the second visit is already served by it
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload(); await page.waitForSelector('.product-card');
+    await until(() => page.evaluate(() => !!navigator.serviceWorker.controller), true);
+    await page.context().setOffline(true);
+    await tap(page, 'Cola'); await pay(page, 500); await page.click('#completeSale');
+    await page.waitForSelector('#paymentDialog:not([open])', { state: 'attached' });
+    equal(await count(page, 'pending'), 1, 'the sale waits on the device');
+
+    // the till starts without a network: a reload, and a new window of the app
+    await page.reload(); await page.waitForSelector('.product-card');
+    const cold = await page.context().newPage();
+    await cold.goto(`${base}/Sale`); await cold.waitForSelector('.product-card');
+    equal(await cold.textContent('#saleListName'), 'Ohne Netz', 'the till starts offline with its list');
+    await tap(cold, 'Wurst'); await pay(cold, 500); await cold.click('#completeSale');
+    equal(await until(() => count(cold, 'pending'), 2), 2, 'and sells');
+    await cold.goto(`${base}/History`).catch(() => {});
+    check(new URL(cold.url()).pathname === '/Sale', 'a page that needs the server leads back to the till');
+    await cold.close();
+    equal((await admin.feed(list.id)).length, 0, 'the server knows nothing yet');
+
+    await page.context().setOffline(false);
+    equal(await until(async () => (await admin.feed(list.id)).length, 2), 2, 'with the network both arrive by themselves');
+    equal(await until(() => count(page, 'pending'), 0), 0, 'and nothing waits any more');
+    page.errors = page.errors.filter(e => !/fetch|network|offline/i.test(e));
+    await close(page);
+  },
+
+  // REVIEW 1
+  async '250 pending'() {
+    const list = await admin.make('250 Verkäufe', [['Cola', 250]]);
+    const page = await till(list);
+    await page.context().setOffline(true);
+    await page.evaluate(async ({ list, product, version }) => {
+      for (let i = 0; i < 250; i++) {
+        const id = window.TapSale.id(), soldAt = new Date(Date.now() - (250 - i) * 1000).toISOString();
+        await window.TapSaleOutbox.add(window.TapSale.person, { id, listId: list, soldAt, totalCents: 250, tenderedCents: 500, lines: [{ productId: product, versionId: version, quantity: 1 }] }, { list: 'x', lines: [] });
+      }
+    }, { list: list.id, product: list.products[0].id, version: list.products[0].versionId });
+    equal(await count(page, 'pending'), 250, '250 sales wait');
+    const batches = [];
+    page.on('request', r => { if (r.method() === 'POST' && r.url().endsWith('/sales')) batches.push(JSON.parse(r.postData()).sales.length); });
+    await page.context().setOffline(false);
+    equal(await until(() => count(page, 'pending'), 0, 30000), 0, 'all are sent');
+    equal(batches, [100, 100, 50], 'in portions of at most a hundred');
+    equal(new Set((await admin.feed(list.id)).map(s => s.id)).size, 250, 'and the server has each once');
+    await close(page);
+  },
+
+  // REVIEW 9
+  async 'archived product in the cart'() {
+    const list = await admin.make('Archiviert', [['Cola', 250], ['Wurst', 350]]);
+    const page = await till(list);
+    await tap(page, 'Cola'); await tap(page, 'Wurst');
+    const cola = list.products.find(p => p.name === 'Cola');
+    await admin.put(`lists/${list.id}/products/${cola.id}`, { ...cola, isActive: false });
+    equal(await until(() => page.textContent('#orderTotal'), '€3.50'), '€3.50', 'the product leaves the order');
+    check(await page.locator('text=Cola').first().isVisible().catch(() => false), 'and the person is told which one');
+    await pay(page, 500); await page.click('#completeSale');
+    equal(await until(async () => (await admin.feed(list.id)).map(s => s.totalCents), [350]), [350], 'the rest is sold');
+
+    // a change while somebody pays waits until the payment is over
+    await tap(page, 'Wurst'); await page.click('#payBar');
+    const wurst = list.products.find(p => p.name === 'Wurst');
+    await admin.put(`lists/${list.id}/products/${wurst.id}`, { ...wurst, priceCents: 400, versionId: crypto.randomUUID() });
+    await page.waitForTimeout(1500);
+    equal(await page.textContent('#dueTotal'), '€3.50', 'nothing changes under the hands of somebody who counts coins');
+    await page.click('[data-cash="500"]'); await page.click('#completeSale');
+    equal(await until(async () => (await admin.feed(list.id)).length, 2), 2, 'the sale counts with the price it was sold for');
+    equal((await admin.feed(list.id))[1].totalCents, 350, 'of 3.50');
+    equal(await until(() => page.textContent('.product-card .product-copy small'), '€4.00'), '€4.00', 'the next one costs the new price');
+    await close(page);
+  },
+
+  // REVIEW 3
+  async 'refused sale'() {
+    const list = await admin.make('Abgelehnt', [['Cola', 250]]);
+    const page = await till(list);
+    const [product] = list.products;
+    await page.evaluate(async ({ list, product }) => {
+      const sale = (more, at) => ({ id: window.TapSale.id(), listId: list, soldAt: new Date(Date.now() - at).toISOString(), totalCents: 250, tenderedCents: 500, lines: [{ productId: product.id, versionId: product.versionId, quantity: 1 }], ...more });
+      const show = { list: 'Abgelehnt', lines: [{ name: 'Cola', quantity: 1, totalCents: 250 }] };
+      await window.TapSaleOutbox.add(window.TapSale.person, sale({ shiftId: window.TapSale.id() }, 3000), show);
+      await window.TapSaleOutbox.add(window.TapSale.person, sale({ totalCents: 999, tenderedCents: 999 }, 2000), show);
+      await window.TapSaleOutbox.add(window.TapSale.person, sale({}, 1000), show);
+    }, { list: list.id, product });
+    await tap(page, 'Cola'); await pay(page, 500); await page.click('#completeSale');
+    equal(await until(async () => (await admin.feed(list.id)).length, 2), 2, 'the good ones go through, also those behind a refused one');
+    equal(await until(() => count(page, 'refused'), 2), 2, 'the two others stay');
+    equal(await until(() => page.textContent('#refusedCount'), '2 not transferred'), '2 not transferred', 'and the till says so');
+    await page.click('#refusedOpen'); await page.waitForSelector('#refusedDialog[open]');
+    equal(await page.locator('.ts-refused-item').count(), 2, 'they are listed');
+    check((await page.textContent('#refusedList')).includes('Cola'), 'with what was sold');
+    const files = page.waitForEvent('download'); await page.click('#refusedExport');
+    check((await files).suggestedFilename().endsWith('.json'), 'they can be saved as a file');
+    await page.click('#refusedRetry');
+    equal(await until(() => count(page, 'refused'), 2), 2, 'sending them again changes nothing');
+    await page.click('.ts-refused-item button:has-text("Send without a shift")');
+    equal(await until(async () => (await admin.feed(list.id)).length, 3), 3, 'the one with the unknown shift goes without it');
+    await page.click('.ts-refused-item button:has-text("Discard")');
+    await page.locator('dialog[open] button:has-text("Discard")').last().click();
+    equal(await until(() => count(page, 'refused'), 0), 0, 'the other one is discarded after a question');
+    check(await page.isHidden('#refusedOpen'), 'and the notice is gone');
+    await close(page);
+  },
+
+  async 'two tills on a shared list'() {
+    const list = await admin.make('Zwei Kassen', [['Cola', 250], ['Wurst', 350]]);
+    await admin.post(`lists/${list.id}/members`, { person: SELLER, role: 'seller' });
+    const one = await till(list), two = await till(list, { email: SELLER, width: 390, height: 844, touch: true });
+    check(await two.isVisible('#payBar'), 'the second till works on a phone');
+    await Promise.all([one, two].map(async (page, i) => { for (let n = 0; n < 5; n++) { await tap(page, i ? 'Wurst' : 'Cola'); await pay(page, 500); await page.click('#completeSale'); await page.waitForSelector('#paymentDialog:not([open])', { state: 'attached' }); } }));
+    const sums = async () => (await admin.feed(list.id)).reduce((all, s) => ({ ...all, [s.seller.name]: (all[s.seller.name] ?? 0) + s.totalCents }), {});
+    equal(Object.values(await until(sums, {}, 1) && await until(async () => (await admin.feed(list.id)).length, 10) && await sums()).sort(), [1250, 1750], 'every sale of both arrives under its seller');
+    equal((await seller.feed(list.id)).length, 5, 'the seller sees the own ones');
+    const id = crypto.randomUUID();
+    await admin.put(`lists/${list.id}/products/${id}`, { id, versionId: crypto.randomUUID(), name: 'Brezel', priceCents: 150, sortOrder: 99 });
+    await two.waitForSelector('.product-card:has-text("Brezel")', { timeout: 15000 }).catch(() => {});
+    check(await two.locator('.product-card:has-text("Brezel")').count() === 1, 'a new product appears at the other till by itself');
+    await close(one); await close(two);
+  },
+
+  // the same at a list: what is still on the device is not lost and not sold in silence
+  async 'role taken away'() {
+    const list = await admin.make('Entzogen', [['Cola', 250]]), own = await seller.make('Eigene', [['Tee', 200]]);
+    const { id: person } = await seller.get('me');
+    await admin.post(`lists/${list.id}/members`, { person: SELLER, role: 'seller' });
+    const page = await till(list, { email: SELLER });
+    await page.context().setOffline(true);
+    await tap(page, 'Cola'); await pay(page, 500); await page.click('#completeSale');
+    await until(() => count(page, 'pending'), 1);
+    await admin.del(`lists/${list.id}/members/${person}`);
+    await page.context().setOffline(false);
+    equal(await until(() => count(page, 'refused'), 1), 1, 'the sale of a list that is no longer theirs is refused and kept');
+    equal((await admin.feed(list.id)).length, 0, 'the list has nothing of it');
+    check(await until(() => page.locator(`[data-list-id="${list.id}"]`).count(), 0) === 0, 'the list is no longer offered');
+    await page.goto(`${base}/Lists/${list.id}`);
+    check((await page.textContent('body')).length > 0 && (await page.request.get(`${base}/Lists/${list.id}`)).status() === 404, 'its page is not there');
+    await page.goto(`${base}/Sale?list=${own.id}`); await page.waitForSelector('.product-card:has-text("Tee")');
+    await page.evaluate(() => window.TapSaleOutbox.refused(window.TapSale.person).then(all => window.TapSaleOutbox.remove(all.map(e => e.id))));
+    page.errors = [];
+    await close(page);
+  },
+
+  // REVIEW 4
+  async 'the shift of a sale'() {
+    const list = await admin.make('Schichten', [['Cola', 250]]);
+    const page = await till(list);
+    await page.goto(`${base}/Sale/Shift?list=${list.id}`);
+    await page.fill('input[name=Opening]', '100,00'); await page.click('form.mat-form button[type=submit]');
+    await page.waitForSelector('.product-card');
+    check(await page.isVisible('#shiftState'), 'the till shows the open shift');
+    await page.context().setOffline(true);
+    await tap(page, 'Cola'); await pay(page, 500); await page.click('#completeSale');
+    await until(() => count(page, 'pending'), 1);
+    // meanwhile the shift is closed and the next one opened, by the app
+    const first = (await admin.get(`lists/${list.id}/feed`)).shifts[0];
+    await new Promise(r => setTimeout(r, 50));
+    await admin.post(`shifts/${first.id}/close`, { countedCents: 10250 });
+    const second = crypto.randomUUID();
+    await admin.put(`shifts/${second}`, { listId: list.id, openingCents: 0 });
+    await page.context().setOffline(false);
+    const shifts = await until(async () => (await admin.feed(list.id)).map(s => s.shiftId), [first.id]);
+    equal(shifts, [first.id], 'the sale goes into the shift it was sold in, not into the one that is open now');
+    await page.goto(`${base}/Reports?shift=${first.id}`);
+    check(/€102\.50\s*€0\.00/.test((await page.textContent('table:last-of-type >> nth=-1')).replace(/\s+/g, ' ')), 'and its drawer is right');
+    await close(page);
+  },
+
+  // the sales the till of before left on the device
+  async 'pending sales of the old till'() {
+    const page = await till(null);
+    const person = await page.evaluate(() => window.TapSale.person);
+    await page.evaluate(owner => new Promise((resolve, reject) => {
+      const open = indexedDB.open('TabSale', 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('pending', { keyPath: 'token' });
+      open.onsuccess = () => {
+        const work = open.result.transaction('pending', 'readwrite'), store = work.objectStore('pending');
+        store.put({ token: crypto.randomUUID(), ownerId: Number(owner), saleListId: 987654, soldDate: new Date().toISOString(), tenderedCents: 500, lines: [{ productId: 1, productVersion: 1, quantity: 1 }] });
+        store.put({ token: crypto.randomUUID(), ownerId: 999999, saleListId: 1, soldDate: new Date().toISOString(), tenderedCents: 500, lines: [{ productId: 1, productVersion: 1, quantity: 1 }] });
+        work.oncomplete = () => { open.result.close(); resolve(); }; work.onerror = () => reject(work.error);
+      };
+    }), person);
+    await page.goto(`${base}/Sale`); await page.waitForSelector('#saleApp');
+    equal(await until(() => count(page, 'refused'), 1), 1, 'they are sent; one whose list the server does not know is kept with its reason');
+    const left = await page.evaluate(() => new Promise(resolve => { const open = indexedDB.open('TabSale'); open.onsuccess = () => { const all = open.result.transaction('pending').objectStore('pending').getAll(); all.onsuccess = () => { open.result.close(); resolve(all.result.map(x => x.ownerId)); }; }; }));
+    equal(left, [999999], 'those of another person stay for them');
+    await close(page);
+  },
+
+  // REVIEW 14
+  async 'sign-out leaves nothing behind'() {
+    const list = await admin.make('Abmelden', [['Cola', 250]]);
+    const page = await till(list);
+    await page.evaluate(() => navigator.serviceWorker.ready); await page.reload(); await page.waitForSelector('.product-card');
+    await until(() => page.evaluate(() => caches.keys().then(k => k.length > 0)), true);
+    await page.goto(`${base}/History`); await page.goto(`${base}/Admin/Users`);
+    const kept = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => new URL(r.url).pathname)))).flat());
+    equal(kept.filter(p => /^\/(History|Admin|Account|Reports|Lists)/.test(p)), [], 'no page of a signed-in person is kept but the till');
+    check(kept.includes('/Sale'), 'the till is');
+    await page.goto(`${base}/Sale`); await page.waitForSelector('.product-card');
+    await page.context().setOffline(true);
+    await tap(page, 'Cola'); await pay(page, 500); await page.click('#completeSale'); await until(() => count(page, 'pending'), 1);
+    await page.route('**/api/app/sales', route => route.abort());
+    await page.context().setOffline(false);
+    await page.evaluate(() => document.querySelector('form[data-logout]').requestSubmit());
+    await page.waitForSelector('dialog[open]:has-text("not transferred yet")');
+    check(true, 'the person is told that a sale waits');
+    await page.locator('dialog[open] button:has-text("Sign out anyway")').click();
+    await page.waitForURL(u => u.pathname.startsWith('/Account/Login'));
+    const after = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => new URL(r.url).pathname)))).flat());
+    check(!after.includes('/Sale'), 'the till of the person is gone from the device');
+    await page.unroute('**/api/app/sales');
+    await signIn(page, base);
+    equal(await until(async () => (await admin.feed(list.id)).length, 1), 1, 'the sale waited for them and is sent at the next sign-in');
+    page.errors = page.errors.filter(e => !/ERR_FAILED|fetch/i.test(e));
+    await close(page);
+  },
+
+  async 'every size'() {
+    const list = await admin.make('Alle Größen', Array.from({ length: 14 }, (_, i) => [`Produkt ${i + 1}`, 100 + i * 10]));
+    for (const [width, height] of [[360, 640], [390, 844], [820, 1180], [1024, 600], [1024, 768], [1280, 720], [1920, 1080]]) {
+      const page = await till(list, { width, height, touch: width < 900 });
+      await page.locator('.product-add').first().click();
+      const wide = await page.evaluate(() => { const m = document.querySelector('.mat-main'); return m.scrollWidth - m.clientWidth; });
+      await page.click('#payBar'); await page.waitForTimeout(150);
+      const fits = await page.evaluate(() => {
+        const inside = e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= -1 && r.bottom <= innerHeight + 1; };
+        const keypad = document.querySelector('.keypad'), system = !document.getElementById('givenInput').readOnly;
+        return inside(document.getElementById('completeSale')) && inside(document.getElementById('dueTotal')) && (system || [...keypad.children].every(inside));
+      });
+      check(wide <= 1 && fits, `${width} × ${height}: nothing sticks out, and paying needs no scrolling`);
+      await close(page);
+    }
+  },
+};
+
+try {
+  for (const [name, run] of Object.entries(cases)) {
+    if (only && !name.includes(only)) continue;
+    console.log(`-- ${name}`);
+    try { await run(); } catch (error) { check(false, `${name}: ${error.message.split('\n')[0]}`); console.log(error.stack.split('\n').filter(l => l.includes('run.mjs')).slice(0, 3).join('\n')); }
+  }
+} finally {
+  await browser.close();
+}
+console.log(`\n${checks} checks, ${failures} failed`);
+process.exit(failures ? 1 : 0);

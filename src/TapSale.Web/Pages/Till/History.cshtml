@@ -1,0 +1,51 @@
+@page "/History"
+@model TapSale.Pages.HistoryModel
+@{
+    Layout = "_TapSaleLayout";
+    ViewData["Title"] = L["History.Title"].Value;
+    ViewData["PageSub"] = L["History.Sub"].Value;
+}
+
+<partial name="_TapSalePeriod" model="Model.Period" />
+
+<div class="mat-list">
+    <partial name="_MatToolbar" model="Model.Toolbar" />
+
+    @if (Model.Rows.Count == 0)
+    {
+        <partial name="_MatEmpty" model="Model.Empty" />
+    }
+    else
+    {
+        <mat-table caption="@L["History.Title"]">
+            <thead>
+                <tr><th scope="col">@L["History.Time"]</th><th scope="col">@L["History.Items"]</th><th scope="col">@L["History.Seller"]</th><th scope="col" class="mat-hide-md">@L["History.List"]</th><th scope="col" class="mat-hide-md">@L["History.Shift"]</th><th scope="col" class="mat-num">@L["History.Total"]</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    var s = row.Sale;
+                    var items = string.Join(", ", s.Lines.Select(l => $"{l.Quantity}× {l.Name}"));
+                    <tr>
+                        <td data-label="@L["History.Time"]"><a class="ts-num" asp-page="/Till/Receipt" asp-route-id="@s.Id">@Dates.Stamp(s.SoldAt, Model.Zone)</a></td>
+                        <td data-label="@L["History.Items"]"><span class="ts-items" title="@items">@items</span> @if (s.Kind == SaleKind.Cancellation) { <span class="mat-pill mat-pill--warn">@L["History.Cancellation"]</span> } else if (row.IsCancelled) { <span class="mat-pill mat-pill--plain">@L["History.Cancelled"]</span> }</td>
+                        <td data-label="@L["History.Seller"]">@s.Seller.Name</td>
+                        <td data-label="@L["History.List"]" class="mat-hide-md">@row.ListName</td>
+                        <td data-label="@L["History.Shift"]" class="mat-hide-md">@(row.ShiftName ?? "–")</td>
+                        <td data-label="@L["History.Total"]" class="mat-num"><strong class="ts-num @(s.TotalCents < 0 ? "ts-minus" : "") @(row.IsCancelled ? "ts-strike" : "")">@Ui.Money(s.TotalCents)</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </mat-table>
+    }
+
+    <partial name="_MatPager" model="Model.Pager" />
+
+    @if (Model.Rows.Count > 0)
+    {
+        <div class="mat-actions">
+            <a class="mat-btn mat-btn--secondary" asp-page="/Till/History" asp-page-handler="Export" asp-all-route-data="Model.ExportQuery" download>@Ui.Icon("download")<span>@L["History.Export"]</span></a>
+            <a class="mat-btn mat-btn--ghost" asp-page="/Till/Reports" asp-all-route-data="Model.ReportQuery">@Ui.Icon("bar-chart")<span>@L["Reports.Title"]</span></a>
+        </div>
+    }
+</div>

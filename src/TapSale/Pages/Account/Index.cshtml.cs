@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using TapSale.Data;
 using TapSale.Localization;
 using TapSale.Services;
 using TapSale.Services.Accounts;
@@ -7,7 +6,7 @@ using TapSale.Services.Accounts;
 namespace TapSale.Pages.Account;
 
 /// <summary>The profile: name, language, time zone, the look; an account of before names its address here. The theme button of the menu saves here too (handler Theme).</summary>
-public sealed class IndexModel(AppDbContext db) : ShellPageModel
+public sealed class IndexModel(Profiles profiles) : ShellPageModel
 {
     [BindProperty] public string DisplayName { get; set; } = string.Empty;
 
@@ -34,7 +33,7 @@ public sealed class IndexModel(AppDbContext db) : ShellPageModel
 
     public async Task<IActionResult> OnGetAsync()
     {
-        if (await Profiles.GetAsync(db, UserId, Ct) is not { } user)
+        if (await profiles.GetAsync(UserId, Ct) is not { } user)
         {
             return NotFound();
         }
@@ -45,10 +44,10 @@ public sealed class IndexModel(AppDbContext db) : ShellPageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
-        var (user, errors) = await Profiles.UpdateAsync(db, UserId, new ProfileInput(DisplayName, Language, TimeZone, Scheme, Email), Ct);
+        var (user, errors) = await profiles.UpdateAsync(UserId, new ProfileInput(DisplayName, Language, TimeZone, Scheme, Email), Ct);
         if (user is null)
         {
-            var now = await Profiles.GetAsync(db, UserId, Ct);
+            var now = await profiles.GetAsync(UserId, Ct);
             UserName = now?.UserName;
             Email = now?.UserName is null ? now?.Email ?? string.Empty : Email;
             errors.ForEach(e => AddError(e.Field, e.Message));
@@ -74,7 +73,7 @@ public sealed class IndexModel(AppDbContext db) : ShellPageModel
     /// <summary>The theme button of the menu (system, light, dark), saved per person.</summary>
     public async Task<IActionResult> OnPostThemeAsync(string theme)
     {
-        if (await Profiles.SetThemeAsync(db, UserId, theme, Ct))
+        if (await profiles.SetThemeAsync(UserId, theme, Ct))
         {
             SessionService.Invalidate();
         }

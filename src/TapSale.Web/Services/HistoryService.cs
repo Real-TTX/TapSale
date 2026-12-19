@@ -107,6 +107,9 @@ public sealed class HistoryService(TapSaleDb db)
         return SaleCsv.Bytes(SaleCsv.Write(rows.Select(Mapping.Record), lists.GetValueOrDefault, shifts.GetValueOrDefault, Days.Zone(me.TimeZone), language));
     }
 
+    /// <summary>How many sales a list has (also those of others): what goes when it is deleted.</summary>
+    public Task<int> CountAsync(Guid listId, CancellationToken ct = default) => db.Sales.CountAsync(s => s.ListId == listId, ct);
+
     /// <summary>The choices of the filters: the lists the person sees, and the people whose sales they see there.</summary>
     public async Task<(List<NamedId> Lists, List<NamedId> Sellers)> ChoicesAsync(SaleActor me, CancellationToken ct = default)
     {

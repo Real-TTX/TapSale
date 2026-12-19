@@ -36,7 +36,7 @@ public static class AppMenus
         return
         [
             new AppMenu(Ui.AppName, app),
-            new AppMenu(Text.T("AppMenu.File"), [new(Text.T("Lists.New"), "/Lists/Edit")]),
+            new AppMenu(Text.T("AppMenu.File"), [new(Text.T("Lists.New"), "/Lists/New")]),
             new AppMenu(Text.T("AppMenu.Go"),
             [
                 new(Text.T("Menu.Sell"), "/Sale"), new(Text.T("Shifts.One"), "/Sale/Shift"), new(Text.T("History.Title"), "/History"), new(Text.T("Reports.Title"), "/Reports"),

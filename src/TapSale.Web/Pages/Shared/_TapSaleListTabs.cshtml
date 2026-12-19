@@ -1,0 +1,15 @@
+@model ListPageModel
+@* The tabs of one sale list; what only its owner and managers have is left out for a seller. *@
+@{
+    var page = ViewContext.RouteData.Values["page"] as string;
+    string? To(string target) => Url.Page(target, new { id = Model.List.Id });
+}
+<mat-tabs label="@Model.List.Name">
+    <mat-tab href="@To("/Till/List")" active="@(page == "/Till/List")" icon="tag">@L["Products.Title"]</mat-tab>
+    @if (Model.Manages)
+    {
+        <mat-tab href="@To("/Till/ListCategories")" active="@(page == "/Till/ListCategories")" icon="folder">@L["Categories.Title"]</mat-tab>
+        <mat-tab href="@To("/Till/ListSharing")" active="@(page == "/Till/ListSharing")" icon="users">@L["Members.Title"]</mat-tab>
+        <mat-tab href="@To("/Till/ListSettings")" active="@(page == "/Till/ListSettings")" icon="settings">@L["Lists.Settings"]</mat-tab>
+    }
+</mat-tabs>

@@ -1,11 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using TapSale.Data;
 using TapSale.Localization;
+using TapSale.Services.Apps;
 
 namespace TapSale.Services.Accounts;
 
 /// <summary>What a person can change about themselves.</summary>
-public sealed record Profile(string Email, string? UserName, string DisplayName, string Language, string TimeZone, string Scheme);
+public sealed record Profile(string Email, string? UserName, string DisplayName, string Language, string TimeZone, string Scheme, bool HasPassword = true)
+{
+    public string SignInName => Email.Length > 0 ? Email : UserName ?? string.Empty;
+}
 
 /// <summary>The form of the profile as it comes from the page (not yet checked). <see cref="Email"/> counts only while the account has none.</summary>
 public sealed record ProfileInput(string DisplayName, string Language, string TimeZone, string Scheme, string Email = "");
@@ -14,13 +18,14 @@ public sealed record ProfileInput(string DisplayName, string Language, string Ti
 /// The own account of a person: profile, theme, password. Every function takes the id of the person and touches only their own record (an administrator edits other accounts
 /// through <see cref="UserAdmin"/>).
 /// </summary>
-public static class Profiles
+public sealed class Profiles(AppDbContext db, PasswordService passwords, SessionService sessions, AppDeviceService devices)
 {
-    public static Task<Profile?> GetAsync(AppDbContext db, long userId, CancellationToken ct = default)
-        => db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => new Profile(u.Email, u.UserName, u.DisplayName, u.Language, u.TimeZone, u.Scheme)).FirstOrDefaultAsync(ct);
+    public Task<Profile?> GetAsync(long userId, CancellationToken ct = default)
+        => db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => new Profile(u.Email, u.UserName, u.DisplayName, u.Language, u.TimeZone, u.Scheme, u.PasswordHash != string.Empty))
+            .FirstOrDefaultAsync(ct);
 
     /// <summary>Saves the profile. The errors name the field of the form; no profile and no errors means the account is gone.</summary>
-    public static async Task<(Profile? Saved, List<FieldError> Errors)> UpdateAsync(AppDbContext db, long userId, ProfileInput input, CancellationToken ct = default)
+    public async Task<(Profile? Saved, List<FieldError> Errors)> UpdateAsync(long userId, ProfileInput input, CancellationToken ct = default)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
         if (user is null)
@@ -74,7 +79,7 @@ public static class Profiles
     }
 
     /// <summary>The theme button of the menu (system, light, dark).</summary>
-    public static async Task<bool> SetThemeAsync(AppDbContext db, long userId, string theme, CancellationToken ct = default)
+    public async Task<bool> SetThemeAsync(long userId, string theme, CancellationToken ct = default)
     {
         if (theme is not ("system" or "light" or "dark"))
         {
@@ -86,14 +91,16 @@ public static class Profiles
     }
 
     /// <summary>Checks the password of the person (before something that cannot be undone). Null when the account is gone.</summary>
-    public static async Task<bool?> CheckPasswordAsync(AppDbContext db, PasswordService passwords, long userId, string password, CancellationToken ct = default)
+    public async Task<bool?> CheckPasswordAsync(long userId, string password, CancellationToken ct = default)
     {
         var hash = await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.PasswordHash).FirstOrDefaultAsync(ct);
         return hash is null ? null : passwords.Verify(hash, password);
     }
 
-    /// <summary>A new password: the current one first. <c>null</c> = done; else the field and the message.</summary>
-    public static async Task<FieldError?> ChangePasswordAsync(AppDbContext db, PasswordService passwords, long userId, string current, string next, string repeat, CancellationToken ct = default)
+    /// <summary>
+    /// A new password: the current one first. Every app and every session of the person ends but the one in <paramref name="sessionId"/>. <c>null</c> = done; else the field and the message.
+    /// </summary>
+    public async Task<FieldError?> ChangePasswordAsync(long userId, string current, string next, string repeat, long? sessionId, CancellationToken ct = default)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
         if (user is null || !passwords.Verify(user.PasswordHash, current))
@@ -113,6 +120,8 @@ public static class Profiles
 
         user.PasswordHash = passwords.Hash(next);
         await db.SaveChangesAsync(ct);
+        await sessions.RevokeAllAsync(userId, sessionId);
+        await devices.RevokeAllAsync(userId, ct);
         return null;
     }
 }

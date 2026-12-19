@@ -1,4 +1,4 @@
-# TapSale - only the start page is public. Everything else needs an account or a shared link.
+# TapSale - only the start page is public. Everything else needs an account.
 User-agent: *
 Allow: /$
 Allow: /llms.txt

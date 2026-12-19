@@ -1,0 +1,23 @@
+@page "/Lists/{id:guid}/Categories"
+@model TapSale.Pages.ListCategoriesModel
+@{
+    Layout = "_TapSaleLayout";
+    var list = Model.List;
+    ViewData["Title"] = list.Name;
+    ViewData["PageTitle"] = $"{L["Categories.Title"].Value} – {list.Name}";
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Lists.Title"].Value, Url.Page("/Till/Lists")), (list.Name, Url.Page("/Till/List", new { id = list.Id })), (L["Categories.Title"].Value, null) };
+    ViewData["Width"] = "narrow";
+}
+<partial name="_TapSaleListTabs" model="Model" />
+@if (list.Categories.Count == 0)
+{
+    <partial name="_MatEmpty" model="@(new EmptyStateModel("folder", L["Categories.Empty.Title"].Value, L["Categories.Empty.Text"].Value, true, Url.Page("/Till/Category", new { listId = list.Id }), L["Categories.New"].Value))" />
+}
+else
+{
+    <partial name="_TapSaleOrder" model="@(new OrderModel(true, list.Id, "categories", L["Categories.Title"].Value, Model.Rows))" />
+    <div class="mat-actions"><a class="mat-btn mat-btn--primary" asp-page="/Till/Category" asp-route-listId="@list.Id">@Ui.Icon("plus")<span>@L["Categories.New"]</span></a></div>
+}
+@section Scripts {
+    <script src="~/_content/TapSale.Web/js/order.js" asp-append-version="true" defer></script>
+}

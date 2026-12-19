@@ -56,6 +56,9 @@ public sealed class AccountService(AppDbContext db, PasswordService passwords)
 
     public Task<bool> AnyUserAsync() => db.Users.AnyAsync();
 
+    /// <summary>Whether an account of before still signs in with its user name.</summary>
+    public Task<bool> AnyUserNameAsync(CancellationToken ct = default) => db.Users.AnyAsync(u => u.UserName != null, ct);
+
     /// <summary>Whether a person has an account: any but the administrator a headless install seeds (<see cref="Database.SeedAdminAsync(WebApplication)"/>).</summary>
     public Task<bool> AnyPersonAsync() => db.Users.AnyAsync(u => u.Email != Database.SeededAdminEmail);
 

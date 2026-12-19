@@ -1,0 +1,31 @@
+@model OrderModel
+@*
+    Products or categories in the order of the till. Whoever manages the list drags them by the handle, or moves them with the keyboard (Space, arrow keys); js/order.js
+    sends the new order.
+*@
+<form method="post" class="ts-order" asp-page="/Till/List" asp-page-handler="Order" asp-route-id="@Model.ListId" data-order>
+    <input type="hidden" name="what" value="@Model.What" />
+    <ul class="mat-itemlist" data-itemlist data-reorder="@(Model.CanChange ? "" : null)" aria-label="@Model.Label">
+        @foreach (var row in Model.Rows)
+        {
+            <li class="mat-item" data-item-key="@row.Id">
+                <div class="mat-item__row">
+                    <span class="mat-item__lead"><span class="ts-emoji" data-colour="@row.Color">@if (row.Picture is not null) { <img src="@row.Picture" alt="" loading="lazy" /> } else { @row.Icon }</span></span>
+                    @if (row.Url is not null)
+                    {
+                        <a class="mat-item__main" href="@row.Url"><span class="mat-item__title">@row.Title</span>@if (row.Sub.Length > 0) { <span class="mat-item__text">@row.Sub</span> }</a>
+                    }
+                    else
+                    {
+                        <span class="mat-item__main"><span class="mat-item__title">@row.Title</span>@if (row.Sub.Length > 0) { <span class="mat-item__text">@row.Sub</span> }</span>
+                    }
+                    <span class="mat-item__aside">@if (!row.IsActive) { <span class="mat-pill mat-pill--plain">@L["Common.Archived"]</span> } @if (row.End is not null) { <strong class="ts-num">@row.End</strong> }</span>
+                    @if (Model.CanChange)
+                    {
+                        <button type="button" class="mat-item__handle">@Ui.Icon("menu")</button>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+</form>

@@ -1,0 +1,62 @@
+@page "/Sale/Shift"
+@model TapSale.Pages.ShiftModel
+@{
+    Layout = "_TapSaleLayout";
+    ViewData["Title"] = L["Shifts.One"].Value;
+    ViewData["PageSub"] = L["Shifts.Sub"].Value;
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Menu.Sell"].Value, Url.Page("/Till/Sale")), (L["Shifts.One"].Value, null) };
+    ViewData["Width"] = "narrow";
+}
+
+@if (Model.Lists.Count == 0)
+{
+    <partial name="_MatEmpty" model="@(new EmptyStateModel("list", L["Lists.Empty.Title"].Value, L["Lists.Empty.Text"].Value, true, Url.Page("/Till/ListNew")!, L["Lists.New"].Value))" />
+    return;
+}
+
+@if (Model.Lists.Count > 1)
+{
+    <nav class="mat-tabs" aria-label="@L["Lists.Title"]">
+        @foreach (var l in Model.Lists)
+        {
+            <a class="mat-tab@(l.Id == Model.Current.Id ? " is-active" : "")" asp-page="/Till/Shift" asp-route-list="@l.Id" aria-current="@(l.Id == Model.Current.Id ? "page" : null)">@l.Name</a>
+        }
+    </nav>
+}
+
+@if (Model.Open is { } open)
+{
+    <div class="mat-stats">
+        <div class="mat-stat"><span class="mat-stat__label">@L["Shifts.Opened"]</span><span class="mat-stat__value">@Dates.Stamp(open.Shift.OpenedAt, Model.Zone)</span></div>
+        <div class="mat-stat"><span class="mat-stat__label">@L["Shifts.Opening"]</span><span class="mat-stat__value">@Ui.Money(open.Shift.OpeningCents)</span></div>
+        <div class="mat-stat"><span class="mat-stat__label">@L["Shifts.Sales"]</span><span class="mat-stat__value">@open.Sales</span></div>
+        <div class="mat-stat mat-stat--accent"><span class="mat-stat__label">@L["Shifts.Expected"]</span><span class="mat-stat__value">@Ui.Money(open.ExpectedCents)</span></div>
+    </div>
+    <form class="mat-form" method="post" asp-page-handler="Close" asp-route-list="@Model.Current.Id" novalidate>
+        <partial name="_MatFormSummary" model="ViewData.ModelState" />
+        <input type="hidden" name="Id" value="@open.Shift.Id" />
+        <div class="mat-card">
+            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("clock")@L["Shifts.Close.Title"]</h2></div>
+            <div class="mat-card__body mat-form">
+                <mat-field name="Counted" label="@L["Shifts.Counted"]" required inputmode="decimal" autocomplete="off" value="@Model.Counted" hint="@L["Shifts.Counted.Hint"]" msg-required="@L["Shifts.Amount.Invalid"]" />
+                <mat-field name="Name" label="@L["Shifts.Name"]" optional maxlength="@Limits.ShiftName" value="@Model.Name" placeholder="@L["Shifts.Name.Placeholder"]" />
+            </div>
+        </div>
+        <mat-buttons save="@L["Shifts.Close"]" save-icon="check" back="@Url.Page("/Till/Sale", new { list = Model.Current.Id })" />
+    </form>
+}
+else
+{
+    <form class="mat-form" method="post" asp-page-handler="Open" asp-route-list="@Model.Current.Id" novalidate>
+        <partial name="_MatFormSummary" model="ViewData.ModelState" />
+        <input type="hidden" name="Id" value="@Guid.NewGuid()" />
+        <div class="mat-card">
+            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("clock")@L["Shifts.None"]</h2></div>
+            <div class="mat-card__body mat-form">
+                <p class="mat-muted">@L["Shifts.None.Text"]</p>
+                <mat-field name="Opening" label="@L["Shifts.Opening.Field"]" required inputmode="decimal" autocomplete="off" value="@Model.Opening" msg-required="@L["Shifts.Amount.Invalid"]" />
+            </div>
+        </div>
+        <mat-buttons save="@L["Shifts.Open"]" save-icon="play" back="@Url.Page("/Till/Sale", new { list = Model.Current.Id })" />
+    </form>
+}

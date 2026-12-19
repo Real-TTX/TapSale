@@ -1,0 +1,19 @@
+@model Period
+@* The days of a history or a report: the usual choices as links, or two days of one's own. *@
+<div class="ts-period">
+    <div class="mat-seg" role="group" aria-label="@L["Reports.Period"]">
+        @foreach (var (label, from, to, active) in Model.Choices())
+        {
+            <a class="mat-seg__btn@(active ? " is-active" : "")" asp-page="@Model.Page" asp-all-route-data="Model.Query(from, to)" aria-current="@(active ? "true" : null)">@label</a>
+        }
+    </div>
+    <form method="get" class="ts-range" asp-page="@Model.Page">
+        @foreach (var (key, value) in Model.Query(null, null))
+        {
+            <input type="hidden" name="@key" value="@value" />
+        }
+        <mat-field name="from" kind="date-picker" label="@L["History.From"]" value="@(Model.From is { } f ? Dates.Iso(f) : "")" clearable />
+        <mat-field name="to" kind="date-picker" label="@L["History.To"]" value="@(Model.To is { } t ? Dates.Iso(t) : "")" clearable />
+        <button type="submit" class="mat-btn mat-btn--secondary" aria-label="@L["History.Show"]">@Ui.Icon("calendar")<span>@L["History.Show"]</span></button>
+    </form>
+</div>

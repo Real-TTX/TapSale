@@ -1,5 +1,4 @@
 using System.Globalization;
-using TapSale.Data;
 using TapSale.Localization;
 using TapSale.Services;
 using MatPlatform;
@@ -7,7 +6,6 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.EntityFrameworkCore;
 
 namespace TapSale.Pages.Account;
 
@@ -20,7 +18,7 @@ namespace TapSale.Pages.Account;
 /// in without linking anything; Cancel deletes the pending link.
 /// </summary>
 [EnableRateLimiting("signin")]
-public sealed class LoginModel(AccountService accounts, SessionService sessions, ExternalSignInService externalSignIn, AppDbContext db, MatPlatformSettings platform, ILogger<LoginModel> logger)
+public sealed class LoginModel(AccountService accounts, SessionService sessions, ExternalSignInService externalSignIn, MatPlatformSettings platform, ILogger<LoginModel> logger)
     : PageModel
 {
     [BindProperty] public string Email { get; set; } = string.Empty;
@@ -139,7 +137,7 @@ public sealed class LoginModel(AccountService accounts, SessionService sessions,
     private async Task LoadAsync(CancellationToken ct)
     {
         CanRegister = (await accounts.SettingsAsync()).RegistrationOpen;
-        HasUserNames = await db.Users.AnyAsync(u => u.UserName != null, ct);
+        HasUserNames = await accounts.AnyUserNameAsync(ct);
     }
 
     private void Prepare()

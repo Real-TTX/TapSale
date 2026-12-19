@@ -1,0 +1,39 @@
+@page "/Lists"
+@model TapSale.Pages.ListsModel
+@{
+    Layout = "_TapSaleLayout";
+    ViewData["Title"] = L["Lists.Title"].Value;
+    ViewData["PageSub"] = L["Lists.Sub"].Value;
+}
+
+<div class="mat-list">
+    <partial name="_MatToolbar" model="Model.Toolbar" />
+
+    @if (Model.Rows.Count == 0)
+    {
+        <partial name="_MatEmpty" model="Model.Empty" />
+    }
+    else
+    {
+        <mat-table caption="@L["Lists.Title"]">
+            <thead>
+                <tr><th scope="col">@L["Common.Name"]</th><th scope="col" class="mat-num">@L["Lists.Col.Products"]</th><th scope="col">@L["Lists.Col.Role"]</th><th scope="col" class="mat-hide-md">@L["Lists.Col.Owner"]</th><th scope="col" class="mat-hide-md">@L["Lists.Col.Shared"]</th><th scope="col">@L["Common.Status"]</th><th scope="col"><span class="mat-sr-only">@L["Common.Actions"]</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model.Rows)
+                {
+                    <tr>
+                        <td data-label="@L["Common.Name"]"><a asp-page="/Till/List" asp-route-id="@l.Id">@l.Name</a></td>
+                        <td data-label="@L["Lists.Col.Products"]" class="mat-num">@l.Products.Count(p => p.IsActive)</td>
+                        <td data-label="@L["Lists.Col.Role"]"><span class="mat-pill @(l.Role == ListRole.Owner ? "mat-pill--accent" : "mat-pill--plain")">@L["Members.Role." + l.Role]</span></td>
+                        <td data-label="@L["Lists.Col.Owner"]" class="mat-hide-md">@(l.Role == ListRole.Owner ? L["Members.You"].Value : l.Owner.Name)</td>
+                        <td data-label="@L["Lists.Col.Shared"]" class="mat-hide-md">@(l.MemberCount switch { 0 => L["Lists.Shared.Nobody"].Value, 1 => L["Lists.Shared.One"].Value, _ => L["Lists.Shared.Many", l.MemberCount].Value })</td>
+                        <td data-label="@L["Common.Status"]"><span class="mat-pill @(l.IsActive ? "mat-pill--ok" : "mat-pill--plain")">@L[l.IsActive ? "Common.Active" : "Common.Archived"]</span></td>
+                        <td class="mat-table__actions">@if (l.IsActive) { <a class="mat-btn mat-btn--ghost mat-btn--sm" asp-page="/Till/Sale" asp-route-list="@l.Id">@Ui.Icon("tapsale")<span>@L["Lists.Open"]</span></a> }</td>
+                    </tr>
+                }
+            </tbody>
+        </mat-table>
+        <div class="mat-actions"><a class="mat-btn mat-btn--primary" asp-page="/Till/ListNew">@Ui.Icon("plus")<span>@L["Lists.New"]</span></a></div>
+    }
+</div>

@@ -1,0 +1,17 @@
+@page "/Help"
+@model TapSale.Pages.HelpModel
+@{
+    Layout = "_TapSaleLayout";
+    ViewData["Title"] = L["Help.Title"].Value;
+    ViewData["PageSub"] = L["Help.Sub"].Value;
+    ViewData["Width"] = "narrow";
+    var parts = new (string Key, string Icon, int Points)[] { ("Start", "play", 3), ("Sell", "tapsale", 3), ("Offline", "globe", 4), ("Shift", "clock", 2), ("Cancel", "undo", 1) };
+}
+<div class="mat-alert mat-alert--warning" role="note">@Ui.Icon("info")<div class="mat-alert__body"><strong>@L["Help.Tse.Title"]</strong><p>@L["Help.Tse.Text"]</p></div></div>
+@foreach (var (key, icon, points) in parts)
+{
+    <section class="mat-card">
+        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon(icon)@L[$"Help.{key}.Title"]</h2></div>
+        <div class="mat-card__body"><ul class="ts-help">@for (var i = 1; i <= points; i++) { <li>@L[$"Help.{key}.{i}"]</li> }</ul></div>
+    </section>
+}

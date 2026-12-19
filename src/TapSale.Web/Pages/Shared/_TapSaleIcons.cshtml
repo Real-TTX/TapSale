@@ -1,0 +1,13 @@
+@model string
+@* The icon of a product or category: one of the records' icons (TapSale.Domain ProductIcons). One this version does not know stays what it is. *@
+<fieldset class="ts-icons">
+    <legend>@L["Common.Icon"]</legend>
+    @foreach (var icon in ProductIcons.All)
+    {
+        <label><input type="radio" name="Icon" value="@icon.Key" checked="@(icon.Key == Model)" /><span aria-hidden="true">@icon.Symbol</span><small>@(Languages.IsGerman ? icon.German : icon.English)</small></label>
+    }
+    @if (!ProductIcons.Contains(Model))
+    {
+        <label><input type="radio" name="Icon" value="@Model" checked /><span aria-hidden="true">@ProductIcons.SymbolOf(Model)</span><small>@Model</small></label>
+    }
+</fieldset>

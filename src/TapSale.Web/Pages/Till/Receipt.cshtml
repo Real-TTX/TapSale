@@ -1,0 +1,69 @@
+@page "/History/{id:guid}"
+@model TapSale.Pages.ReceiptModel
+@{
+    Layout = "_TapSaleLayout";
+    var d = Model.Details;
+    var s = d.Sale;
+    var title = L["Receipt.Title", Ui.Receipt(s.Id)].Value;
+    ViewData["Title"] = title;
+    ViewData["PageSub"] = $"{L[s.Kind == SaleKind.Cancellation ? "History.Cancellation" : "History.Sale"].Value} · {Dates.Stamp(s.SoldAt, Model.Zone)}";
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["History.Title"].Value, Url.Page("/Till/History")), (title, null) };
+    ViewData["Width"] = "narrow";
+}
+
+@if (d.Cancellation is { } c)
+{
+    <div class="mat-alert mat-alert--warning" role="status">@Ui.Icon("info")<div class="mat-alert__body">@L["Receipt.IsCancelled", c.Seller.Name, Dates.Stamp(c.SoldAt, Model.Zone)] <a asp-page="/Till/Receipt" asp-route-id="@c.Id">@L["Receipt.Show"]</a></div></div>
+}
+@if (d.Original is { } o)
+{
+    <div class="mat-alert mat-alert--info" role="status">@Ui.Icon("info")<div class="mat-alert__body">@L["Receipt.Cancels", Dates.Stamp(o.SoldAt, Model.Zone)] <a asp-page="/Till/Receipt" asp-route-id="@o.Id">@L["Receipt.Show"]</a></div></div>
+}
+
+<div class="mat-stats">
+    <div class="mat-stat mat-stat--accent"><span class="mat-stat__label">@L["History.Total"]</span><span class="mat-stat__value">@Ui.Money(s.TotalCents)</span></div>
+    @if (s.TenderedCents is { } given)
+    {
+        <div class="mat-stat"><span class="mat-stat__label">@L["Receipt.Given"]</span><span class="mat-stat__value">@Ui.Money(given)</span></div>
+        <div class="mat-stat"><span class="mat-stat__label">@L["Receipt.Change"]</span><span class="mat-stat__value">@Ui.Money(s.ChangeCents ?? 0)</span></div>
+    }
+</div>
+
+<mat-table caption="@L["History.Items"]">
+    <thead><tr><th scope="col">@L["Receipt.Product"]</th><th scope="col" class="mat-num">@L["Receipt.Quantity"]</th><th scope="col" class="mat-num">@L["Receipt.Price"]</th><th scope="col" class="mat-num">@L["History.Total"]</th></tr></thead>
+    <tbody>
+        @foreach (var line in s.Lines)
+        {
+            <tr>
+                <td data-label="@L["Receipt.Product"]">@line.Name @if (line.Kind != ProductKind.Product) { <span class="mat-pill mat-pill--plain">@L["Reports." + (line.Kind == ProductKind.DepositReturn ? "DepositOut" : "DepositIn")]</span> }</td>
+                <td data-label="@L["Receipt.Quantity"]" class="mat-num">@line.Quantity</td>
+                <td data-label="@L["Receipt.Price"]" class="mat-num ts-num">@Ui.Money(line.PriceCents)</td>
+                <td data-label="@L["History.Total"]" class="mat-num ts-num @(line.TotalCents < 0 ? "ts-minus" : "")">@Ui.Money(line.TotalCents)</td>
+            </tr>
+        }
+    </tbody>
+</mat-table>
+
+<div class="mat-card"><div class="mat-card__body">
+    <dl class="mat-kv">
+        <dt>@L["History.Seller"]</dt><dd>@s.Seller.Name</dd>
+        <dt>@L["History.List"]</dt><dd>@d.ListName</dd>
+        <dt>@L["History.Shift"]</dt><dd>@if (d.Shift is { } shift) { <a asp-page="/Till/Reports" asp-route-shift="@shift.Id">@(shift.Name ?? L["Shifts.Unnamed"].Value)</a> } else { @L["Receipt.NoShift"] }</dd>
+        @if (s.Device.Length > 0)
+        {
+            <dt>@L["Receipt.Device"]</dt><dd>@s.Device</dd>
+        }
+    </dl>
+</div></div>
+
+<form method="post">
+    <input type="hidden" name="CancellationId" value="@Guid.NewGuid()" />
+    <div class="mat-btn-row">
+        <a class="mat-btn mat-btn--secondary" asp-page="/Till/History">@Ui.Icon("back")<span>@L["Common.Back"]</span></a>
+        @if (d.CanCancel)
+        {
+            <span class="mat-btn-row__spacer"></span>
+            <button type="submit" asp-page-handler="Cancel" asp-route-id="@s.Id" class="mat-btn mat-btn--danger" data-confirm="@L["Receipt.Cancel.Confirm", Ui.Money(s.TotalCents)]" data-confirm-ok="@L["Receipt.Cancel"]">@Ui.Icon("undo")<span>@L["Receipt.Cancel"]</span></button>
+        }
+    </div>
+</form>

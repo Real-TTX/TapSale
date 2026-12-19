@@ -5,3 +5,4 @@
 <div id="ts-shell" hidden data-base="@Where.BasePath" data-api="@Where.BrowserApi" data-person="@(SaleHost.Actor is { } actor ? Mapping.IdOf(actor.PersonId) : null)"></div>
 @ClientTexts.Script()
 <script src="~/_content/TapSale.Web/js/shell.js" asp-append-version="true" defer></script>
+<script src="~/_content/TapSale.Web/js/outbox.js" asp-append-version="true" defer></script>

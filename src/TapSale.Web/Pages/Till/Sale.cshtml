@@ -1,0 +1,97 @@
+@page "/Sale"
+@model TapSale.Pages.SaleModel
+@{
+    Layout = "_TapSaleLayout";
+    ViewData["Title"] = L["Menu.Sell"].Value;
+    ViewData["OwnHead"] = true;
+    ViewData["Width"] = "wide";
+    ViewData["PageClass"] = "ts-till-page";
+    var zero = Ui.Money(0);
+}
+@* The till. till.js draws the products, the order and the payment from the data below; it starts and sells without a network (Resources/sw.js, js/outbox.js). *@
+<div id="saleApp" class="ts-till">
+    <div class="sale-head">
+        <div>
+            <p class="eyebrow"><a id="cashShiftLink" asp-page="/Till/Shift" data-href="@Url.Page("/Till/Shift")">@Ui.Icon("clock")<span>@L["Shifts.One"]</span><span id="shiftState" class="ts-shift-state" hidden></span></a></p>
+            <button type="button" id="saleListOpen" class="list-switch" aria-haspopup="dialog" aria-controls="saleListDialog" disabled><span id="saleListName">@L["Till.NoList"]</span><b aria-hidden="true">@Ui.Icon("chevron-down")</b></button>
+        </div>
+        <div class="sale-controls">
+            <button type="button" id="refusedOpen" class="ts-refused" hidden aria-haspopup="dialog">@Ui.Icon("alert")<span id="refusedCount"></span></button>
+            <div class="view-switch" role="group" aria-label="@L["Till.View"]"><button type="button" data-view="tiles" aria-pressed="true"><span>@L["Till.Tiles"]</span></button><button type="button" data-view="list" aria-pressed="false"><span>@L["Till.List"]</span></button></div>
+            <button type="button" id="restaurantToggle" class="restaurant-toggle" aria-pressed="false" title="@L["Till.Restaurant.Help"]"><span>@L["Till.Restaurant"]</span></button>
+        </div>
+    </div>
+    <div class="sale-workspace">
+        <section class="catalog-pane" aria-label="@L["Products.Title"]">
+            <section class="total-display"><span>@L["Till.Total"]</span><strong id="topTotal" data-total>@zero</strong><small id="syncState" role="status">@L["Js.Till.Ready"]</small><button type="button" class="cart-reset cart-reset-standard" data-reset-cart disabled aria-label="@L["Till.Reset"]">@Ui.Icon("trash")<span>@L["Till.Reset.Short"]</span></button></section>
+            <nav id="categoryFilter" class="category-filter" aria-label="@L["Categories.Title"]" hidden></nav>
+            <div id="tillEmpty" class="mat-empty" hidden>
+                <span class="mat-empty__icon">@Ui.Icon("list")</span>
+                <div class="mat-empty__title">@L["Lists.Empty.Title"]</div>
+                <p>@L["Lists.Empty.Text"]</p>
+                <a class="mat-btn mat-btn--primary" asp-page="/Till/ListNew">@Ui.Icon("plus")<span>@L["Lists.New"]</span></a>
+            </div>
+            <div id="tillNoProducts" class="mat-empty" hidden>
+                <span class="mat-empty__icon">@Ui.Icon("tag")</span>
+                <div class="mat-empty__title">@L["Products.Empty.Title"]</div>
+                <p data-manager hidden>@L["Products.Empty.Text"]</p>
+                <p data-seller hidden>@L["Till.NoProducts.Seller"]</p>
+                <a data-manager hidden class="mat-btn mat-btn--primary" id="tillAddProduct" data-href="@Url.Page("/Till/Product", new { listId = Guid.Empty, id = (Guid?)null })">@Ui.Icon("plus")<span>@L["Products.New"]</span></a>
+            </div>
+            <div id="productGrid" class="product-grid tiles"></div>
+        </section>
+        <aside class="order-panel" aria-label="@L["Till.Order"]">
+            <header class="order-panel-head"><div><p class="eyebrow">@L["Till.Ticket"]</p><h2>@L["Till.Order"]</h2></div><div class="order-panel-actions"><span id="orderCount" class="mat-pill mat-pill--accent"></span><button type="button" class="cart-reset cart-reset-order" data-reset-cart disabled aria-label="@L["Till.Reset"]">@Ui.Icon("trash")<span>@L["Till.Reset.Short"]</span></button></div></header>
+            <div id="orderLines" class="order-lines"></div>
+            <div class="order-total"><span>@L["Till.Total"]</span><strong id="orderTotal" data-total>@zero</strong></div>
+            <button type="button" id="payBar" class="pay-bar" disabled><span><small>@L["Till.Pay"]</small><strong id="bottomTotal" data-total>@zero</strong></span><b aria-hidden="true">@Ui.Icon("arrow-right")</b></button>
+        </aside>
+    </div>
+</div>
+<script src="~/_content/TapSale.Web/js/till-boot.js" asp-append-version="true"></script>
+
+<dialog id="saleListDialog" class="sale-list-dialog" aria-labelledby="saleListDialogTitle">
+    <form method="dialog"><button class="dialog-close" value="cancel" aria-label="@L["Common.Dialog.Close"]">@Ui.Icon("x")</button></form>
+    <header class="list-picker-head"><p class="eyebrow">@L["Lists.Title"]</p><h2 id="saleListDialogTitle">@L["Till.ChooseList"]</h2></header>
+    <div id="saleListOptions" class="sale-list-options"></div>
+</dialog>
+
+<dialog id="paymentDialog" class="payment-dialog" aria-label="@L["Till.Pay"]">
+    <form method="dialog"><button class="dialog-close" value="cancel" aria-label="@L["Common.Dialog.Close"]">@Ui.Icon("x")</button></form>
+    <section id="paymentReceipt" class="payment-receipt">
+        <div class="payment-receipt-head"><strong>@L["Till.Order"]</strong><span id="paymentItemCount"></span></div>
+        <button type="button" id="paymentReceiptToggle" class="payment-receipt-toggle" aria-expanded="false" aria-controls="paymentReceiptOverlay"><strong id="paymentReceiptToggleCount"></strong><span>@L["Till.Order.Show"]</span><b aria-hidden="true">@Ui.Icon("arrow-up")</b></button>
+        <div id="paymentLines" class="payment-lines"></div>
+    </section>
+    <section id="paymentReceiptOverlay" class="payment-receipt-overlay" hidden aria-labelledby="paymentReceiptOverlayTitle">
+        <header><div><p class="eyebrow">@L["Till.Ticket"]</p><h2 id="paymentReceiptOverlayTitle">@L["Till.Order"]</h2></div><button type="button" id="paymentReceiptClose" class="dialog-close" aria-label="@L["Till.Order.Close"]">@Ui.Icon("x")</button></header>
+        <div id="paymentOverlayLines" class="payment-lines payment-overlay-lines"></div>
+        <button type="button" id="paymentReceiptBack" class="mat-btn mat-btn--secondary payment-receipt-back">@Ui.Icon("back")<span>@L["Till.BackToPayment"]</span></button>
+    </section>
+    <div id="paymentNormal">
+        <p class="eyebrow">@L["Till.Cash"]</p><h2 id="dueTotal">@zero</h2>
+        <p id="givenLabel" class="given-label">@L["Till.Given"]</p>
+        <div class="given-display"><span class="given-input-wrap"><input id="givenInput" class="given-input" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" readonly aria-labelledby="givenLabel" value="@zero" /><small class="system-keyboard-hint">@L["Till.SystemKeyboard"]</small></span><button type="button" id="clearGiven" class="given-clear" aria-label="@L["Till.Given.Reset"]">@Ui.Icon("x")</button></div>
+        <div class="quick-cash">@foreach (var note in new[] { 5, 10, 20, 50 }) { <button type="button" data-cash="@(note * 100)">@(Languages.IsGerman ? $"{note} €" : $"€{note}")</button> }</div>
+        <div class="keypad">@foreach (var key in new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫" }) { <button type="button" data-key="@key" aria-label="@(key == "C" ? L["Till.Given.Reset"].Value : key == "⌫" ? L["Till.Given.Back"].Value : null)">@key</button> }</div>
+    </div>
+    <div id="paymentPayout" hidden><p class="eyebrow">@L["Till.Payout"]</p><h2 id="payoutTotal">@zero</h2><p>@L["Till.Payout.Confirm"]</p></div>
+    <footer class="payment-actions"><div id="paymentChange" class="change-box"><span>@L["Till.Change"]</span><strong id="changeTotal" aria-live="polite">@zero</strong></div><button type="button" id="completeSale" class="mat-btn mat-btn--primary btn-complete" disabled><span>@L["Till.Complete"]</span></button></footer>
+</dialog>
+
+<dialog id="refusedDialog" class="sale-list-dialog ts-refused-dialog" aria-labelledby="refusedTitle">
+    <form method="dialog"><button class="dialog-close" value="cancel" aria-label="@L["Common.Dialog.Close"]">@Ui.Icon("x")</button></form>
+    <header class="list-picker-head"><h2 id="refusedTitle">@L["Till.Refused"]</h2><p>@L["Till.Refused.Text"]</p></header>
+    <div id="refusedList" class="sale-list-options"></div>
+    <footer class="ts-refused-actions"><button type="button" id="refusedRetry" class="mat-btn mat-btn--primary">@Ui.Icon("refresh")<span>@L["Till.Refused.Retry"]</span></button><button type="button" id="refusedExport" class="mat-btn mat-btn--secondary">@Ui.Icon("download")<span>@L["Till.Refused.Export"]</span></button></footer>
+</dialog>
+
+@* what the till starts with; also without a network, as of the last visit *@
+<script id="tillData" type="application/json">@Html.Raw(Model.Data)</script>
+@section TopActions {
+    <button type="button" id="tillWide" class="mat-btn mat-btn--ghost mat-btn--icon ts-wide-toggle" aria-pressed="false" aria-label="@L["Till.Wide"]" data-tip="@L["Till.Wide"]">@Ui.Icon("sidebar")</button>
+}
+@section Scripts {
+    <script src="~/_content/TapSale.Web/js/money.js" asp-append-version="true" defer></script>
+    <script src="~/_content/TapSale.Web/js/till.js" asp-append-version="true" defer></script>
+}

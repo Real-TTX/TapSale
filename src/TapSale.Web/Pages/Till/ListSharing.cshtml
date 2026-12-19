@@ -1,0 +1,61 @@
+@page "/Lists/{id:guid}/Sharing"
+@model TapSale.Pages.ListSharingModel
+@{
+    Layout = "_TapSaleLayout";
+    var list = Model.List;
+    ViewData["Title"] = list.Name;
+    ViewData["PageTitle"] = $"{L["Members.Title"].Value} – {list.Name}";
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Lists.Title"].Value, Url.Page("/Till/Lists")), (list.Name, Url.Page("/Till/List", new { id = list.Id })), (L["Members.Title"].Value, null) };
+    ViewData["Width"] = "narrow";
+}
+<partial name="_TapSaleListTabs" model="Model" />
+<p class="mat-muted">@L["Members.Intro"]</p>
+
+@if (Model.Owns)
+{
+    <form class="mat-form" method="post" asp-page-handler="Add" asp-route-id="@list.Id" novalidate>
+        <partial name="_MatFormSummary" model="ViewData.ModelState" />
+        <div class="mat-card"><div class="mat-card__body mat-form">
+            <mat-field name="Person" label="@L["Members.Person"]" required autocomplete="off" inputmode="email" value="@Model.Person" hint="@L["Members.Person.Hint"]" msg-required="@L["Members.Person.Required"]" />
+            <mat-field name="Role" kind="select" label="@L["Members.Role"]" options="Model.Roles" value="@Model.Role" />
+            <div><button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("plus")<span>@L["Members.Add"]</span></button></div>
+        </div></div>
+    </form>
+}
+
+<mat-table caption="@L["Members.Title"]">
+    <thead><tr><th scope="col">@L["Common.Name"]</th><th scope="col" class="mat-hide-md">@L["Members.Person"]</th><th scope="col">@L["Members.Role"]</th><th scope="col"><span class="mat-sr-only">@L["Common.Actions"]</span></th></tr></thead>
+    <tbody>
+        @foreach (var m in Model.Members)
+        {
+            <tr>
+                <td data-label="@L["Common.Name"]">@m.Name @if (m.Id == Model.MyId) { <span class="mat-pill mat-pill--plain">@L["Members.You"]</span> }</td>
+                <td data-label="@L["Members.Person"]" class="mat-hide-md">@m.Email</td>
+                <td data-label="@L["Members.Role"]">
+                    @if (Model.Owns && m.Role != ListRole.Owner)
+                    {
+                        <form method="post" asp-page-handler="Role" asp-route-id="@list.Id" class="ts-role">
+                            <input type="hidden" name="Member" value="@m.Id" />
+                            <input type="hidden" name="Role" value="@(m.Role == ListRole.Manager ? ListRole.Seller : ListRole.Manager)" />
+                            <span class="mat-pill mat-pill--plain">@L["Members.Role." + m.Role]</span>
+                            <button type="submit" class="mat-btn mat-btn--ghost mat-btn--sm">@L[m.Role == ListRole.Manager ? "Members.Make.Seller" : "Members.Make.Manager"]</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="mat-pill @(m.Role == ListRole.Owner ? "mat-pill--accent" : "mat-pill--plain")">@L["Members.Role." + m.Role]</span>
+                    }
+                </td>
+                <td class="mat-table__actions">
+                    @if (Model.Owns && m.Role != ListRole.Owner)
+                    {
+                        <form method="post" asp-page-handler="Remove" asp-route-id="@list.Id">
+                            <input type="hidden" name="Member" value="@m.Id" />
+                            <button type="submit" class="mat-btn mat-btn--ghost mat-btn--sm" aria-label="@L["Members.Remove.Named", m.Name]" data-confirm="@L["Members.Remove.Confirm", m.Name]" data-confirm-ok="@L["Members.Remove"]" data-confirm-danger>@Ui.Icon("x")<span>@L["Members.Remove"]</span></button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</mat-table>

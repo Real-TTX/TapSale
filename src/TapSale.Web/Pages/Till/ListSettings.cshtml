@@ -1,0 +1,37 @@
+@page "/Lists/{id:guid}/Settings"
+@model TapSale.Pages.ListSettingsModel
+@{
+    Layout = "_TapSaleLayout";
+    var list = Model.List;
+    ViewData["Title"] = list.Name;
+    ViewData["PageTitle"] = $"{L["Lists.Settings"].Value} – {list.Name}";
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Lists.Title"].Value, Url.Page("/Till/Lists")), (list.Name, Url.Page("/Till/List", new { id = list.Id })), (L["Lists.Settings"].Value, null) };
+    ViewData["Width"] = "narrow";
+}
+<partial name="_TapSaleListTabs" model="Model" />
+<form class="mat-form" method="post" asp-route-id="@list.Id" novalidate>
+    <partial name="_MatFormSummary" model="ViewData.ModelState" />
+    <div class="mat-card"><div class="mat-card__body mat-form">
+        <mat-field name="Name" label="@L["Common.Name"]" required maxlength="@Limits.ListName" value="@Model.Name" msg-required="@L["Lists.Name.Required"]" />
+        <mat-field name="Display" kind="select" label="@L["Lists.Display"]" options="Model.Displays" value="@Model.Display" />
+        <mat-field name="Active" kind="switch" label="@L["Lists.Active"]" value="@Model.Active" hint="@L["Lists.Active.Hint"]" />
+    </div></div>
+    <mat-buttons save="@L["Common.Save"]" back="@Url.Page("/Till/List", new { id = list.Id })" />
+</form>
+
+@if (Model.Owns)
+{
+    <form class="mat-form" method="post" asp-page-handler="Delete" asp-route-id="@list.Id" novalidate data-delete-list>
+        <div class="mat-card">
+            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("trash")@L["Lists.Delete"]</h2></div>
+            <div class="mat-card__body mat-form">
+                @if (Model.Sales > 0)
+                {
+                    <p>@L["Lists.Delete.WithSales", Model.Sales]</p>
+                    <mat-field name="TypedName" label="@L["Lists.Delete.TypeName"]" required autocomplete="off" value="@Model.TypedName" placeholder="@list.Name" msg-required="@L["Lists.Delete.WrongName"]" />
+                }
+                <div><button type="submit" class="mat-btn mat-btn--danger" data-confirm="@L["Lists.Delete.Confirm", list.Name]" data-confirm-ok="@L["Lists.Delete"]" data-confirm-danger>@Ui.Icon("trash")<span>@L["Lists.Delete"]</span></button></div>
+            </div>
+        </div>
+    </form>
+}

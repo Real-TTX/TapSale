@@ -51,6 +51,7 @@ builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<ExternalSignInService>();
 builder.Services.AddScoped<AccountDataService>();
+builder.Services.AddScoped<Profiles>();
 builder.Services.AddScoped<UserAdmin>();
 builder.Services.AddScoped<AppDeviceService>();
 builder.Services.AddScoped<InstanceService>();

@@ -1,0 +1,38 @@
+@page "/Lists/{id:guid}"
+@model TapSale.Pages.ListModel
+@{
+    Layout = "_TapSaleLayout";
+    var list = Model.List;
+    ViewData["Title"] = list.Name;
+    ViewData["PageSub"] = list.Role == ListRole.Owner ? null : $"{L["Members.Role." + list.Role].Value} · {list.Owner.Name}";
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Lists.Title"].Value, Url.Page("/Till/Lists")), (list.Name, null) };
+    ViewData["Width"] = "narrow";
+}
+<partial name="_TapSaleListTabs" model="Model" />
+
+@if (list.Products.Count == 0)
+{
+    <partial name="_MatEmpty" model="@(new EmptyStateModel("tag", L["Products.Empty.Title"].Value, L[Model.Manages ? "Products.Empty.Text" : "Till.NoProducts.Seller"].Value, true, Model.Manages ? Url.Page("/Till/Product", new { listId = list.Id }) : null, L["Products.New"].Value))" />
+}
+else
+{
+    <partial name="_TapSaleOrder" model="@(new OrderModel(Model.Manages, list.Id, "products", L["Products.Title"].Value, Model.Rows))" />
+}
+
+<div class="mat-actions">
+    @if (Model.Manages && list.Products.Count > 0)
+    {
+        <a class="mat-btn mat-btn--primary" asp-page="/Till/Product" asp-route-listId="@list.Id">@Ui.Icon("plus")<span>@L["Products.New"]</span></a>
+    }
+    @if (list.IsActive)
+    {
+        <a class="mat-btn mat-btn--secondary" asp-page="/Till/Sale" asp-route-list="@list.Id">@Ui.Icon("tapsale")<span>@L["Lists.Open"]</span></a>
+    }
+    @if (!Model.Owns)
+    {
+        <form method="post" asp-page-handler="Leave" asp-route-id="@list.Id"><button type="submit" class="mat-btn mat-btn--ghost" data-confirm="@L["Lists.Leave.Confirm", list.Name]" data-confirm-ok="@L["Lists.Leave"]" data-confirm-danger>@Ui.Icon("logout")<span>@L["Lists.Leave"]</span></button></form>
+    }
+</div>
+@section Scripts {
+    <script src="~/_content/TapSale.Web/js/order.js" asp-append-version="true" defer></script>
+}

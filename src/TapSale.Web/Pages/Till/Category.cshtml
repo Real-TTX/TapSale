@@ -1,0 +1,21 @@
+@page "/Lists/{listId:guid}/Category/{id:guid?}"
+@model TapSale.Pages.CategoryModel
+@{
+    Layout = "_TapSaleLayout";
+    var title = Model.IsNew ? L["Categories.New"].Value : Model.Known!.Name;
+    var back = Url.Page("/Till/ListCategories", new { id = Model.List.Id });
+    ViewData["Title"] = title;
+    ViewData["Crumbs"] = new List<(string, string?)> { (Model.List.Name, Url.Page("/Till/List", new { id = Model.List.Id })), (L["Categories.Title"].Value, back), (title, null) };
+    ViewData["Width"] = "narrow";
+}
+<form class="mat-form" method="post" novalidate>
+    <partial name="_MatFormSummary" model="ViewData.ModelState" />
+    <input type="hidden" name="CategoryId" value="@Model.CategoryId" />
+    <div class="mat-card"><div class="mat-card__body mat-form">
+        <mat-field name="Name" label="@L["Common.Name"]" required maxlength="@Limits.CategoryName" value="@Model.Name" msg-required="@L["Common.Name.Required"]" />
+        <partial name="_TapSaleIcons" model="Model.Icon" />
+        <mat-field name="Color" kind="colour" label="@L["Common.Color"]" value="@Model.Color" />
+        <mat-field name="Active" kind="switch" label="@L["Lists.Active"]" value="@Model.Active" />
+    </div></div>
+    <mat-buttons save="@L[Model.IsNew ? "Categories.Create" : "Common.Save"]" back="@back" delete-handler="@(Model.IsNew ? null : "Delete")" delete-confirm="@L["Categories.Delete.Confirm", Model.Name]" />
+</form>

@@ -51,7 +51,7 @@ public static class TapSaleWeb
         await scope.ServiceProvider.GetRequiredService<TapSaleDb>().Database.MigrateAsync(ct);
     }
 
-    /// <summary>The Razor Pages of TapSale.Web, as page names (<c>/TapSale/Sale</c>): what a host serves of TapSale, and checks against its own pages.</summary>
+    /// <summary>The Razor Pages of TapSale.Web, as page names (<c>/Till/Sale</c>): what a host serves of TapSale, and checks against its own pages.</summary>
     public static IReadOnlyList<string> PageNames { get; } = [.. new RazorCompiledItemLoader().LoadItems(typeof(TapSaleWeb).Assembly)
         .Where(i => i.Kind == "mvc.1.0.razor-page" && i.Identifier.StartsWith("/Pages/", StringComparison.Ordinal))
         .Select(i => i.Identifier["/Pages".Length..^".cshtml".Length])

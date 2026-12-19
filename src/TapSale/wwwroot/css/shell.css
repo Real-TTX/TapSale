@@ -1,0 +1,41 @@
+/* The standalone TapSale: the start page, the sign-in, the settings and the mark in the menu. Everything else is MatUi and the product's tapsale.css. */
+
+/* the word mark: one image for light and one for dark surfaces */
+.ts-brandmark { display: block; height: 36px; width: auto; }
+.ts-brandmark--dark { display: none; }
+:root[data-theme="dark"] .ts-brandmark--light { display: none; }
+:root[data-theme="dark"] .ts-brandmark--dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ts-brandmark--light { display: none; }
+  :root:not([data-theme="light"]) .ts-brandmark--dark { display: block; }
+}
+
+/* the network: only while it is away */
+.ts-offline { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px; border: 0; border-radius: var(--mat-radius-pill); background: var(--mat-warning-bg); color: var(--mat-warning-text); font: inherit; font-size: var(--mat-fs-sm); font-weight: 600; cursor: pointer; }
+.ts-offline[hidden] { display: none; }
+
+/* ---- the start page ---- */
+.ts-landing { grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--mat-space-8); }
+.ts-hero { display: grid; justify-items: center; gap: var(--mat-space-3); max-width: 46rem; text-align: center; }
+.ts-hero h1 { font-size: var(--mat-fs-3xl); }
+.ts-hero__lead { max-width: 38rem; color: var(--mat-text-muted); font-size: var(--mat-fs-lg); }
+.ts-hero__actions { justify-content: center; margin-top: var(--mat-space-3); }
+.ts-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--mat-space-4); width: 100%; max-width: 62rem; }
+.ts-features h2 { display: flex; align-items: center; gap: var(--mat-space-2); margin: 0 0 var(--mat-space-2); font-size: var(--mat-fs-lg); }
+.ts-features h2 .mat-icon { color: var(--mat-accent-text); }
+.ts-features p { margin: 0; color: var(--mat-text-muted); }
+
+/* ---- sign-in ---- */
+.ts-auth-foot { justify-content: center; gap: var(--mat-space-2) var(--mat-space-5); }
+.ts-lang { display: inline-flex; gap: var(--mat-space-1); margin: 0; }
+.ts-center { justify-content: center; text-align: center; }
+.ts-intro { color: var(--mat-text-muted); }
+.ts-device-code { margin: 0 0 var(--mat-space-3); font-family: var(--mat-mono); font-size: 1.75rem; font-weight: 600; letter-spacing: .12em; }
+.ts-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--mat-space-2) var(--mat-space-4); margin: var(--mat-space-4) 0; text-align: left; }
+.ts-dl dt { color: var(--mat-text-muted); }
+.ts-dl dd { margin: 0; overflow-wrap: anywhere; }
+
+/* ---- settings: the app at the top ---- */
+.ts-apphead { display: flex; align-items: center; gap: var(--mat-space-4); }
+.ts-apphead div { display: grid; }
+.ts-apphead strong { font-size: var(--mat-fs-xl); }
