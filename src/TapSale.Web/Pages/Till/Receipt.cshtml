@@ -21,11 +21,11 @@
 }
 
 <div class="mat-stats">
-    <div class="mat-stat mat-stat--accent"><span class="mat-stat__label">@L["History.Total"]</span><span class="mat-stat__value">@Ui.Money(s.TotalCents)</span></div>
+    <div class="mat-stat mat-stat--accent"><span class="mat-stat__label">@L["History.Total"]</span><span class="mat-stat__value">@Ui.Money(s.TotalCents, d.Currency)</span></div>
     @if (s.TenderedCents is { } given)
     {
-        <div class="mat-stat"><span class="mat-stat__label">@L["Receipt.Given"]</span><span class="mat-stat__value">@Ui.Money(given)</span></div>
-        <div class="mat-stat"><span class="mat-stat__label">@L["Receipt.Change"]</span><span class="mat-stat__value">@Ui.Money(s.ChangeCents ?? 0)</span></div>
+        <div class="mat-stat"><span class="mat-stat__label">@L["Receipt.Given"]</span><span class="mat-stat__value">@Ui.Money(given, d.Currency)</span></div>
+        <div class="mat-stat"><span class="mat-stat__label">@L["Receipt.Change"]</span><span class="mat-stat__value">@Ui.Money(s.ChangeCents ?? 0, d.Currency)</span></div>
     }
 </div>
 
@@ -37,8 +37,8 @@
             <tr>
                 <td data-label="@L["Receipt.Product"]">@line.Name @if (line.Kind != ProductKind.Product) { <span class="mat-pill mat-pill--plain">@L["Reports." + (line.Kind == ProductKind.DepositReturn ? "DepositOut" : "DepositIn")]</span> }</td>
                 <td data-label="@L["Receipt.Quantity"]" class="mat-num">@line.Quantity</td>
-                <td data-label="@L["Receipt.Price"]" class="mat-num ts-num">@Ui.Money(line.PriceCents)</td>
-                <td data-label="@L["History.Total"]" class="mat-num ts-num @(line.TotalCents < 0 ? "ts-minus" : "")">@Ui.Money(line.TotalCents)</td>
+                <td data-label="@L["Receipt.Price"]" class="mat-num ts-num">@Ui.Money(line.PriceCents, d.Currency)</td>
+                <td data-label="@L["History.Total"]" class="mat-num ts-num @(line.TotalCents < 0 ? "ts-minus" : "")">@Ui.Money(line.TotalCents, d.Currency)</td>
             </tr>
         }
     </tbody>
@@ -63,7 +63,7 @@
         @if (d.CanCancel)
         {
             <span class="mat-btn-row__spacer"></span>
-            <button type="submit" asp-page-handler="Cancel" asp-route-id="@s.Id" class="mat-btn mat-btn--danger" data-confirm="@L["Receipt.Cancel.Confirm", Ui.Money(s.TotalCents)]" data-confirm-ok="@L["Receipt.Cancel"]">@Ui.Icon("undo")<span>@L["Receipt.Cancel"]</span></button>
+            <button type="submit" asp-page-handler="Cancel" asp-route-id="@s.Id" class="mat-btn mat-btn--danger" data-confirm="@L["Receipt.Cancel.Confirm", Ui.Money(s.TotalCents, d.Currency)]" data-confirm-ok="@L["Receipt.Cancel"]">@Ui.Icon("undo")<span>@L["Receipt.Cancel"]</span></button>
         }
     </div>
 </form>

@@ -13,6 +13,7 @@
     <partial name="_MatFormSummary" model="ViewData.ModelState" />
     <div class="mat-card"><div class="mat-card__body mat-form">
         <mat-field name="Name" label="@L["Common.Name"]" required maxlength="@Limits.ListName" value="@Model.Name" msg-required="@L["Lists.Name.Required"]" />
+        <mat-field name="Currency" kind="select" label="@L["Lists.Currency"]" options="Model.CurrencyChoices" value="@Model.Currency" disabled="@Model.CurrencyIsFixed" hint="@L[Model.CurrencyIsFixed ? "Lists.Currency.IsFixed" : "Lists.Currency.Hint"]" />
         <mat-field name="Display" kind="select" label="@L["Lists.Display"]" options="Model.Displays" value="@Model.Display" />
         <mat-field name="Active" kind="switch" label="@L["Lists.Active"]" value="@Model.Active" hint="@L["Lists.Active.Hint"]" />
     </div></div>

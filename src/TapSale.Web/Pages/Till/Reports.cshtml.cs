@@ -10,6 +10,12 @@ public sealed class ReportsModel(HistoryService history) : SalePageModel
 
     public Period Period { get; private set; } = null!;
 
+    /// <summary>The currency of every amount of the report.</summary>
+    public Currency Currency { get; private set; } = Currencies.Of(null);
+
+    /// <summary>The currencies of the lists the report could be about; more than one: the person chooses, they are never added.</summary>
+    public List<Currency> Others { get; private set; } = [];
+
     public List<NamedId> Lists { get; private set; } = [];
 
     public HistoryFilter Filter { get; private set; } = null!;
@@ -43,11 +49,15 @@ public sealed class ReportsModel(HistoryService history) : SalePageModel
             SellerId = Mapping.TryPerson(Request.Query["seller"], out var seller) ? seller : null,
             ShiftId = shift,
         };
+        Others = await history.CurrenciesAsync(Me, Filter, Ct);
+        Currency = Others.FirstOrDefault(c => c.Code == Request.Query["currency"]) ?? Others[0];
+        Filter = Filter with { Currency = Currency.Code };
         (Report, ListOfShift) = await history.ReportAsync(Me, Filter, Ct);
         (Lists, _) = await history.ChoicesAsync(Me, Ct);
         Period = new Period("/Till/Reports", Filter.From, Filter.To, today, new Dictionary<string, string?>
         {
             ["list"] = Filter.ListId?.ToString(), ["seller"] = Filter.SellerId is { } p ? Mapping.IdOf(p) : null, ["all"] = "1",
+            ["currency"] = Others.Count > 1 ? Currency.Code : null,
         });
     }
 

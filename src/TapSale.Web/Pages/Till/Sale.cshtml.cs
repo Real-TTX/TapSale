@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using TapSale.Api;
 using TapSale.Services;
 
 namespace TapSale.Pages;
@@ -26,6 +27,7 @@ public sealed class SaleModel(ListService lists, SaleService sales) : SalePageMo
             person = Mapping.IdOf(Me.PersonId),
             state = answer.State,
             lists = answer.Lists.Where(l => l.IsActive),
+            currencies = TillApi.CurrenciesOf(answer.Lists),
             shifts = await sales.OpenShiftsAsync(Me.PersonId, Ct),
             icons = ProductIcons.All.ToDictionary(i => i.Key, i => i.Symbol),
         }, Json);

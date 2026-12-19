@@ -39,6 +39,48 @@ const until = async (read, wanted, ms = 15000) => {
 const close = async page => { equal(page.errors, [], 'no error on the page'); await page.context().close(); };
 
 const cases = {
+  async 'a currency of its own'() {
+    // names of this run: the till's list has those of the runs before too
+    const run = Date.now().toString(36);
+    const yen = await admin.make('Matsuri', [['Tee', 350]], { currency: 'JPY' }), dinar = await admin.make(`Souk ${run}`, [['Tee', 1250]], { currency: 'KWD' });
+    const dong = await admin.make(`Chợ ${run}`, [['Tee', 45000]], { currency: 'VND' });
+    const page = await till(yen, { width: 390, height: 844, touch: true });
+    const notes = () => page.evaluate(() => [...document.querySelectorAll('#quickCash button')].map(b => b.textContent.replace(/\u00a0/g, ' ')));
+    await tap(page, 'Tee', 4);
+    equal(await page.textContent('#orderTotal'), '¥1,400', 'yen have no decimals');
+    equal(await notes(), ['¥500', '¥1,000', '¥5,000', '¥10,000'], 'the notes of Japan');
+    await pay(page, '5000');
+    equal(await page.textContent('#changeTotal'), '¥3,600', 'the change');
+    await page.click('#clearGiven');
+    for (const key of '1400') await page.click(`[data-key="${key}"]`);
+    equal(await page.inputValue('#givenInput'), '¥1,400', 'typed digits are whole yen');
+    await page.click('#completeSale');
+    equal(await until(async () => (await admin.feed(yen.id)).map(x => [x.totalCents, x.tenderedCents]), [[1400, 1400]]), [[1400, 1400]], 'and it arrives like that');
+
+    // another list in the same till: its currency, its notes
+    await page.click('#saleListOpen'); await page.click(`.sale-list-option:has-text("${dinar.name}")`);
+    await tap(page, 'Tee');
+    equal((await page.textContent('#orderTotal')).replace(/\u00a0/g, ' '), 'KWD 1.250', 'dinars have three');
+    await pay(page, '5000');
+    equal((await page.textContent('#changeTotal')).replace(/\u00a0/g, ' '), 'KWD 3.750', 'five dinars are 5.000');
+    await page.keyboard.press('Escape');
+    await page.click('#saleListOpen'); await page.click(`.sale-list-option:has-text("${dong.name}")`);
+    await tap(page, 'Tee', 3);
+    await pay(page);
+    const fits = await page.evaluate(() => [...document.querySelectorAll('#quickCash button')].every(b => b.scrollWidth <= b.clientWidth));
+    check(fits, `long notes fit on a phone: ${(await notes()).join(', ')}`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/dong.png` });
+
+    // without a network the till knows the currency too
+    await page.keyboard.press('Escape');
+    await page.context().setOffline(true);
+    await pay(page, '200000'); await page.click('#completeSale');
+    equal(await count(page, 'pending'), 1, 'a sale waits');
+    await page.context().setOffline(false);
+    equal(await until(async () => (await admin.feed(dong.id)).map(x => [x.totalCents, x.changeCents]), [[135000, 65000]]), [[135000, 65000]], 'and arrives');
+    page.errors = page.errors.filter(e => !/fetch|network|offline/i.test(e));
+    await close(page);
+  },
   async 'a sale with change'() {
     const list = await admin.make('Verkauf', [['Cola', 250], ['Wurst', 350], ['Becher zurück', 200, { kind: 'depositReturn' }]]);
     const page = await till(list);

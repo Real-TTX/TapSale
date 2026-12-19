@@ -26,10 +26,16 @@ public static partial class Ui
     public static string Initials(string name) => UiHtml.Initials(name);
 
     /// <summary>An amount in the language of the page: <c>3,50 €</c> / <c>€3.50</c>.</summary>
-    public static string Money(long cents) => Domain.Selling.Money.Format(cents, Languages.Current);
+    public static string Money(long cents, Currency currency) => Domain.Selling.Money.Format(cents, currency, Languages.Current);
 
     /// <summary>An amount as it is typed into a field: <c>3,50</c> / <c>3.50</c>.</summary>
-    public static string Amount(long cents) => Domain.Selling.Money.Plain(cents, Languages.Current);
+    public static string Amount(long cents, Currency currency) => Domain.Selling.Money.Plain(cents, currency, Languages.Current);
+
+    /// <summary>What a person should type, for a message: "120,50" of a currency with two decimals is "120,500" with three and "12050" without any.</summary>
+    public static string Example(long cents, Currency currency) => Amount(currency.Digits == 3 ? cents * 10 : cents, currency);
+
+    /// <summary>The currencies to choose from: <c>CHF – Schweizer Franken</c>, by their code.</summary>
+    public static IEnumerable<Choice> Currencies(IEnumerable<Currency> all) => all.Select(c => new Choice(c.Code, $"{c.Code} – {c.Name(Languages.Current)}"));
 
     /// <summary>The short number of a receipt: the beginning of its id.</summary>
     public static string Receipt(Guid id) => id.ToString()[..8];

@@ -26,7 +26,7 @@ public sealed class ListModel(ListService lists, ShareService sharing, SaleOptio
             p.Id, p.Name,
             string.Join(" · ", new[] { p.CategoryId is { } c ? categories.GetValueOrDefault(c) : null, p.Kind == ProductKind.Product ? null : Text.T("Products.Kind." + p.Kind) }.Where(x => x is not null)),
             ProductIcons.SymbolOf(p.Icon), p.Color, p.ImageId is { } image ? $"{where.BrowserApi}/images/{image}" : null,
-            Ui.Money(p.Kind == ProductKind.DepositReturn ? -p.PriceCents : p.PriceCents), p.IsActive,
+            Ui.Money(p.Kind == ProductKind.DepositReturn ? -p.PriceCents : p.PriceCents, Currencies.Of(List.Currency)), p.IsActive,
             Manages ? Url.Page("/Till/Product", new { listId = id, id = p.Id }) : null))];
         return Page();
     }

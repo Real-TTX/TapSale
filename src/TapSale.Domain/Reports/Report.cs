@@ -22,7 +22,7 @@ public sealed record ReportFilter
 /// <summary>
 /// The numbers of a list: revenue, how often something was sold, and both by product, day, seller and shift. Computed from the sales a place knows
 /// (<see cref="Build"/>), so the server and an app that is offline show the same numbers. A cancellation counts where it happened (its day, its shift, its person), not
-/// where the sale was.
+/// where the sale was. Amounts of different currencies are never added: the sales and shifts of one report come from lists of one currency.
 /// </summary>
 public sealed record Report
 {

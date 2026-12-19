@@ -11,7 +11,8 @@ public sealed class CsvTests
 
     private static string? ShiftName(Guid id) => id == Sample.Evening.Id ? "Samstag, Abend" : null;
 
-    private static string Write(string language, string zone = "Europe/Berlin") => SaleCsv.Write(Sample.Sales, ListName, ShiftName, Days.Zone(zone), language);
+    private static string Write(string language, string zone = "Europe/Berlin", string currency = "EUR")
+        => SaleCsv.Write(Sample.Sales, ListName, id => id == Sample.List ? currency : null, ShiftName, Days.Zone(zone), language);
 
     [Theory]
     [InlineData("=1+1", "\"'=1+1\"")]
@@ -27,9 +28,16 @@ public sealed class CsvTests
     [Fact]
     public void German_amounts_have_a_decimal_comma()
     {
-        Assert.Contains(";2;2,50;5,00\r\n", Write("de"));
-        Assert.Contains(";2;2.50;5.00\r\n", Write("en"));
+        Assert.Contains(";2;2,50;5,00;EUR\r\n", Write("de"));
+        Assert.Contains(";2;2.50;5.00;EUR\r\n", Write("en"));
         Assert.Contains("2026-06-21 00:00:00;", Write("de"));
+    }
+
+    [Fact]
+    public void Every_row_says_its_currency_and_has_its_decimals()
+    {
+        Assert.Contains(";2;250;500;JPY\r\n", Write("de", currency: "JPY"));
+        Assert.Contains(";2;0.250;0.500;KWD\r\n", Write("en", currency: "KWD"));
     }
 
     [Fact]
@@ -37,7 +45,7 @@ public sealed class CsvTests
     {
         var rows = Write("en").Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Skip(1).ToList();
         Assert.Equal(Sample.Sales.Sum(s => s.Lines.Count), rows.Count);
-        Assert.Equal(Sample.Sales.Sum(s => s.TotalCents), rows.Sum(r => (long)(decimal.Parse(r[(r.LastIndexOf(';') + 1)..], CultureInfo.InvariantCulture) * 100)));
+        Assert.Equal(Sample.Sales.Sum(s => s.TotalCents), rows.Sum(r => (long)(decimal.Parse(r.Split(';')[^2], CultureInfo.InvariantCulture) * 100)));
         Assert.Equal([0xEF, 0xBB, 0xBF], SaleCsv.Bytes("x")[..3]);
     }
 
@@ -48,10 +56,13 @@ public sealed class CsvTests
                     "an apostrophe when a spreadsheet would run them (\"texts\"). Written by TapSale's tests; every port must give the same answers.",
         ["sales"] = Fixture.Array(Sample.Sales, Fixture.Json),
         ["lists"] = new JsonObject { [Sample.List.ToString()] = "Sommerfest" },
+        ["currency"] = "EUR, when a case names no other",
         ["shifts"] = new JsonObject { [Sample.Evening.Id.ToString()] = "Samstag, Abend" },
         ["cases"] = new JsonArray(
             new JsonObject { ["language"] = "de", ["timeZone"] = "Europe/Berlin", ["expect"] = Write("de") },
-            new JsonObject { ["language"] = "en", ["timeZone"] = "UTC", ["expect"] = Write("en", "UTC") }),
+            new JsonObject { ["language"] = "en", ["timeZone"] = "UTC", ["expect"] = Write("en", "UTC") },
+            new JsonObject { ["language"] = "de", ["timeZone"] = "Asia/Tokyo", ["currency"] = "JPY", ["expect"] = Write("de", "Asia/Tokyo", "JPY") },
+            new JsonObject { ["language"] = "en", ["timeZone"] = "Asia/Kuwait", ["currency"] = "KWD", ["expect"] = Write("en", "Asia/Kuwait", "KWD") }),
         ["texts"] = Fixture.Array(["=1+1", "+49 123", "-x", "@cmd", "\t=1", "\r\n", "Bier; \"groß\"", "a=b", "", "'x"], t => new JsonObject { ["text"] = t, ["cell"] = SaleCsv.Text(t) }),
     });
 }

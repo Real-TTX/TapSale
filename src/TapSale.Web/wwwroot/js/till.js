@@ -6,7 +6,7 @@
   if (!app || !window.TapSale) return;
   const { t, api, language, person } = window.TapSale;
   const outbox = window.TapSaleOutbox;
-  const money = cents => window.TapSaleMoney.format(cents, language);
+  const { format, whole, parse, euro } = window.TapSaleMoney;
   const $ = id => document.getElementById(id);
 
   const grid = $('productGrid'), categoryFilter = $('categoryFilter'), payBar = $('payBar');
@@ -33,6 +33,9 @@
   let saleId = null, writing = false;
 
   const currentList = () => data.lists.find(l => l.id === listId) ?? { id: '', name: '', products: [], categories: [], role: 'seller' };
+  /* every amount of the till is in the currency of its list */
+  const currency = () => data.currencies?.[currentList().currency] ?? euro;
+  const money = cents => format(cents, currency(), language);
   /* what is sold: the active products in the order of the list; a category that is switched off does not group */
   const products = () => currentList().products.filter(p => p.isActive);
   const categoryOf = product => currentList().categories.find(c => c.id === product.categoryId && c.isActive);
@@ -242,6 +245,7 @@
 
   function renderHead() {
     const list = currentList(), manages = list.role !== 'seller';
+    renderNotes();
     $('saleListName').textContent = list.id ? list.name : t('Js.Till.NoList');
     listOpen.disabled = !data.lists.length;
     $('tillEmpty').hidden = data.lists.length > 0;
@@ -395,16 +399,30 @@
   addEventListener('resize', () => { if (dialog.open) updatePaymentReceiptLayout(); });
 
   const MAX_GIVEN = 99999999;
-  document.querySelectorAll('[data-cash]').forEach(b => { b.onclick = () => {
-    given = Math.min(MAX_GIVEN, given + Number(b.dataset.cash));
-    inputDigits = String(given);
-    updatePayment();
-  }; });
+  /* the notes of the currency, to take them with one tap */
+  function renderNotes() {
+    const notes = $('quickCash'), money = currency(), unit = 10 ** money.digits;
+    if (notes.dataset.currency === money.code) return;
+    notes.dataset.currency = money.code;
+    // four stand in a row on a phone: "100.000 ₫" does not fit there, the sign is above in the total
+    const labels = money.notes.map(note => whole(note, money, language)), short = labels.some(label => label.length > 7);
+    notes.replaceChildren(...money.notes.map((note, i) => {
+      const b = button('', short ? whole(note, { sign: '' }, language).trim() : labels[i]);
+      b.setAttribute('aria-label', labels[i]);
+      b.dataset.cash = note * unit;
+      b.onclick = () => {
+        given = Math.min(MAX_GIVEN, given + note * unit);
+        inputDigits = String(given);
+        updatePayment();
+      };
+      return b;
+    }));
+  }
   $('clearGiven').onclick = () => { given = 0; inputDigits = ''; updatePayment(); };
   givenInput.addEventListener('input', () => {
     if (givenInput.readOnly) return;
     // an amount that is none (yet) pays nothing: it is never guessed
-    given = Math.max(0, Math.min(MAX_GIVEN, window.TapSaleMoney.parse(givenInput.value) ?? 0));
+    given = Math.max(0, Math.min(MAX_GIVEN, parse(givenInput.value, currency()) ?? 0));
     inputDigits = String(given || '');
     updatePayment(true);
   });
@@ -438,7 +456,7 @@
       id: saleId, listId, shiftId: shift()?.id, soldAt: new Date().toISOString(), totalCents: due, tenderedCents: due > 0 ? given : undefined,
       lines: order.map(p => ({ productId: p.id, versionId: p.versionId, quantity: cart[p.id] })),
     };
-    const show = { list: currentList().name, lines: order.map(p => ({ name: p.name, quantity: cart[p.id], totalCents: signedPrice(p) * cart[p.id] })) };
+    const show = { list: currentList().name, currency: currency(), lines: order.map(p => ({ name: p.name, quantity: cart[p.id], totalCents: signedPrice(p) * cart[p.id] })) };
     try {
       await outbox.add(person, sale, show);
     } catch (error) {
@@ -477,7 +495,7 @@
     if (body.person !== person) { location.reload(); return false; }
     signedOut = false;
     token = { header: body.header, value: body.token };
-    const next = { at: new Date().toISOString(), state: body.state, lists: body.lists, shifts: body.shifts };
+    const next = { at: new Date().toISOString(), state: body.state, lists: body.lists, currencies: body.currencies, shifts: body.shifts };
     const changed = body.state !== data.state;
     data.state = body.state;
     if (changed || !sameShifts(body.shifts)) take(next);
@@ -545,7 +563,7 @@
     $('refusedList').replaceChildren(...entries.map(e => {
       const item = make('article', 'ts-refused-item'), head = make('header');
       const when = new Date(e.soldAt).toLocaleString(language === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' });
-      head.append(make('span', '', `${when}${e.show?.list ? ` · ${e.show.list}` : ''}`), make('span', '', e.sale ? money(e.sale.totalCents) : ''));
+      head.append(make('span', '', `${when}${e.show?.list ? ` · ${e.show.list}` : ''}`), make('span', '', e.sale ? format(e.sale.totalCents, e.show?.currency ?? euro, language) : ''));
       item.append(head, make('small', '', (e.show?.lines ?? []).map(l => `${l.quantity}× ${l.name}`).join(', ')), make('p', '', e.message ?? ''));
       const actions = make('footer');
       if (e.error === 'shift_unknown' && e.sale) {

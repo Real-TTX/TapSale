@@ -166,6 +166,7 @@
 .given-clear { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border: 0; border-radius: var(--mat-radius-lg); background: color-mix(in srgb,var(--ink),transparent 91%); color: var(--ink); font-size: 24px; line-height: 1; }
 .given-clear:hover, .given-clear:focus-visible { background: color-mix(in srgb,var(--danger),transparent 84%); color: var(--danger-text); }
 .quick-cash, .keypad { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; margin: 16px 0; }
+.quick-cash button { min-width: 0; white-space: nowrap; }
 .quick-cash button, .keypad button { border: 1px solid var(--line); background: var(--paper); border-radius: var(--mat-radius-lg); padding: 15px 4px; font-size: 18px; font-weight: 750; }
 .keypad { grid-template-columns: repeat(3,1fr); }
 .keypad button { font-size: 24px; }

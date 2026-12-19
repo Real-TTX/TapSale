@@ -22,6 +22,8 @@ public sealed class ShiftModel(ListService lists, SaleService sales) : SalePageM
 
     public SaleList Current { get; private set; } = new();
 
+    public Currency Currency => Currencies.Of(Current.Currency);
+
     public (Shift Shift, long ExpectedCents, int Sales)? Open { get; private set; }
 
     public Task OnGetAsync() => LoadAsync();
@@ -29,7 +31,7 @@ public sealed class ShiftModel(ListService lists, SaleService sales) : SalePageM
     public async Task<IActionResult> OnPostOpenAsync()
     {
         await LoadAsync();
-        if (Money.TryParse(Opening, Limits.MaxCashCents, out var cents))
+        if (Money.TryParse(Opening, Currency, Limits.MaxCashCents, out var cents))
         {
             var opened = await sales.OpenShiftAsync(Me, Id, new ShiftInput { ListId = Current.Id, OpeningCents = cents }, Ct);
             if (opened.Ok)
@@ -41,27 +43,27 @@ public sealed class ShiftModel(ListService lists, SaleService sales) : SalePageM
             return Refused(opened.Problem!, ("openingCents", nameof(Opening)));
         }
 
-        AddError(nameof(Opening), Text.T("Shifts.Amount.Invalid"));
+        AddError(nameof(Opening), Text.T("Shifts.Amount.Invalid", Ui.Example(12050, Currency)));
         return Page();
     }
 
     public async Task<IActionResult> OnPostCloseAsync()
     {
         await LoadAsync();
-        if (Money.TryParse(Counted, Limits.MaxCashCents, out var cents))
+        if (Money.TryParse(Counted, Currency, Limits.MaxCashCents, out var cents))
         {
             var closed = await sales.CloseShiftAsync(Me, Id, new ShiftCloseInput { CountedCents = cents, Name = Name }, Ct);
             if (closed.Ok)
             {
                 var difference = Open is { } open && open.Shift.Id == Id ? cents - open.ExpectedCents : 0;
-                Flash(difference == 0 ? Text.T("Shifts.Closed.Exact") : Text.T("Shifts.Closed.Difference", Ui.Money(difference)));
+                Flash(difference == 0 ? Text.T("Shifts.Closed.Exact") : Text.T("Shifts.Closed.Difference", Ui.Money(difference, Currency)));
                 return RedirectToPage("/Till/Reports", new { shift = Id });
             }
 
             return Refused(closed.Problem!, ("countedCents", nameof(Counted)), ("name", nameof(Name)));
         }
 
-        AddError(nameof(Counted), Text.T("Shifts.Amount.Invalid"));
+        AddError(nameof(Counted), Text.T("Shifts.Amount.Invalid", Ui.Example(12050, Currency)));
         return Page();
     }
 

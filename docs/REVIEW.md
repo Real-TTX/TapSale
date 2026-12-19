@@ -24,8 +24,12 @@ The rebuild ([CONCEPT.md](CONCEPT.md)) answers every point; a point is closed on
 | 17 | C | PageModels | Rules and queries in the pages, twice for shifts (page and API). | Business layer only |
 | 18 | C | Whole app | No MatUi, MatPlatform, MatIdentity, e-mail sign-in, published image, app API, MatCloud. Bootstrap and jQuery are shipped and not used. | CONCEPT.md |
 
-**Not a fault of the code, but to know:** TapSale is an open cash drawer with a tally, not an electronic recording system with a certified security device
-(TSE, § 146a AO). The README and the help say so; whoever is obliged to use one needs another till.
+**Not a fault of the code, but to know:** TapSale has no certified technical security device (TSE). Until 19.12.2026 the README and the help called it "an open cash drawer with a
+tally, not an electronic recording system". That does not hold: by the administration's decree on § 146a AO (AEAO no. 1.2) a system is a till as soon as it *can* record and process
+cash payments, whatever it is called and whether or not that is used. Whoever has to keep records for tax in Germany and sells with TapSale would need a TSE, receipts (§ 6
+KassenSichV), the export DSFinV-K and the report to the tax office – none of which TapSale has. § 146a (1) sentence 5 AO also forbids to advertise or distribute such software
+*commercially*; a till that can be connected to a TSE may be (AEAO no. 1.18.2). What that means for offering TapSale in Germany is a question for a tax adviser, not for this file.
+Other countries have rules of their own.
 
 ## Closed by
 

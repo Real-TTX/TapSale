@@ -28,9 +28,9 @@
 {
     <div class="mat-stats">
         <div class="mat-stat"><span class="mat-stat__label">@L["Shifts.Opened"]</span><span class="mat-stat__value">@Dates.Stamp(open.Shift.OpenedAt, Model.Zone)</span></div>
-        <div class="mat-stat"><span class="mat-stat__label">@L["Shifts.Opening"]</span><span class="mat-stat__value">@Ui.Money(open.Shift.OpeningCents)</span></div>
+        <div class="mat-stat"><span class="mat-stat__label">@L["Shifts.Opening"]</span><span class="mat-stat__value">@Ui.Money(open.Shift.OpeningCents, Model.Currency)</span></div>
         <div class="mat-stat"><span class="mat-stat__label">@L["Shifts.Sales"]</span><span class="mat-stat__value">@open.Sales</span></div>
-        <div class="mat-stat mat-stat--accent"><span class="mat-stat__label">@L["Shifts.Expected"]</span><span class="mat-stat__value">@Ui.Money(open.ExpectedCents)</span></div>
+        <div class="mat-stat mat-stat--accent"><span class="mat-stat__label">@L["Shifts.Expected"]</span><span class="mat-stat__value">@Ui.Money(open.ExpectedCents, Model.Currency)</span></div>
     </div>
     <form class="mat-form" method="post" asp-page-handler="Close" asp-route-list="@Model.Current.Id" novalidate>
         <partial name="_MatFormSummary" model="ViewData.ModelState" />
@@ -38,7 +38,7 @@
         <div class="mat-card">
             <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("clock")@L["Shifts.Close.Title"]</h2></div>
             <div class="mat-card__body mat-form">
-                <mat-field name="Counted" label="@L["Shifts.Counted"]" required inputmode="decimal" autocomplete="off" value="@Model.Counted" hint="@L["Shifts.Counted.Hint"]" msg-required="@L["Shifts.Amount.Invalid"]" />
+                <mat-field name="Counted" label="@L["Shifts.Counted", Model.Currency.Sign]" required inputmode="decimal" autocomplete="off" value="@Model.Counted" hint="@L["Shifts.Counted.Hint"]" msg-required="@L["Shifts.Amount.Invalid", Ui.Example(12050, Model.Currency)]" />
                 <mat-field name="Name" label="@L["Shifts.Name"]" optional maxlength="@Limits.ShiftName" value="@Model.Name" placeholder="@L["Shifts.Name.Placeholder"]" />
             </div>
         </div>
@@ -54,7 +54,7 @@ else
             <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("clock")@L["Shifts.None"]</h2></div>
             <div class="mat-card__body mat-form">
                 <p class="mat-muted">@L["Shifts.None.Text"]</p>
-                <mat-field name="Opening" label="@L["Shifts.Opening.Field"]" required inputmode="decimal" autocomplete="off" value="@Model.Opening" msg-required="@L["Shifts.Amount.Invalid"]" />
+                <mat-field name="Opening" label="@L["Shifts.Opening.Field", Model.Currency.Sign]" required inputmode="decimal" autocomplete="off" value="@Model.Opening" msg-required="@L["Shifts.Amount.Invalid", Ui.Example(12050, Model.Currency)]" />
             </div>
         </div>
         <mat-buttons save="@L["Shifts.Open"]" save-icon="play" back="@Url.Page("/Till/Sale", new { list = Model.Current.Id })" />

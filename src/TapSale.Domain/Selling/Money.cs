@@ -4,8 +4,9 @@ using System.Text;
 namespace TapSale.Domain.Selling;
 
 /// <summary>
-/// Amounts in whole cents: reading what a person typed and writing it for people. One parser for every place and language, so that <c>3,50</c> and <c>3.50</c> are
-/// the same amount everywhere; what could mean two amounts (<c>1.234</c>) is not guessed but refused.
+/// Amounts in the smallest unit of their currency ("cents", <see cref="Currency"/>): reading what a person typed and writing it for people. One parser for every place and
+/// language, so that <c>3,50</c> and <c>3.50</c> are the same amount everywhere; what could mean two amounts (<c>1.234</c> euros) is not guessed but refused. Nothing here
+/// takes a currency for granted: every call names it.
 /// </summary>
 public static class Money
 {
@@ -14,13 +15,15 @@ public static class Money
 
     /// <summary>
     /// Reads an amount: <c>3</c>, <c>3,5</c>, <c>3.50</c>, <c>3,50 €</c>, <c>€ 3.50</c>, <c>1.234,56</c>, <c>1,234.56</c>, <c>1 234,56</c>, <c>-2,00</c>. The last of two
-    /// different separators is the decimal one; the same separator more than once groups thousands; a single one with one or two digits behind it is the decimal one.
-    /// A single separator with three digits behind it could mean a thousand or a part of a cent: false, as for everything else that is no amount.
+    /// different separators is the decimal one; the same separator more than once groups thousands (which never begin with a nought); a single one is the decimal one when at most as many digits stand behind
+    /// it as the currency has. A single separator with three digits behind it groups thousands in a currency without decimals (<c>1.234 ¥</c>), is the decimal one in a
+    /// currency with three of them, and could mean both in one with two: false, as for everything else that is no amount, the sign of another currency too.
     /// </summary>
-    public static bool TryParse(string? text, out long cents)
+    public static bool TryParse(string? text, Currency currency, out long cents)
     {
+        ArgumentNullException.ThrowIfNull(currency);
         cents = 0;
-        var value = Strip(text);
+        var value = Strip(text, currency);
         var negative = false;
         if (value.Length > 0 && value[0] is '-' or '−' or '+')
         {
@@ -48,7 +51,15 @@ public static class Money
         }
         else if (points + commas == 1)
         {
-            mark = points == 1 ? '.' : ',';
+            var only = points == 1 ? '.' : ',';
+            if (currency.Digits == 0 && value.Length - value.IndexOf(only) == 4)
+            {
+                group = only;
+            }
+            else
+            {
+                mark = only;
+            }
         }
         else if (points + commas > 1)
         {
@@ -62,7 +73,7 @@ public static class Money
             var at = value.LastIndexOf(m);
             whole = value[..at];
             part = value[(at + 1)..];
-            if (part.Length > 2)
+            if (part.Length > currency.Digits)
             {
                 return false;
             }
@@ -71,7 +82,7 @@ public static class Money
         if (group is { } g)
         {
             var groups = whole.Split(g);
-            if (groups[0].Length is 0 or > 3 || groups.Skip(1).Any(x => x.Length != 3))
+            if (groups[0].Length is 0 or > 3 || groups[0][0] == '0' || groups.Skip(1).Any(x => x.Length != 3))
             {
                 return false;
             }
@@ -80,62 +91,85 @@ public static class Money
         }
 
         whole = whole.TrimStart('0');
-        if (whole.Length > 13)
+        if (whole.Length > MostDigits - currency.Digits)
         {
             return false;
         }
 
-        cents = (whole.Length == 0 ? 0 : long.Parse(whole, NumberStyles.None, CultureInfo.InvariantCulture)) * 100;
-        cents += part.Length == 0 ? 0 : int.Parse(part.PadRight(2, '0'), NumberStyles.None, CultureInfo.InvariantCulture);
+        cents = (whole.Length == 0 ? 0 : long.Parse(whole, NumberStyles.None, CultureInfo.InvariantCulture)) * currency.Unit;
+        cents += part.Length == 0 ? 0 : int.Parse(part.PadRight(currency.Digits, '0'), NumberStyles.None, CultureInfo.InvariantCulture);
         cents = negative ? -cents : cents;
         return true;
     }
 
-    /// <summary>Reads an amount that is not negative and at most <paramref name="max"/>.</summary>
-    public static bool TryParse(string? text, long max, out long cents) => TryParse(text, out cents) && cents >= 0 && cents <= max;
+    /// <summary>An amount has at most this many digits with its decimals: a script in the browser still counts them exactly.</summary>
+    private const int MostDigits = 15;
 
-    /// <summary>The amount for people: <c>1.234,50 €</c> in German, <c>€1,234.50</c> in English (a space that does not break before the sign).</summary>
-    public static string Format(long cents, string? language, string currency = "EUR")
+    /// <summary>Reads an amount that is not negative and at most <paramref name="max"/>.</summary>
+    public static bool TryParse(string? text, Currency currency, long max, out long cents) => TryParse(text, currency, out cents) && cents >= 0 && cents <= max;
+
+    /// <summary>
+    /// The amount for people: <c>1.234,50 €</c> in German, <c>€1,234.50</c> in English, <c>CHF 1,234.50</c> there for a sign of several letters (the space does not break).
+    /// </summary>
+    public static string Format(long cents, Currency currency, string? language)
     {
-        var sign = currency == "EUR" ? "€" : currency;
-        var digits = Digits(cents, language, grouped: true);
-        var minus = cents < 0 ? "-" : string.Empty;
-        return Texts.DomainTexts.IsGerman(language)
-            ? $"{minus}{digits}{Nbsp}{sign}"
-            : sign.Length > 1 ? $"{minus}{sign}{Nbsp}{digits}" : $"{minus}{sign}{digits}";
+        ArgumentNullException.ThrowIfNull(currency);
+        return Signed(cents < 0, Digits(cents, currency, language, grouped: true), currency, language);
+    }
+
+    /// <summary>A round amount in whole units, as on a note: <c>50 €</c>, <c>€50</c>, <c>10.000 Ft</c>.</summary>
+    public static string FormatWhole(long units, Currency currency, string? language)
+    {
+        ArgumentNullException.ThrowIfNull(currency);
+        return Signed(units < 0, Grouped(Magnitude(units), language), currency, language);
     }
 
     /// <summary>The amount as a person types it, without sign and groups: <c>1234,50</c> in German, <c>1234.50</c> in English.</summary>
-    public static string Plain(long cents, string? language) => (cents < 0 ? "-" : string.Empty) + Digits(cents, language, grouped: false);
-
-    private static string Digits(long cents, string? language, bool grouped)
+    public static string Plain(long cents, Currency currency, string? language)
     {
-        var german = Texts.DomainTexts.IsGerman(language);
-        var value = cents < 0 ? (ulong)(-(cents + 1)) + 1 : (ulong)cents;
-        var whole = (value / 100).ToString(CultureInfo.InvariantCulture);
-        if (grouped)
-        {
-            var text = new StringBuilder();
-            for (var i = 0; i < whole.Length; i++)
-            {
-                if (i > 0 && (whole.Length - i) % 3 == 0)
-                {
-                    text.Append(german ? '.' : ',');
-                }
+        ArgumentNullException.ThrowIfNull(currency);
+        return (cents < 0 ? "-" : string.Empty) + Digits(cents, currency, language, grouped: false);
+    }
 
-                text.Append(whole[i]);
+    private static string Signed(bool negative, string digits, Currency currency, string? language)
+    {
+        var minus = negative ? "-" : string.Empty;
+        return Texts.DomainTexts.IsGerman(language)
+            ? $"{minus}{digits}{Nbsp}{currency.Sign}"
+            : currency.Sign.Length > 1 ? $"{minus}{currency.Sign}{Nbsp}{digits}" : $"{minus}{currency.Sign}{digits}";
+    }
+
+    private static ulong Magnitude(long value) => value < 0 ? (ulong)(-(value + 1)) + 1 : (ulong)value;
+
+    private static string Digits(long cents, Currency currency, string? language, bool grouped)
+    {
+        var value = Magnitude(cents);
+        var unit = (ulong)currency.Unit;
+        var whole = grouped ? Grouped(value / unit, language) : (value / unit).ToString(CultureInfo.InvariantCulture);
+        return currency.Digits == 0
+            ? whole
+            : whole + (Texts.DomainTexts.IsGerman(language) ? ',' : '.') + (value % unit).ToString(CultureInfo.InvariantCulture).PadLeft(currency.Digits, '0');
+    }
+
+    private static string Grouped(ulong value, string? language)
+    {
+        var whole = value.ToString(CultureInfo.InvariantCulture);
+        var text = new StringBuilder();
+        for (var i = 0; i < whole.Length; i++)
+        {
+            if (i > 0 && (whole.Length - i) % 3 == 0)
+            {
+                text.Append(Texts.DomainTexts.IsGerman(language) ? '.' : ',');
             }
 
-            whole = text.ToString();
+            text.Append(whole[i]);
         }
 
-        return whole + (german ? ',' : '.') + (value % 100).ToString("00", CultureInfo.InvariantCulture);
+        return text.ToString();
     }
 
-    /// <summary>The text without the sign of the currency, spaces and the grouping marks nobody reads as a decimal one.</summary>
-    private static string Strip(string? text)
-    {
-        var value = (text ?? string.Empty).Replace("EUR", string.Empty, StringComparison.OrdinalIgnoreCase);
-        return new string([.. value.Where(c => !char.IsWhiteSpace(c) && c is not ('€' or '\'' or '’'))]);
-    }
+    /// <summary>The text without the code and the sign of its currency, spaces and the grouping marks nobody reads as a decimal one.</summary>
+    private static string Strip(string? text, Currency currency)
+        => new string([.. (text ?? string.Empty).Where(c => !char.IsWhiteSpace(c) && c is not ('\'' or '’'))])
+            .Replace(currency.Code, string.Empty, StringComparison.OrdinalIgnoreCase).Replace(currency.Sign, string.Empty, StringComparison.OrdinalIgnoreCase);
 }

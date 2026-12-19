@@ -117,6 +117,11 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
             return Problem.Invalid("categoryDisplayMode", "Api.Invalid.Value");
         }
 
+        if (input.Currency is { } code && Currencies.Find(code) is null)
+        {
+            return Problem.Invalid("currency", "Api.Invalid.Value");
+        }
+
         return await WriteAsync(me, id, async () =>
         {
             var list = await db.Lists.FirstOrDefaultAsync(l => l.Id == id, ct);
@@ -129,7 +134,7 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
 
                 db.Lists.Add(new ListRow
                 {
-                    Id = id, OwnerId = me.PersonId, Name = name, CategoryDisplayMode = input.CategoryDisplayMode ?? CategoryDisplayMode.Filter, IsActive = input.IsActive ?? true, Revision = 1,
+                    Id = id, OwnerId = me.PersonId, Name = name, Currency = input.Currency ?? Currencies.Default, CategoryDisplayMode = input.CategoryDisplayMode ?? CategoryDisplayMode.Filter, IsActive = input.IsActive ?? true, Revision = 1,
                 });
                 await db.SaveChangesAsync(ct);
                 return new Outcome<bool>(true, Created: true);
@@ -140,12 +145,45 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
                 return denied;
             }
 
+            if (input.Currency is { } currency && currency != list.Currency)
+            {
+                if (!await CanChangeCurrencyAsync(id, list.Currency, currency, ct))
+                {
+                    return Problem.Conflict("currency_fixed", "Lists.Currency.Fixed");
+                }
+
+                list.Currency = currency;
+            }
+
             list.Name = name ?? list.Name;
             list.CategoryDisplayMode = input.CategoryDisplayMode ?? list.CategoryDisplayMode;
             list.IsActive = input.IsActive ?? list.IsActive;
             return await SaveListAsync(list, ct);
         }, ct);
     }
+
+    /// <summary>Whether a list may get this other currency (<see cref="Currencies.CanChange"/>): the amounts of its sales, shifts and prices must not mean something else.</summary>
+    private async Task<bool> CanChangeCurrencyAsync(Guid id, string from, string to, CancellationToken ct)
+    {
+        var (sold, products) = await AmountsAsync(id, ct);
+        return Currencies.CanChange(Currencies.Of(from), Currencies.Of(to), sold, products);
+    }
+
+    private async Task<(bool SoldOrShifts, bool Products)> AmountsAsync(Guid id, CancellationToken ct)
+        => (await db.Sales.AnyAsync(s => s.ListId == id, ct) || await db.Shifts.AnyAsync(s => s.ListId == id, ct), await db.Products.AnyAsync(p => p.ListId == id, ct));
+
+    /// <summary>The currencies a list can have now, by their code: only its own once something was sold.</summary>
+    public async Task<List<Currency>> CurrenciesOfAsync(SaleList list, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+        var own = Currencies.Of(list.Currency);
+        var (sold, products) = await AmountsAsync(list.Id, ct);
+        return [.. Currencies.All.Where(c => Currencies.CanChange(own, c, sold, products)).UnionBy([own], c => c.Code)];
+    }
+
+    /// <summary>The currency a new list begins with: that of the person's last one; null when they have none.</summary>
+    public Task<string?> LastCurrencyAsync(long personId, CancellationToken ct = default)
+        => db.ListsOf(personId).OrderByDescending(l => l.OwnerId == personId).ThenByDescending(l => l.CreateDate).Select(l => l.Currency).FirstOrDefaultAsync(ct)!;
 
     /// <summary>
     /// Deletes a list for good, with its categories, products and pictures. With sales only when <paramref name="withSales"/> says so (the person typed the name of the list):

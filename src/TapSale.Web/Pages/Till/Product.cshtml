@@ -14,7 +14,7 @@
     <input type="hidden" name="VersionId" value="@Model.VersionId" />
     <div class="mat-card"><div class="mat-card__body mat-form">
         <mat-field name="Name" label="@L["Common.Name"]" required maxlength="@Limits.ProductName" value="@Model.Name" msg-required="@L["Common.Name.Required"]" />
-        <mat-field name="Price" label="@L["Products.Price"]" required inputmode="decimal" autocomplete="off" value="@Model.Price" hint="@L["Products.Price.Hint"]" msg-required="@L["Products.Price.Invalid"]" />
+        <mat-field name="Price" label="@L["Products.Price", Model.Currency.Sign]" required inputmode="decimal" autocomplete="off" value="@Model.Price" hint="@L["Products.Price.Hint"]" msg-required="@L["Products.Price.Invalid", Ui.Example(350, Model.Currency)]" />
         <mat-field name="Kind" kind="select" label="@L["Products.Kind"]" options="Model.Kinds" value="@Model.Kind" />
         @if (Model.List.Categories.Count > 0)
         {

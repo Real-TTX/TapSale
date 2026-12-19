@@ -6,7 +6,7 @@
     ViewData["OwnHead"] = true;
     ViewData["Width"] = "wide";
     ViewData["PageClass"] = "ts-till-page";
-    var zero = Ui.Money(0);
+    var zero = Ui.Money(0, Currencies.Of(null)); // the script writes it in the currency of the list
 }
 @* The till. till.js draws the products, the order and the payment from the data below; it starts and sells without a network (Resources/sw.js, js/outbox.js). *@
 <div id="saleApp" class="ts-till">
@@ -72,7 +72,7 @@
         <p class="eyebrow">@L["Till.Cash"]</p><h2 id="dueTotal">@zero</h2>
         <p id="givenLabel" class="given-label">@L["Till.Given"]</p>
         <div class="given-display"><span class="given-input-wrap"><input id="givenInput" class="given-input" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" readonly aria-labelledby="givenLabel" value="@zero" /><small class="system-keyboard-hint">@L["Till.SystemKeyboard"]</small></span><button type="button" id="clearGiven" class="given-clear" aria-label="@L["Till.Given.Reset"]">@Ui.Icon("x")</button></div>
-        <div class="quick-cash">@foreach (var note in new[] { 5, 10, 20, 50 }) { <button type="button" data-cash="@(note * 100)">@(Languages.IsGerman ? $"{note} €" : $"€{note}")</button> }</div>
+        <div id="quickCash" class="quick-cash"></div>
         <div class="keypad">@foreach (var key in new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫" }) { <button type="button" data-key="@key" aria-label="@(key == "C" ? L["Till.Given.Reset"].Value : key == "⌫" ? L["Till.Given.Back"].Value : null)">@key</button> }</div>
     </div>
     <div id="paymentPayout" hidden><p class="eyebrow">@L["Till.Payout"]</p><h2 id="payoutTotal">@zero</h2><p>@L["Till.Payout.Confirm"]</p></div>

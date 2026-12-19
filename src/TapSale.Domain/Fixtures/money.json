@@ -1,221 +1,1430 @@
 {
-  "about": "Amounts of TapSale (TapSale.Domain Money), whole cents. \"parse\": a text as a person types it and its cents, null when it is no amount. \"format\": cents for people (\"de\", \"en\": the space before the sign is U+00A0) and as they are typed (\"plainDe\", \"plainEn\"). Written by TapSale's tests; every port must give the same answers.",
+  "about": "Amounts of TapSale (TapSale.Domain Money) in the smallest unit of their currency (currencies.json). \"parse\": a text as a person types it and its cents, null when it is no amount. \"format\": cents for people (\"de\", \"en\": the space beside the sign is U+00A0) and as they are typed (\"plainDe\", \"plainEn\"). \"whole\": a round amount in whole units, as on a note. Written by TapSale's tests; every port must give the same answers.",
   "parse": [
     {
+      "currency": "EUR",
       "text": "3",
       "cents": 300
     },
     {
+      "currency": "EUR",
       "text": "3,50",
       "cents": 350
     },
     {
+      "currency": "EUR",
       "text": "3.50",
       "cents": 350
     },
     {
+      "currency": "EUR",
       "text": "3,5",
       "cents": 350
     },
     {
+      "currency": "EUR",
       "text": "3.5",
       "cents": 350
     },
     {
+      "currency": "EUR",
       "text": "3,",
       "cents": 300
     },
     {
+      "currency": "EUR",
       "text": "3.",
       "cents": 300
     },
     {
+      "currency": "EUR",
       "text": ",5",
       "cents": 50
     },
     {
+      "currency": "EUR",
       "text": ".5",
       "cents": 50
     },
     {
+      "currency": "EUR",
       "text": "0,05",
       "cents": 5
     },
     {
+      "currency": "EUR",
       "text": "0",
       "cents": 0
     },
     {
+      "currency": "EUR",
       "text": "00",
       "cents": 0
     },
     {
+      "currency": "EUR",
       "text": "007,10",
       "cents": 710
     },
     {
+      "currency": "EUR",
       "text": "3,50 €",
       "cents": 350
     },
     {
+      "currency": "EUR",
       "text": "€3.50",
       "cents": 350
     },
     {
+      "currency": "EUR",
       "text": "€ 3,50",
       "cents": 350
     },
     {
+      "currency": "EUR",
       "text": "EUR 3.50",
       "cents": 350
     },
     {
+      "currency": "EUR",
       "text": "3.50 eur",
       "cents": 350
     },
     {
+      "currency": "EUR",
       "text": "1.234,56",
       "cents": 123456
     },
     {
+      "currency": "EUR",
       "text": "1,234.56",
       "cents": 123456
     },
     {
+      "currency": "EUR",
       "text": "1 234,56",
       "cents": 123456
     },
     {
+      "currency": "EUR",
       "text": "1\u00A0234,56",
       "cents": 123456
     },
     {
+      "currency": "EUR",
       "text": "1'234.56",
       "cents": 123456
     },
     {
+      "currency": "EUR",
       "text": "1’234.56",
       "cents": 123456
     },
     {
+      "currency": "EUR",
       "text": "1.234.567",
       "cents": 123456700
     },
     {
+      "currency": "EUR",
       "text": "1,234,567",
       "cents": 123456700
     },
     {
+      "currency": "EUR",
       "text": "12.345.678,9",
       "cents": 1234567890
     },
     {
+      "currency": "EUR",
       "text": "-2,00",
       "cents": -200
     },
     {
+      "currency": "EUR",
       "text": "−2.00",
       "cents": -200
     },
     {
+      "currency": "EUR",
       "text": "+2",
       "cents": 200
     },
     {
+      "currency": "EUR",
       "text": "- 2",
       "cents": -200
     },
     {
+      "currency": "EUR",
       "text": "1.234",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "1,234",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "3,505",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "0.001",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "1.23.45",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "1.2345,00",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "1,234,5",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "3,50,10",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "1.234.56",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "--3",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "3-",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "1e3",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "abc",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": " ",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "€",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": ",",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "-",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "12a",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "9999999999999",
       "cents": 999999999999900
     },
     {
+      "currency": "EUR",
       "text": "99999999999999",
       "cents": null
     },
     {
+      "currency": "EUR",
       "text": "0001234,5",
       "cents": 123450
+    },
+    {
+      "currency": "CHF",
+      "text": "3",
+      "cents": 300
+    },
+    {
+      "currency": "CHF",
+      "text": "3,50",
+      "cents": 350
+    },
+    {
+      "currency": "CHF",
+      "text": "3.50",
+      "cents": 350
+    },
+    {
+      "currency": "CHF",
+      "text": "3,5",
+      "cents": 350
+    },
+    {
+      "currency": "CHF",
+      "text": "3,",
+      "cents": 300
+    },
+    {
+      "currency": "CHF",
+      "text": ",5",
+      "cents": 50
+    },
+    {
+      "currency": "CHF",
+      "text": "0,05",
+      "cents": 5
+    },
+    {
+      "currency": "CHF",
+      "text": "1.234",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "1,234",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "3,505",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "0.001",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "1.234,56",
+      "cents": 123456
+    },
+    {
+      "currency": "CHF",
+      "text": "1,234.56",
+      "cents": 123456
+    },
+    {
+      "currency": "CHF",
+      "text": "1.234.567",
+      "cents": 123456700
+    },
+    {
+      "currency": "CHF",
+      "text": "1,234.567",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "1 234",
+      "cents": 123400
+    },
+    {
+      "currency": "CHF",
+      "text": "-2",
+      "cents": -200
+    },
+    {
+      "currency": "CHF",
+      "text": "1.2345",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "0,500",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "3,50 CHF",
+      "cents": 350
+    },
+    {
+      "currency": "CHF",
+      "text": "chf 3.50",
+      "cents": 350
+    },
+    {
+      "currency": "CHF",
+      "text": "$3.50",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "3,50 kr",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "¥350",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "1.234 Ft",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "KWD 1.250",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "QQQ 3.50",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "3,50 €",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "999999999999",
+      "cents": 99999999999900
+    },
+    {
+      "currency": "CHF",
+      "text": "9999999999999",
+      "cents": 999999999999900
+    },
+    {
+      "currency": "CHF",
+      "text": "99999999999999",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "999999999999999",
+      "cents": null
+    },
+    {
+      "currency": "CHF",
+      "text": "9999999999999999",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "3",
+      "cents": 300
+    },
+    {
+      "currency": "USD",
+      "text": "3,50",
+      "cents": 350
+    },
+    {
+      "currency": "USD",
+      "text": "3.50",
+      "cents": 350
+    },
+    {
+      "currency": "USD",
+      "text": "3,5",
+      "cents": 350
+    },
+    {
+      "currency": "USD",
+      "text": "3,",
+      "cents": 300
+    },
+    {
+      "currency": "USD",
+      "text": ",5",
+      "cents": 50
+    },
+    {
+      "currency": "USD",
+      "text": "0,05",
+      "cents": 5
+    },
+    {
+      "currency": "USD",
+      "text": "1.234",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "1,234",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "3,505",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "0.001",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "1.234,56",
+      "cents": 123456
+    },
+    {
+      "currency": "USD",
+      "text": "1,234.56",
+      "cents": 123456
+    },
+    {
+      "currency": "USD",
+      "text": "1.234.567",
+      "cents": 123456700
+    },
+    {
+      "currency": "USD",
+      "text": "1,234.567",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "1 234",
+      "cents": 123400
+    },
+    {
+      "currency": "USD",
+      "text": "-2",
+      "cents": -200
+    },
+    {
+      "currency": "USD",
+      "text": "1.2345",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "0,500",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "3,50 CHF",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "chf 3.50",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "$3.50",
+      "cents": 350
+    },
+    {
+      "currency": "USD",
+      "text": "3,50 kr",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "¥350",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "1.234 Ft",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "KWD 1.250",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "QQQ 3.50",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "3,50 €",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "999999999999",
+      "cents": 99999999999900
+    },
+    {
+      "currency": "USD",
+      "text": "9999999999999",
+      "cents": 999999999999900
+    },
+    {
+      "currency": "USD",
+      "text": "99999999999999",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "999999999999999",
+      "cents": null
+    },
+    {
+      "currency": "USD",
+      "text": "9999999999999999",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "3",
+      "cents": 300
+    },
+    {
+      "currency": "SEK",
+      "text": "3,50",
+      "cents": 350
+    },
+    {
+      "currency": "SEK",
+      "text": "3.50",
+      "cents": 350
+    },
+    {
+      "currency": "SEK",
+      "text": "3,5",
+      "cents": 350
+    },
+    {
+      "currency": "SEK",
+      "text": "3,",
+      "cents": 300
+    },
+    {
+      "currency": "SEK",
+      "text": ",5",
+      "cents": 50
+    },
+    {
+      "currency": "SEK",
+      "text": "0,05",
+      "cents": 5
+    },
+    {
+      "currency": "SEK",
+      "text": "1.234",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "1,234",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "3,505",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "0.001",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "1.234,56",
+      "cents": 123456
+    },
+    {
+      "currency": "SEK",
+      "text": "1,234.56",
+      "cents": 123456
+    },
+    {
+      "currency": "SEK",
+      "text": "1.234.567",
+      "cents": 123456700
+    },
+    {
+      "currency": "SEK",
+      "text": "1,234.567",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "1 234",
+      "cents": 123400
+    },
+    {
+      "currency": "SEK",
+      "text": "-2",
+      "cents": -200
+    },
+    {
+      "currency": "SEK",
+      "text": "1.2345",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "0,500",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "3,50 CHF",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "chf 3.50",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "$3.50",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "3,50 kr",
+      "cents": 350
+    },
+    {
+      "currency": "SEK",
+      "text": "¥350",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "1.234 Ft",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "KWD 1.250",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "QQQ 3.50",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "3,50 €",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "999999999999",
+      "cents": 99999999999900
+    },
+    {
+      "currency": "SEK",
+      "text": "9999999999999",
+      "cents": 999999999999900
+    },
+    {
+      "currency": "SEK",
+      "text": "99999999999999",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "999999999999999",
+      "cents": null
+    },
+    {
+      "currency": "SEK",
+      "text": "9999999999999999",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "3",
+      "cents": 3
+    },
+    {
+      "currency": "JPY",
+      "text": "3,50",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "3.50",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "3,5",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "3,",
+      "cents": 3
+    },
+    {
+      "currency": "JPY",
+      "text": ",5",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "0,05",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "1.234",
+      "cents": 1234
+    },
+    {
+      "currency": "JPY",
+      "text": "1,234",
+      "cents": 1234
+    },
+    {
+      "currency": "JPY",
+      "text": "3,505",
+      "cents": 3505
+    },
+    {
+      "currency": "JPY",
+      "text": "0.001",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "1.234,56",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "1,234.56",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "1.234.567",
+      "cents": 1234567
+    },
+    {
+      "currency": "JPY",
+      "text": "1,234.567",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "1 234",
+      "cents": 1234
+    },
+    {
+      "currency": "JPY",
+      "text": "-2",
+      "cents": -2
+    },
+    {
+      "currency": "JPY",
+      "text": "1.2345",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "0,500",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "3,50 CHF",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "chf 3.50",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "$3.50",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "3,50 kr",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "¥350",
+      "cents": 350
+    },
+    {
+      "currency": "JPY",
+      "text": "1.234 Ft",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "KWD 1.250",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "QQQ 3.50",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "3,50 €",
+      "cents": null
+    },
+    {
+      "currency": "JPY",
+      "text": "999999999999",
+      "cents": 999999999999
+    },
+    {
+      "currency": "JPY",
+      "text": "9999999999999",
+      "cents": 9999999999999
+    },
+    {
+      "currency": "JPY",
+      "text": "99999999999999",
+      "cents": 99999999999999
+    },
+    {
+      "currency": "JPY",
+      "text": "999999999999999",
+      "cents": 999999999999999
+    },
+    {
+      "currency": "JPY",
+      "text": "9999999999999999",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "3",
+      "cents": 3
+    },
+    {
+      "currency": "HUF",
+      "text": "3,50",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "3.50",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "3,5",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "3,",
+      "cents": 3
+    },
+    {
+      "currency": "HUF",
+      "text": ",5",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "0,05",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "1.234",
+      "cents": 1234
+    },
+    {
+      "currency": "HUF",
+      "text": "1,234",
+      "cents": 1234
+    },
+    {
+      "currency": "HUF",
+      "text": "3,505",
+      "cents": 3505
+    },
+    {
+      "currency": "HUF",
+      "text": "0.001",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "1.234,56",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "1,234.56",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "1.234.567",
+      "cents": 1234567
+    },
+    {
+      "currency": "HUF",
+      "text": "1,234.567",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "1 234",
+      "cents": 1234
+    },
+    {
+      "currency": "HUF",
+      "text": "-2",
+      "cents": -2
+    },
+    {
+      "currency": "HUF",
+      "text": "1.2345",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "0,500",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "3,50 CHF",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "chf 3.50",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "$3.50",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "3,50 kr",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "¥350",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "1.234 Ft",
+      "cents": 1234
+    },
+    {
+      "currency": "HUF",
+      "text": "KWD 1.250",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "QQQ 3.50",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "3,50 €",
+      "cents": null
+    },
+    {
+      "currency": "HUF",
+      "text": "999999999999",
+      "cents": 999999999999
+    },
+    {
+      "currency": "HUF",
+      "text": "9999999999999",
+      "cents": 9999999999999
+    },
+    {
+      "currency": "HUF",
+      "text": "99999999999999",
+      "cents": 99999999999999
+    },
+    {
+      "currency": "HUF",
+      "text": "999999999999999",
+      "cents": 999999999999999
+    },
+    {
+      "currency": "HUF",
+      "text": "9999999999999999",
+      "cents": null
+    },
+    {
+      "currency": "KWD",
+      "text": "3",
+      "cents": 3000
+    },
+    {
+      "currency": "KWD",
+      "text": "3,50",
+      "cents": 3500
+    },
+    {
+      "currency": "KWD",
+      "text": "3.50",
+      "cents": 3500
+    },
+    {
+      "currency": "KWD",
+      "text": "3,5",
+      "cents": 3500
+    },
+    {
+      "currency": "KWD",
+      "text": "3,",
+      "cents": 3000
+    },
+    {
+      "currency": "KWD",
+      "text": ",5",
+      "cents": 500
+    },
+    {
+      "currency": "KWD",
+      "text": "0,05",
+      "cents": 50
+    },
+    {
+      "currency": "KWD",
+      "text": "1.234",
+      "cents": 1234
+    },
+    {
+      "currency": "KWD",
+      "text": "1,234",
+      "cents": 1234
+    },
+    {
+      "currency": "KWD",
+      "text": "3,505",
+      "cents": 3505
+    },
+    {
+      "currency": "KWD",
+      "text": "0.001",
+      "cents": 1
+    },
+    {
+      "currency": "KWD",
+      "text": "1.234,56",
+      "cents": 1234560
+    },
+    {
+      "currency": "KWD",
+      "text": "1,234.56",
+      "cents": 1234560
+    },
+    {
+      "currency": "KWD",
+      "text": "1.234.567",
+      "cents": 1234567000
+    },
+    {
+      "currency": "KWD",
+      "text": "1,234.567",
+      "cents": 1234567
+    },
+    {
+      "currency": "KWD",
+      "text": "1 234",
+      "cents": 1234000
+    },
+    {
+      "currency": "KWD",
+      "text": "-2",
+      "cents": -2000
+    },
+    {
+      "currency": "KWD",
+      "text": "1.2345",
+      "cents": null
+    },
+    {
+      "currency": "KWD",
+      "text": "0,500",
+      "cents": 500
+    },
+    {
+      "currency": "KWD",
+      "text": "3,50 CHF",
+      "cents": null
+    },
+    {
+      "currency": "KWD",
+      "text": "chf 3.50",
+      "cents": null
+    },
+    {
+      "currency": "KWD",
+      "text": "$3.50",
+      "cents": null
+    },
+    {
+      "currency": "KWD",
+      "text": "3,50 kr",
+      "cents": null
+    },
+    {
+      "currency": "KWD",
+      "text": "¥350",
+      "cents": null
+    },
+    {
+      "currency": "KWD",
+      "text": "1.234 Ft",
+      "cents": null
+    },
+    {
+      "currency": "KWD",
+      "text": "KWD 1.250",
+      "cents": 1250
+    },
+    {
+      "currency": "KWD",
+      "text": "QQQ 3.50",
+      "cents": null
+    },
+    {
+      "currency": "KWD",
+      "text": "3,50 €",
+      "cents": null
+    },
+    {
+      "currency": "KWD",
+      "text": "999999999999",
+      "cents": 999999999999000
+    },
+    {
+      "currency": "KWD",
+      "text": "9999999999999",
+      "cents": null
+    },
+    {
+      "currency": "KWD",
+      "text": "99999999999999",
+      "cents": null
+    },
+    {
+      "currency": "KWD",
+      "text": "999999999999999",
+      "cents": null
+    },
+    {
+      "currency": "KWD",
+      "text": "9999999999999999",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "3",
+      "cents": 300
+    },
+    {
+      "currency": "QQQ",
+      "text": "3,50",
+      "cents": 350
+    },
+    {
+      "currency": "QQQ",
+      "text": "3.50",
+      "cents": 350
+    },
+    {
+      "currency": "QQQ",
+      "text": "3,5",
+      "cents": 350
+    },
+    {
+      "currency": "QQQ",
+      "text": "3,",
+      "cents": 300
+    },
+    {
+      "currency": "QQQ",
+      "text": ",5",
+      "cents": 50
+    },
+    {
+      "currency": "QQQ",
+      "text": "0,05",
+      "cents": 5
+    },
+    {
+      "currency": "QQQ",
+      "text": "1.234",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "1,234",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "3,505",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "0.001",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "1.234,56",
+      "cents": 123456
+    },
+    {
+      "currency": "QQQ",
+      "text": "1,234.56",
+      "cents": 123456
+    },
+    {
+      "currency": "QQQ",
+      "text": "1.234.567",
+      "cents": 123456700
+    },
+    {
+      "currency": "QQQ",
+      "text": "1,234.567",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "1 234",
+      "cents": 123400
+    },
+    {
+      "currency": "QQQ",
+      "text": "-2",
+      "cents": -200
+    },
+    {
+      "currency": "QQQ",
+      "text": "1.2345",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "0,500",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "3,50 CHF",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "chf 3.50",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "$3.50",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "3,50 kr",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "¥350",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "1.234 Ft",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "KWD 1.250",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "QQQ 3.50",
+      "cents": 350
+    },
+    {
+      "currency": "QQQ",
+      "text": "3,50 €",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "999999999999",
+      "cents": 99999999999900
+    },
+    {
+      "currency": "QQQ",
+      "text": "9999999999999",
+      "cents": 999999999999900
+    },
+    {
+      "currency": "QQQ",
+      "text": "99999999999999",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "999999999999999",
+      "cents": null
+    },
+    {
+      "currency": "QQQ",
+      "text": "9999999999999999",
+      "cents": null
     }
   ],
   "format": [
     {
+      "currency": "EUR",
       "cents": 0,
       "de": "0,00\u00A0€",
       "en": "€0.00",
@@ -223,6 +1432,7 @@
       "plainEn": "0.00"
     },
     {
+      "currency": "EUR",
       "cents": 5,
       "de": "0,05\u00A0€",
       "en": "€0.05",
@@ -230,6 +1440,7 @@
       "plainEn": "0.05"
     },
     {
+      "currency": "EUR",
       "cents": 50,
       "de": "0,50\u00A0€",
       "en": "€0.50",
@@ -237,6 +1448,7 @@
       "plainEn": "0.50"
     },
     {
+      "currency": "EUR",
       "cents": 99,
       "de": "0,99\u00A0€",
       "en": "€0.99",
@@ -244,6 +1456,7 @@
       "plainEn": "0.99"
     },
     {
+      "currency": "EUR",
       "cents": 100,
       "de": "1,00\u00A0€",
       "en": "€1.00",
@@ -251,6 +1464,7 @@
       "plainEn": "1.00"
     },
     {
+      "currency": "EUR",
       "cents": 350,
       "de": "3,50\u00A0€",
       "en": "€3.50",
@@ -258,6 +1472,7 @@
       "plainEn": "3.50"
     },
     {
+      "currency": "EUR",
       "cents": 1000,
       "de": "10,00\u00A0€",
       "en": "€10.00",
@@ -265,6 +1480,7 @@
       "plainEn": "10.00"
     },
     {
+      "currency": "EUR",
       "cents": 99999,
       "de": "999,99\u00A0€",
       "en": "€999.99",
@@ -272,6 +1488,7 @@
       "plainEn": "999.99"
     },
     {
+      "currency": "EUR",
       "cents": 100000,
       "de": "1.000,00\u00A0€",
       "en": "€1,000.00",
@@ -279,6 +1496,7 @@
       "plainEn": "1000.00"
     },
     {
+      "currency": "EUR",
       "cents": 123456,
       "de": "1.234,56\u00A0€",
       "en": "€1,234.56",
@@ -286,6 +1504,7 @@
       "plainEn": "1234.56"
     },
     {
+      "currency": "EUR",
       "cents": 100000000,
       "de": "1.000.000,00\u00A0€",
       "en": "€1,000,000.00",
@@ -293,6 +1512,7 @@
       "plainEn": "1000000.00"
     },
     {
+      "currency": "EUR",
       "cents": 123456789,
       "de": "1.234.567,89\u00A0€",
       "en": "€1,234,567.89",
@@ -300,6 +1520,7 @@
       "plainEn": "1234567.89"
     },
     {
+      "currency": "EUR",
       "cents": -1,
       "de": "-0,01\u00A0€",
       "en": "-€0.01",
@@ -307,6 +1528,7 @@
       "plainEn": "-0.01"
     },
     {
+      "currency": "EUR",
       "cents": -200,
       "de": "-2,00\u00A0€",
       "en": "-€2.00",
@@ -314,11 +1536,702 @@
       "plainEn": "-2.00"
     },
     {
+      "currency": "EUR",
       "cents": -123456,
       "de": "-1.234,56\u00A0€",
       "en": "-€1,234.56",
       "plainDe": "-1234,56",
       "plainEn": "-1234.56"
+    },
+    {
+      "currency": "CHF",
+      "cents": 0,
+      "de": "0,00\u00A0CHF",
+      "en": "CHF\u00A00.00",
+      "plainDe": "0,00",
+      "plainEn": "0.00"
+    },
+    {
+      "currency": "CHF",
+      "cents": 5,
+      "de": "0,05\u00A0CHF",
+      "en": "CHF\u00A00.05",
+      "plainDe": "0,05",
+      "plainEn": "0.05"
+    },
+    {
+      "currency": "CHF",
+      "cents": 350,
+      "de": "3,50\u00A0CHF",
+      "en": "CHF\u00A03.50",
+      "plainDe": "3,50",
+      "plainEn": "3.50"
+    },
+    {
+      "currency": "CHF",
+      "cents": 1000,
+      "de": "10,00\u00A0CHF",
+      "en": "CHF\u00A010.00",
+      "plainDe": "10,00",
+      "plainEn": "10.00"
+    },
+    {
+      "currency": "CHF",
+      "cents": 123456,
+      "de": "1.234,56\u00A0CHF",
+      "en": "CHF\u00A01,234.56",
+      "plainDe": "1234,56",
+      "plainEn": "1234.56"
+    },
+    {
+      "currency": "CHF",
+      "cents": 123456789,
+      "de": "1.234.567,89\u00A0CHF",
+      "en": "CHF\u00A01,234,567.89",
+      "plainDe": "1234567,89",
+      "plainEn": "1234567.89"
+    },
+    {
+      "currency": "CHF",
+      "cents": -1,
+      "de": "-0,01\u00A0CHF",
+      "en": "-CHF\u00A00.01",
+      "plainDe": "-0,01",
+      "plainEn": "-0.01"
+    },
+    {
+      "currency": "CHF",
+      "cents": -123456,
+      "de": "-1.234,56\u00A0CHF",
+      "en": "-CHF\u00A01,234.56",
+      "plainDe": "-1234,56",
+      "plainEn": "-1234.56"
+    },
+    {
+      "currency": "USD",
+      "cents": 0,
+      "de": "0,00\u00A0$",
+      "en": "$0.00",
+      "plainDe": "0,00",
+      "plainEn": "0.00"
+    },
+    {
+      "currency": "USD",
+      "cents": 5,
+      "de": "0,05\u00A0$",
+      "en": "$0.05",
+      "plainDe": "0,05",
+      "plainEn": "0.05"
+    },
+    {
+      "currency": "USD",
+      "cents": 350,
+      "de": "3,50\u00A0$",
+      "en": "$3.50",
+      "plainDe": "3,50",
+      "plainEn": "3.50"
+    },
+    {
+      "currency": "USD",
+      "cents": 1000,
+      "de": "10,00\u00A0$",
+      "en": "$10.00",
+      "plainDe": "10,00",
+      "plainEn": "10.00"
+    },
+    {
+      "currency": "USD",
+      "cents": 123456,
+      "de": "1.234,56\u00A0$",
+      "en": "$1,234.56",
+      "plainDe": "1234,56",
+      "plainEn": "1234.56"
+    },
+    {
+      "currency": "USD",
+      "cents": 123456789,
+      "de": "1.234.567,89\u00A0$",
+      "en": "$1,234,567.89",
+      "plainDe": "1234567,89",
+      "plainEn": "1234567.89"
+    },
+    {
+      "currency": "USD",
+      "cents": -1,
+      "de": "-0,01\u00A0$",
+      "en": "-$0.01",
+      "plainDe": "-0,01",
+      "plainEn": "-0.01"
+    },
+    {
+      "currency": "USD",
+      "cents": -123456,
+      "de": "-1.234,56\u00A0$",
+      "en": "-$1,234.56",
+      "plainDe": "-1234,56",
+      "plainEn": "-1234.56"
+    },
+    {
+      "currency": "SEK",
+      "cents": 0,
+      "de": "0,00\u00A0kr",
+      "en": "kr\u00A00.00",
+      "plainDe": "0,00",
+      "plainEn": "0.00"
+    },
+    {
+      "currency": "SEK",
+      "cents": 5,
+      "de": "0,05\u00A0kr",
+      "en": "kr\u00A00.05",
+      "plainDe": "0,05",
+      "plainEn": "0.05"
+    },
+    {
+      "currency": "SEK",
+      "cents": 350,
+      "de": "3,50\u00A0kr",
+      "en": "kr\u00A03.50",
+      "plainDe": "3,50",
+      "plainEn": "3.50"
+    },
+    {
+      "currency": "SEK",
+      "cents": 1000,
+      "de": "10,00\u00A0kr",
+      "en": "kr\u00A010.00",
+      "plainDe": "10,00",
+      "plainEn": "10.00"
+    },
+    {
+      "currency": "SEK",
+      "cents": 123456,
+      "de": "1.234,56\u00A0kr",
+      "en": "kr\u00A01,234.56",
+      "plainDe": "1234,56",
+      "plainEn": "1234.56"
+    },
+    {
+      "currency": "SEK",
+      "cents": 123456789,
+      "de": "1.234.567,89\u00A0kr",
+      "en": "kr\u00A01,234,567.89",
+      "plainDe": "1234567,89",
+      "plainEn": "1234567.89"
+    },
+    {
+      "currency": "SEK",
+      "cents": -1,
+      "de": "-0,01\u00A0kr",
+      "en": "-kr\u00A00.01",
+      "plainDe": "-0,01",
+      "plainEn": "-0.01"
+    },
+    {
+      "currency": "SEK",
+      "cents": -123456,
+      "de": "-1.234,56\u00A0kr",
+      "en": "-kr\u00A01,234.56",
+      "plainDe": "-1234,56",
+      "plainEn": "-1234.56"
+    },
+    {
+      "currency": "JPY",
+      "cents": 0,
+      "de": "0\u00A0¥",
+      "en": "¥0",
+      "plainDe": "0",
+      "plainEn": "0"
+    },
+    {
+      "currency": "JPY",
+      "cents": 5,
+      "de": "5\u00A0¥",
+      "en": "¥5",
+      "plainDe": "5",
+      "plainEn": "5"
+    },
+    {
+      "currency": "JPY",
+      "cents": 350,
+      "de": "350\u00A0¥",
+      "en": "¥350",
+      "plainDe": "350",
+      "plainEn": "350"
+    },
+    {
+      "currency": "JPY",
+      "cents": 1000,
+      "de": "1.000\u00A0¥",
+      "en": "¥1,000",
+      "plainDe": "1000",
+      "plainEn": "1000"
+    },
+    {
+      "currency": "JPY",
+      "cents": 123456,
+      "de": "123.456\u00A0¥",
+      "en": "¥123,456",
+      "plainDe": "123456",
+      "plainEn": "123456"
+    },
+    {
+      "currency": "JPY",
+      "cents": 123456789,
+      "de": "123.456.789\u00A0¥",
+      "en": "¥123,456,789",
+      "plainDe": "123456789",
+      "plainEn": "123456789"
+    },
+    {
+      "currency": "JPY",
+      "cents": -1,
+      "de": "-1\u00A0¥",
+      "en": "-¥1",
+      "plainDe": "-1",
+      "plainEn": "-1"
+    },
+    {
+      "currency": "JPY",
+      "cents": -123456,
+      "de": "-123.456\u00A0¥",
+      "en": "-¥123,456",
+      "plainDe": "-123456",
+      "plainEn": "-123456"
+    },
+    {
+      "currency": "HUF",
+      "cents": 0,
+      "de": "0\u00A0Ft",
+      "en": "Ft\u00A00",
+      "plainDe": "0",
+      "plainEn": "0"
+    },
+    {
+      "currency": "HUF",
+      "cents": 5,
+      "de": "5\u00A0Ft",
+      "en": "Ft\u00A05",
+      "plainDe": "5",
+      "plainEn": "5"
+    },
+    {
+      "currency": "HUF",
+      "cents": 350,
+      "de": "350\u00A0Ft",
+      "en": "Ft\u00A0350",
+      "plainDe": "350",
+      "plainEn": "350"
+    },
+    {
+      "currency": "HUF",
+      "cents": 1000,
+      "de": "1.000\u00A0Ft",
+      "en": "Ft\u00A01,000",
+      "plainDe": "1000",
+      "plainEn": "1000"
+    },
+    {
+      "currency": "HUF",
+      "cents": 123456,
+      "de": "123.456\u00A0Ft",
+      "en": "Ft\u00A0123,456",
+      "plainDe": "123456",
+      "plainEn": "123456"
+    },
+    {
+      "currency": "HUF",
+      "cents": 123456789,
+      "de": "123.456.789\u00A0Ft",
+      "en": "Ft\u00A0123,456,789",
+      "plainDe": "123456789",
+      "plainEn": "123456789"
+    },
+    {
+      "currency": "HUF",
+      "cents": -1,
+      "de": "-1\u00A0Ft",
+      "en": "-Ft\u00A01",
+      "plainDe": "-1",
+      "plainEn": "-1"
+    },
+    {
+      "currency": "HUF",
+      "cents": -123456,
+      "de": "-123.456\u00A0Ft",
+      "en": "-Ft\u00A0123,456",
+      "plainDe": "-123456",
+      "plainEn": "-123456"
+    },
+    {
+      "currency": "KWD",
+      "cents": 0,
+      "de": "0,000\u00A0KWD",
+      "en": "KWD\u00A00.000",
+      "plainDe": "0,000",
+      "plainEn": "0.000"
+    },
+    {
+      "currency": "KWD",
+      "cents": 5,
+      "de": "0,005\u00A0KWD",
+      "en": "KWD\u00A00.005",
+      "plainDe": "0,005",
+      "plainEn": "0.005"
+    },
+    {
+      "currency": "KWD",
+      "cents": 350,
+      "de": "0,350\u00A0KWD",
+      "en": "KWD\u00A00.350",
+      "plainDe": "0,350",
+      "plainEn": "0.350"
+    },
+    {
+      "currency": "KWD",
+      "cents": 1000,
+      "de": "1,000\u00A0KWD",
+      "en": "KWD\u00A01.000",
+      "plainDe": "1,000",
+      "plainEn": "1.000"
+    },
+    {
+      "currency": "KWD",
+      "cents": 123456,
+      "de": "123,456\u00A0KWD",
+      "en": "KWD\u00A0123.456",
+      "plainDe": "123,456",
+      "plainEn": "123.456"
+    },
+    {
+      "currency": "KWD",
+      "cents": 123456789,
+      "de": "123.456,789\u00A0KWD",
+      "en": "KWD\u00A0123,456.789",
+      "plainDe": "123456,789",
+      "plainEn": "123456.789"
+    },
+    {
+      "currency": "KWD",
+      "cents": -1,
+      "de": "-0,001\u00A0KWD",
+      "en": "-KWD\u00A00.001",
+      "plainDe": "-0,001",
+      "plainEn": "-0.001"
+    },
+    {
+      "currency": "KWD",
+      "cents": -123456,
+      "de": "-123,456\u00A0KWD",
+      "en": "-KWD\u00A0123.456",
+      "plainDe": "-123,456",
+      "plainEn": "-123.456"
+    },
+    {
+      "currency": "QQQ",
+      "cents": 0,
+      "de": "0,00\u00A0QQQ",
+      "en": "QQQ\u00A00.00",
+      "plainDe": "0,00",
+      "plainEn": "0.00"
+    },
+    {
+      "currency": "QQQ",
+      "cents": 5,
+      "de": "0,05\u00A0QQQ",
+      "en": "QQQ\u00A00.05",
+      "plainDe": "0,05",
+      "plainEn": "0.05"
+    },
+    {
+      "currency": "QQQ",
+      "cents": 350,
+      "de": "3,50\u00A0QQQ",
+      "en": "QQQ\u00A03.50",
+      "plainDe": "3,50",
+      "plainEn": "3.50"
+    },
+    {
+      "currency": "QQQ",
+      "cents": 1000,
+      "de": "10,00\u00A0QQQ",
+      "en": "QQQ\u00A010.00",
+      "plainDe": "10,00",
+      "plainEn": "10.00"
+    },
+    {
+      "currency": "QQQ",
+      "cents": 123456,
+      "de": "1.234,56\u00A0QQQ",
+      "en": "QQQ\u00A01,234.56",
+      "plainDe": "1234,56",
+      "plainEn": "1234.56"
+    },
+    {
+      "currency": "QQQ",
+      "cents": 123456789,
+      "de": "1.234.567,89\u00A0QQQ",
+      "en": "QQQ\u00A01,234,567.89",
+      "plainDe": "1234567,89",
+      "plainEn": "1234567.89"
+    },
+    {
+      "currency": "QQQ",
+      "cents": -1,
+      "de": "-0,01\u00A0QQQ",
+      "en": "-QQQ\u00A00.01",
+      "plainDe": "-0,01",
+      "plainEn": "-0.01"
+    },
+    {
+      "currency": "QQQ",
+      "cents": -123456,
+      "de": "-1.234,56\u00A0QQQ",
+      "en": "-QQQ\u00A01,234.56",
+      "plainDe": "-1234,56",
+      "plainEn": "-1234.56"
+    }
+  ],
+  "whole": [
+    {
+      "currency": "EUR",
+      "units": 5,
+      "de": "5\u00A0€",
+      "en": "€5"
+    },
+    {
+      "currency": "EUR",
+      "units": 50,
+      "de": "50\u00A0€",
+      "en": "€50"
+    },
+    {
+      "currency": "EUR",
+      "units": 1000,
+      "de": "1.000\u00A0€",
+      "en": "€1,000"
+    },
+    {
+      "currency": "EUR",
+      "units": 10000,
+      "de": "10.000\u00A0€",
+      "en": "€10,000"
+    },
+    {
+      "currency": "EUR",
+      "units": 100000,
+      "de": "100.000\u00A0€",
+      "en": "€100,000"
+    },
+    {
+      "currency": "CHF",
+      "units": 5,
+      "de": "5\u00A0CHF",
+      "en": "CHF\u00A05"
+    },
+    {
+      "currency": "CHF",
+      "units": 50,
+      "de": "50\u00A0CHF",
+      "en": "CHF\u00A050"
+    },
+    {
+      "currency": "CHF",
+      "units": 1000,
+      "de": "1.000\u00A0CHF",
+      "en": "CHF\u00A01,000"
+    },
+    {
+      "currency": "CHF",
+      "units": 10000,
+      "de": "10.000\u00A0CHF",
+      "en": "CHF\u00A010,000"
+    },
+    {
+      "currency": "CHF",
+      "units": 100000,
+      "de": "100.000\u00A0CHF",
+      "en": "CHF\u00A0100,000"
+    },
+    {
+      "currency": "USD",
+      "units": 5,
+      "de": "5\u00A0$",
+      "en": "$5"
+    },
+    {
+      "currency": "USD",
+      "units": 50,
+      "de": "50\u00A0$",
+      "en": "$50"
+    },
+    {
+      "currency": "USD",
+      "units": 1000,
+      "de": "1.000\u00A0$",
+      "en": "$1,000"
+    },
+    {
+      "currency": "USD",
+      "units": 10000,
+      "de": "10.000\u00A0$",
+      "en": "$10,000"
+    },
+    {
+      "currency": "USD",
+      "units": 100000,
+      "de": "100.000\u00A0$",
+      "en": "$100,000"
+    },
+    {
+      "currency": "SEK",
+      "units": 5,
+      "de": "5\u00A0kr",
+      "en": "kr\u00A05"
+    },
+    {
+      "currency": "SEK",
+      "units": 50,
+      "de": "50\u00A0kr",
+      "en": "kr\u00A050"
+    },
+    {
+      "currency": "SEK",
+      "units": 1000,
+      "de": "1.000\u00A0kr",
+      "en": "kr\u00A01,000"
+    },
+    {
+      "currency": "SEK",
+      "units": 10000,
+      "de": "10.000\u00A0kr",
+      "en": "kr\u00A010,000"
+    },
+    {
+      "currency": "SEK",
+      "units": 100000,
+      "de": "100.000\u00A0kr",
+      "en": "kr\u00A0100,000"
+    },
+    {
+      "currency": "JPY",
+      "units": 5,
+      "de": "5\u00A0¥",
+      "en": "¥5"
+    },
+    {
+      "currency": "JPY",
+      "units": 50,
+      "de": "50\u00A0¥",
+      "en": "¥50"
+    },
+    {
+      "currency": "JPY",
+      "units": 1000,
+      "de": "1.000\u00A0¥",
+      "en": "¥1,000"
+    },
+    {
+      "currency": "JPY",
+      "units": 10000,
+      "de": "10.000\u00A0¥",
+      "en": "¥10,000"
+    },
+    {
+      "currency": "JPY",
+      "units": 100000,
+      "de": "100.000\u00A0¥",
+      "en": "¥100,000"
+    },
+    {
+      "currency": "HUF",
+      "units": 5,
+      "de": "5\u00A0Ft",
+      "en": "Ft\u00A05"
+    },
+    {
+      "currency": "HUF",
+      "units": 50,
+      "de": "50\u00A0Ft",
+      "en": "Ft\u00A050"
+    },
+    {
+      "currency": "HUF",
+      "units": 1000,
+      "de": "1.000\u00A0Ft",
+      "en": "Ft\u00A01,000"
+    },
+    {
+      "currency": "HUF",
+      "units": 10000,
+      "de": "10.000\u00A0Ft",
+      "en": "Ft\u00A010,000"
+    },
+    {
+      "currency": "HUF",
+      "units": 100000,
+      "de": "100.000\u00A0Ft",
+      "en": "Ft\u00A0100,000"
+    },
+    {
+      "currency": "KWD",
+      "units": 5,
+      "de": "5\u00A0KWD",
+      "en": "KWD\u00A05"
+    },
+    {
+      "currency": "KWD",
+      "units": 50,
+      "de": "50\u00A0KWD",
+      "en": "KWD\u00A050"
+    },
+    {
+      "currency": "KWD",
+      "units": 1000,
+      "de": "1.000\u00A0KWD",
+      "en": "KWD\u00A01,000"
+    },
+    {
+      "currency": "KWD",
+      "units": 10000,
+      "de": "10.000\u00A0KWD",
+      "en": "KWD\u00A010,000"
+    },
+    {
+      "currency": "KWD",
+      "units": 100000,
+      "de": "100.000\u00A0KWD",
+      "en": "KWD\u00A0100,000"
+    },
+    {
+      "currency": "QQQ",
+      "units": 5,
+      "de": "5\u00A0QQQ",
+      "en": "QQQ\u00A05"
+    },
+    {
+      "currency": "QQQ",
+      "units": 50,
+      "de": "50\u00A0QQQ",
+      "en": "QQQ\u00A050"
+    },
+    {
+      "currency": "QQQ",
+      "units": 1000,
+      "de": "1.000\u00A0QQQ",
+      "en": "QQQ\u00A01,000"
+    },
+    {
+      "currency": "QQQ",
+      "units": 10000,
+      "de": "10.000\u00A0QQQ",
+      "en": "QQQ\u00A010,000"
+    },
+    {
+      "currency": "QQQ",
+      "units": 100000,
+      "de": "100.000\u00A0QQQ",
+      "en": "QQQ\u00A0100,000"
     }
   ]
 }

@@ -7,8 +7,8 @@ Spoken by TapSale for Windows, macOS, iPhone and iPad. The same calls and bodies
 | An own TapSale server | `https://<server>/api/apps/v1` | `device/start`, `device/poll` (below), token `tps_…` |
 | MatCloud | `https://<cloud>/api/v1/tapsale` | MatCloud's own (`/api/v1/devices/link`), app id `tapsale`, contract ≥ 1.39.0; header `X-MatCloud-Protocol: 1` |
 
-JSON, camelCase, enums as text in camelCase, nulls left out. Ids are GUIDs in lower case, **made by the client** unless said otherwise. Money is whole cents
-(`…Cents`, 64 bit). Moments are ISO 8601 in UTC. Unknown fields are ignored and never an error. `Authorization: Bearer <token>` on every call but the
+JSON, camelCase, enums as text in camelCase, nulls left out. Ids are GUIDs in lower case, **made by the client** unless said otherwise. Money is a whole number of the
+smallest unit of the list's currency (`…Cents`, 64 bit; "Currency" below). Moments are ISO 8601 in UTC. Unknown fields are ignored and never an error. `Authorization: Bearer <token>` on every call but the
 device sign-in.
 
 **Errors**: `{ "error": "<code>", "message": "<sentence in the person's language>", "field"? }`. The guard of MatCloud answers without `error`: go by the status.
@@ -27,7 +27,8 @@ A server without this API answers 404: "the server needs an update".
 
 ```jsonc
 // List
-{ "id", "name", "currency": "EUR", "categoryDisplayMode": "filter|sections|drilldown", "isActive": true,
+{ "id", "name", "currency": "EUR",                                                        // ISO 4217, see "Currency"
+  "categoryDisplayMode": "filter|sections|drilldown", "isActive": true,
   "role": "owner|manager|seller", "owner": { "id", "name" }, "memberCount": 3,          // people beside the owner
   "scope": "all|own",                                                                    // whose sales the feed carries
   "categories": [ Category ], "products": [ Product ], "revision": 41, "updatedAt" }
@@ -50,14 +51,26 @@ unknown one is shown as `tag`.
 **A product's version.** `versionId` names one state of name, price and kind. A client that changes one of them makes a **new** `versionId`; every other change keeps
 it. The server keeps every version for good. A sale names the version it was sold with, so a price changed offline and the sales after it arrive right.
 
+## Currency
+
+Every list has one currency, for its prices, sales and shifts. `TapSale.Domain` `Currencies` (fixture `currencies.json`) is the table every client carries: the code, **how many
+decimals an amount has** (0, 2 or 3: `350` is 3.50 €, 350 ¥, 0.350 KWD – for good, it never changes for a code), the sign, four notes, the regions.
+
+- `PUT lists/{id}` without `currency` keeps the one the list has; a new list without one is in `EUR`. A code that is not in the table: 422 `invalid`, field `currency`.
+- It changes only while the list has **no sale and no shift**; and to a currency with **other decimals** only while it has no product either (the prices keep their number: 3.50 €
+  becomes 3.50 CHF). Otherwise 409 `currency_fixed`, and nothing of that call is done.
+- A server without `"currency"` in `features` ignores the field and makes every list in euros: a client offers no other currency there ("the server needs an update").
+- A code a client does not know (a newer server): two decimals, the code as the sign.
+- **Amounts of different currencies are never added**: a report over several lists is of one currency. The CSV names the currency in a column of its own.
+
 ## Calls
 
 | Call | Answer |
 |---|---|
-| `GET me` | `{ id, name, email, language, timeZone, server: "tapsale" \| "matcloud", version, limits: { salesPerBatch: 100, imageBytes: 5242880 }, features: ["share", "images", "wait"] }` |
+| `GET me` | `{ id, name, email, language, timeZone, server: "tapsale" \| "matcloud", version, limits: { salesPerBatch: 100, imageBytes: 5242880 }, features: ["share", "images", "wait", "currency"] }` |
 | `GET lists` | `{ state, lists: [ List ] }`, everything the person sees, archived too, with `ETag: "<state>"`; `If-None-Match` → 304 |
 | `GET wait?state=<state>&timeout=25` | a long poll, ≤ 30 s: `{ state }` as soon as it is another one (a list, a sale, a shift, a share), else the same one |
-| `PUT lists/{id}` `{ name, categoryDisplayMode?, isActive? }` | made (201, the caller is the owner) or changed (200, owner or manager) → `List` |
+| `PUT lists/{id}` `{ name, currency?, categoryDisplayMode?, isActive? }` | made (201, the caller is the owner) or changed (200, owner or manager) → `List`; 409 `currency_fixed` ("Currency") |
 | `DELETE lists/{id}` | owner; 409 `has_sales` while it has sales, unless `?sales=true` (the app asks by typing the name) → 204 |
 | `PUT lists/{id}/categories/{id}` `Category` · `DELETE …` | owner, manager → `Category` · 204 (its products keep living without a category) |
 | `PUT lists/{id}/products/{id}` `Product` · `DELETE …` | owner, manager → `Product`; 409 `version_conflict` when `versionId` is known with another name, price or kind · 204, or 409 `has_sales` (archive it: `isActive: false`) |

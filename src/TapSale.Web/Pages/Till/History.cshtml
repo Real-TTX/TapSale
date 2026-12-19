@@ -32,7 +32,7 @@
                         <td data-label="@L["History.Seller"]">@s.Seller.Name</td>
                         <td data-label="@L["History.List"]" class="mat-hide-md">@row.ListName</td>
                         <td data-label="@L["History.Shift"]" class="mat-hide-md">@(row.ShiftName ?? "–")</td>
-                        <td data-label="@L["History.Total"]" class="mat-num"><strong class="ts-num @(s.TotalCents < 0 ? "ts-minus" : "") @(row.IsCancelled ? "ts-strike" : "")">@Ui.Money(s.TotalCents)</strong></td>
+                        <td data-label="@L["History.Total"]" class="mat-num"><strong class="ts-num @(s.TotalCents < 0 ? "ts-minus" : "") @(row.IsCancelled ? "ts-strike" : "")">@Ui.Money(s.TotalCents, row.Currency)</strong></td>
                     </tr>
                 }
             </tbody>

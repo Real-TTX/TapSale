@@ -25,16 +25,26 @@ else
             }
         </nav>
     }
+    @if (Model.Others.Count > 1)
+    {
+        <nav class="mat-tabs" aria-label="@L["Lists.Currency"]">
+            @foreach (var c in Model.Others.OrderBy(c => c.Code))
+            {
+                var chosen = c.Code == Model.Currency.Code;
+                <a class="mat-tab@(chosen ? " is-active" : "")" asp-page="/Till/Reports" asp-all-route-data="@(Model.Query.Where(q => q.Key != "currency").Append(new("currency", c.Code)).ToDictionary(q => q.Key, q => q.Value))" aria-current="@(chosen ? "page" : null)" title="@c.Name(Languages.Current)">@c.Code</a>
+            }
+        </nav>
+    }
     <partial name="_TapSalePeriod" model="Model.Period" />
 }
 
 <div class="mat-stats">
-    <div class="mat-stat mat-stat--accent"><span class="mat-stat__label">@L["Reports.Revenue"]</span><span class="mat-stat__value">@Ui.Money(r.RevenueCents)</span></div>
-    <div class="mat-stat"><span class="mat-stat__label">@L["Reports.Products"]</span><span class="mat-stat__value">@Ui.Money(Model.Products)</span></div>
+    <div class="mat-stat mat-stat--accent"><span class="mat-stat__label">@L["Reports.Revenue"]</span><span class="mat-stat__value">@Ui.Money(r.RevenueCents, Model.Currency)</span></div>
+    <div class="mat-stat"><span class="mat-stat__label">@L["Reports.Products"]</span><span class="mat-stat__value">@Ui.Money(Model.Products, Model.Currency)</span></div>
     @if (Model.DepositIn != 0 || Model.DepositOut != 0)
     {
-        <div class="mat-stat"><span class="mat-stat__label">@L["Reports.DepositIn"]</span><span class="mat-stat__value">@Ui.Money(Model.DepositIn)</span></div>
-        <div class="mat-stat"><span class="mat-stat__label">@L["Reports.DepositOut"]</span><span class="mat-stat__value">@Ui.Money(Model.DepositOut)</span></div>
+        <div class="mat-stat"><span class="mat-stat__label">@L["Reports.DepositIn"]</span><span class="mat-stat__value">@Ui.Money(Model.DepositIn, Model.Currency)</span></div>
+        <div class="mat-stat"><span class="mat-stat__label">@L["Reports.DepositOut"]</span><span class="mat-stat__value">@Ui.Money(Model.DepositOut, Model.Currency)</span></div>
     }
     <div class="mat-stat"><span class="mat-stat__label">@L["Reports.Sales"]</span><span class="mat-stat__value">@r.SaleCount</span></div>
     <div class="mat-stat"><span class="mat-stat__label">@L["Reports.Cancellations"]</span><span class="mat-stat__value">@r.CancellationCount</span></div>
@@ -56,7 +66,7 @@ else
                     <tr>
                         <td data-label="@L["Receipt.Product"]">@p.Name<div class="ts-bar"><meter class="ts-meter" min="0" max="100" value="@ReportsModel.Share(p.RevenueCents, r.ByProduct.Select(x => x.RevenueCents))" aria-hidden="true"></meter></div></td>
                         <td data-label="@L["Reports.Quantity"]" class="mat-num">@p.Quantity</td>
-                        <td data-label="@L["Reports.Revenue"]" class="mat-num ts-num @(p.RevenueCents < 0 ? "ts-minus" : "")">@Ui.Money(p.RevenueCents)</td>
+                        <td data-label="@L["Reports.Revenue"]" class="mat-num ts-num @(p.RevenueCents < 0 ? "ts-minus" : "")">@Ui.Money(p.RevenueCents, Model.Currency)</td>
                     </tr>
                 }
             </tbody>
@@ -75,7 +85,7 @@ else
                         <tr>
                             <td data-label="@L["Reports.Day"]"><a asp-page="/Till/History" asp-route-from="@Dates.Iso(d.Date)" asp-route-to="@Dates.Iso(d.Date)" asp-route-list="@Model.Filter.ListId">@Dates.Day(d.Date)</a><div class="ts-bar"><meter class="ts-meter" min="0" max="100" value="@ReportsModel.Share(d.RevenueCents, r.ByDay.Select(x => x.RevenueCents))" aria-hidden="true"></meter></div></td>
                             <td data-label="@L["Reports.Sales"]" class="mat-num">@d.SaleCount</td>
-                            <td data-label="@L["Reports.Revenue"]" class="mat-num ts-num @(d.RevenueCents < 0 ? "ts-minus" : "")">@Ui.Money(d.RevenueCents)</td>
+                            <td data-label="@L["Reports.Revenue"]" class="mat-num ts-num @(d.RevenueCents < 0 ? "ts-minus" : "")">@Ui.Money(d.RevenueCents, Model.Currency)</td>
                         </tr>
                     }
                 </tbody>
@@ -95,7 +105,7 @@ else
                         <tr>
                             <td data-label="@L["History.Seller"]">@p.Seller.Name</td>
                             <td data-label="@L["Reports.Sales"]" class="mat-num">@p.SaleCount</td>
-                            <td data-label="@L["Reports.Revenue"]" class="mat-num ts-num">@Ui.Money(p.RevenueCents)</td>
+                            <td data-label="@L["Reports.Revenue"]" class="mat-num ts-num">@Ui.Money(p.RevenueCents, Model.Currency)</td>
                         </tr>
                     }
                 </tbody>
@@ -116,11 +126,11 @@ else
                     <tr>
                         <td data-label="@L["Shifts.One"]"><span class="ts-cell"><a asp-page="/Till/Reports" asp-route-shift="@s.ShiftId">@(s.Name ?? L["Shifts.Unnamed"].Value)</a><small class="mat-muted">@s.Seller.Name@(Model.ManyLists ? " · " + Model.ListOfShift[s.ShiftId] : "")</small></span></td>
                         <td data-label="@L["Shifts.Opened"]" class="ts-num"><span class="ts-cell">@Dates.Stamp(s.OpenedAt, Model.Zone)@if (s.ClosedAt is { } closed) { <span>– @Dates.Stamp(closed, Model.Zone)</span> } else { <span><span class="mat-pill mat-pill--ok">@L["Shifts.Running"]</span></span> }</span></td>
-                        <td data-label="@L["Shifts.Opening"]" class="mat-num ts-num mat-hide-md">@Ui.Money(s.OpeningCents)</td>
-                        <td data-label="@L["Reports.Revenue"]" class="mat-num ts-num">@Ui.Money(s.RevenueCents)</td>
-                        <td data-label="@L["Shifts.Expected"]" class="mat-num ts-num">@Ui.Money(s.ExpectedCents)</td>
-                        <td data-label="@L["Shifts.Counted.Short"]" class="mat-num ts-num">@(s.CountedCents is { } counted ? Ui.Money(counted) : "–")</td>
-                        <td data-label="@L["Shifts.Difference"]" class="mat-num ts-num @(s.DifferenceCents < 0 ? "ts-minus" : s.DifferenceCents > 0 ? "ts-plus" : "")">@(s.DifferenceCents is { } difference ? Ui.Money(difference) : "–")</td>
+                        <td data-label="@L["Shifts.Opening"]" class="mat-num ts-num mat-hide-md">@Ui.Money(s.OpeningCents, Model.Currency)</td>
+                        <td data-label="@L["Reports.Revenue"]" class="mat-num ts-num">@Ui.Money(s.RevenueCents, Model.Currency)</td>
+                        <td data-label="@L["Shifts.Expected"]" class="mat-num ts-num">@Ui.Money(s.ExpectedCents, Model.Currency)</td>
+                        <td data-label="@L["Shifts.Counted.Short"]" class="mat-num ts-num">@(s.CountedCents is { } counted ? Ui.Money(counted, Model.Currency) : "–")</td>
+                        <td data-label="@L["Shifts.Difference"]" class="mat-num ts-num @(s.DifferenceCents < 0 ? "ts-minus" : s.DifferenceCents > 0 ? "ts-plus" : "")">@(s.DifferenceCents is { } difference ? Ui.Money(difference, Model.Currency) : "–")</td>
                     </tr>
                 }
             </tbody>

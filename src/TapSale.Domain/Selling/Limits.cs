@@ -16,10 +16,10 @@ public static class Limits
     /// <summary>The most lines of one sale.</summary>
     public const int SaleLines = 500;
 
-    /// <summary>The highest price: 999,999.99.</summary>
+    /// <summary>The highest price in the smallest unit of its currency: 999,999.99 €, 99,999,999 ¥.</summary>
     public const long MaxPriceCents = 99_999_999;
 
-    /// <summary>The highest amount of cash of a shift or a sale: 999,999,999.99.</summary>
+    /// <summary>The highest amount of cash of a shift or a sale, likewise: 999,999,999.99 €.</summary>
     public const long MaxCashCents = 99_999_999_999;
 
     public const int ListName = 120;

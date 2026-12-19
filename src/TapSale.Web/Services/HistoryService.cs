@@ -20,15 +20,18 @@ public sealed record HistoryFilter
 
     public SaleKind? Kind { get; init; }
 
+    /// <summary>Only lists of this currency (ISO 4217): amounts of two currencies are never added.</summary>
+    public string? Currency { get; init; }
+
     /// <summary>A product, a person, a list, the name of a shift, or the number of a receipt.</summary>
     public string? Search { get; init; }
 }
 
 /// <summary>A row of the history.</summary>
-public sealed record HistoryRow(Sale Sale, string ListName, string? ShiftName, bool IsCancelled);
+public sealed record HistoryRow(Sale Sale, string ListName, Currency Currency, string? ShiftName, bool IsCancelled);
 
 /// <summary>One sale with everything its page shows.</summary>
-public sealed record SaleDetails(Sale Sale, string ListName, Shift? Shift, Sale? Cancellation, Sale? Original, bool CanCancel);
+public sealed record SaleDetails(Sale Sale, string ListName, Currency Currency, Shift? Shift, Sale? Cancellation, Sale? Original, bool CanCancel);
 
 /// <summary>A choice of a filter.</summary>
 public sealed record NamedId(string Id, string Name);
@@ -45,7 +48,7 @@ public sealed class HistoryService(TapSaleDb db)
             .AsSplitQuery().AsNoTracking().ToListAsync(ct);
         var ids = rows.Select(r => r.Id).ToList();
         var cancelled = (await db.Sales.Where(s => s.OriginalId != null && ids.Contains(s.OriginalId.Value)).Select(s => s.OriginalId!.Value).ToListAsync(ct)).ToHashSet();
-        return ([.. rows.Select(r => new HistoryRow(Mapping.Record(r), r.List!.Name, r.ShiftId is null ? null : r.Shift!.Name ?? Text.T("Shifts.Unnamed"), cancelled.Contains(r.Id)))], total);
+        return ([.. rows.Select(r => new HistoryRow(Mapping.Record(r), r.List!.Name, Currencies.Of(r.List.Currency), r.ShiftId is null ? null : r.Shift!.Name ?? Text.T("Shifts.Unnamed"), cancelled.Contains(r.Id)))], total);
     }
 
     /// <summary>One sale; null when the person does not see it.</summary>
@@ -61,11 +64,35 @@ public sealed class HistoryService(TapSaleDb db)
         var cancellation = await db.SalesOf(me.PersonId).AsNoTracking().Include(s => s.Seller).Include(s => s.Lines).FirstOrDefaultAsync(s => s.OriginalId == id, ct);
         var original = sale.OriginalId is { } o ? await db.SalesOf(me.PersonId).AsNoTracking().Include(s => s.Seller).Include(s => s.Lines).FirstOrDefaultAsync(s => s.Id == o, ct) : null;
         var manages = await db.Lists.Where(l => l.Id == sale.ListId).AnyAsync(Visibility.Manages(me.PersonId), ct);
-        return new SaleDetails(Mapping.Record(sale), sale.List!.Name, sale.Shift is null ? null : Mapping.Record(sale.Shift), cancellation is null ? null : Mapping.Record(cancellation),
+        return new SaleDetails(Mapping.Record(sale), sale.List!.Name, Currencies.Of(sale.List.Currency), sale.Shift is null ? null : Mapping.Record(sale.Shift), cancellation is null ? null : Mapping.Record(cancellation),
             original is null ? null : Mapping.Record(original), manages && sale.Kind == SaleKind.Sale && cancellation is null);
     }
 
-    /// <summary>The numbers of the sales the person sees, as every app computes them (<see cref="Report"/>).</summary>
+    /// <summary>
+    /// The currencies a report of this selection could be in: that of the list or shift it is about, else those of all lists the person sees, the one that was sold in last first.
+    /// </summary>
+    public async Task<List<Currency>> CurrenciesAsync(SaleActor me, HistoryFilter filter, CancellationToken ct = default)
+    {
+        var lists = db.ListsOf(me.PersonId);
+        if (filter.ListId is { } list)
+        {
+            lists = lists.Where(l => l.Id == list);
+        }
+
+        if (filter.ShiftId is { } shift)
+        {
+            lists = lists.Where(l => db.Shifts.Any(s => s.Id == shift && s.ListId == l.Id));
+        }
+
+        var codes = await lists.OrderByDescending(l => db.Sales.Where(s => s.ListId == l.Id).Max(s => (DateTime?)s.SoldAt) ?? DateTime.UnixEpoch).ThenByDescending(l => l.UpdateDate)
+            .Select(l => l.Currency).ToListAsync(ct);
+        return codes.Count == 0 ? [Currencies.Of(null)] : [.. codes.Distinct().Select(Currencies.Of)];
+    }
+
+    /// <summary>
+    /// The numbers of the sales the person sees, as every app computes them (<see cref="Report"/>). Only of one currency: the filter has to name it when their lists have
+    /// several (<see cref="CurrenciesAsync"/>).
+    /// </summary>
     public async Task<(Report Report, Dictionary<Guid, string> ListOfShift)> ReportAsync(SaleActor me, HistoryFilter filter, CancellationToken ct = default)
     {
         var zone = Days.Zone(me.TimeZone);
@@ -73,13 +100,14 @@ public sealed class HistoryService(TapSaleDb db)
         var end = filter.To is { } to ? Days.End(to, zone).UtcDateTime : DateTime.UnixEpoch.AddYears(500);
         var shifts = await db.ShiftsOf(me.PersonId).AsNoTracking()
             .Where(s => s.OpenedAt >= start && s.OpenedAt < end && (filter.ListId == null || s.ListId == filter.ListId) && (filter.SellerId == null || s.SellerId == filter.SellerId)
-                        && (filter.ShiftId == null || s.Id == filter.ShiftId))
+                        && (filter.ShiftId == null || s.Id == filter.ShiftId) && (filter.Currency == null || s.List!.Currency == filter.Currency))
             .Include(s => s.Seller).Include(s => s.List).ToListAsync(ct);
 
         // the sales of the days, and all those of the shifts that began in them: a drawer is counted as a whole
         var ofShifts = shifts.Select(s => s.Id).ToList();
         var sales = await db.SalesOf(me.PersonId).AsNoTracking()
             .Where(s => (filter.ListId == null || s.ListId == filter.ListId) && (filter.ShiftId == null || s.ShiftId == filter.ShiftId)
+                        && (filter.Currency == null || s.List!.Currency == filter.Currency)
                         && ((s.SoldAt >= start && s.SoldAt < end) || (s.ShiftId != null && ofShifts.Contains(s.ShiftId.Value))))
             .Include(s => s.Seller).Include(s => s.Lines).AsSplitQuery().ToListAsync(ct);
 
@@ -102,9 +130,9 @@ public sealed class HistoryService(TapSaleDb db)
     public async Task<byte[]> CsvAsync(SaleActor me, HistoryFilter filter, string language, CancellationToken ct = default)
     {
         var rows = await Filter(me, filter).AsNoTracking().Include(s => s.Seller).Include(s => s.List).Include(s => s.Shift).Include(s => s.Lines).AsSplitQuery().ToListAsync(ct);
-        var lists = rows.Select(r => r.List!).DistinctBy(l => l.Id).ToDictionary(l => l.Id, l => l.Name);
+        var lists = rows.Select(r => r.List!).DistinctBy(l => l.Id).ToDictionary(l => l.Id);
         var shifts = rows.Where(r => r.Shift is not null).Select(r => r.Shift!).DistinctBy(s => s.Id).ToDictionary(s => s.Id, s => s.Name ?? Text.T("Shifts.Unnamed"));
-        return SaleCsv.Bytes(SaleCsv.Write(rows.Select(Mapping.Record), lists.GetValueOrDefault, shifts.GetValueOrDefault, Days.Zone(me.TimeZone), language));
+        return SaleCsv.Bytes(SaleCsv.Write(rows.Select(Mapping.Record), id => lists.GetValueOrDefault(id)?.Name, id => lists.GetValueOrDefault(id)?.Currency, shifts.GetValueOrDefault, Days.Zone(me.TimeZone), language));
     }
 
     /// <summary>How many sales a list has (also those of others): what goes when it is deleted.</summary>

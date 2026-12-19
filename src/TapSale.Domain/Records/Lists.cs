@@ -15,8 +15,8 @@ public sealed record SaleList
 
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>ISO 4217; always <c>EUR</c> today.</summary>
-    public string Currency { get; set; } = "EUR";
+    /// <summary>ISO 4217 (<see cref="Selling.Currencies"/>): the one currency of every amount of the list. It does not change any more once something was sold.</summary>
+    public string Currency { get; set; } = Selling.Currencies.Default;
 
     public CategoryDisplayMode CategoryDisplayMode { get; set; }
 
@@ -69,7 +69,7 @@ public sealed record Product
 
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>The end price in cents, never negative (<see cref="ProductKind.DepositReturn"/> counts it against the sale).</summary>
+    /// <summary>The end price in the smallest unit of the list's currency, never negative (<see cref="ProductKind.DepositReturn"/> counts it against the sale).</summary>
     public long PriceCents { get; set; }
 
     public ProductKind Kind { get; set; }

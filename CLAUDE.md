@@ -7,7 +7,8 @@ Guidance for working in this repository. Keep it in sync with the code.
 A till for clubs and events in the browser: tap products, take cash, see the change – also without a network. The heart is the till (`src/TapSale.Web/wwwroot/js/till.js`,
 `css/tapsale.css`), tuned over weeks on real devices. UI **English and German**. Port **9262**. Accent **#167D6D** (white on it is AA).
 
-TapSale is an open cash drawer with a tally, **not** a certified electronic recording system (TSE, § 146a AO). The README and the help say so; keep it that way.
+TapSale has **no** certified technical security device (TSE). An app that records cash sales is an electronic recording system in the sense of § 146a AO whatever it calls
+itself ([docs/REVIEW.md](docs/REVIEW.md) "Not a fault of the code"): never write again that it is "only an open cash drawer" – the README and the help say who may not use it.
 
 Stack: .NET 10, ASP.NET Core Razor Pages, EF Core + PostgreSQL, **MatUi** (NuGet, Razor helpers and toolkit; rules: `../MatDesign/src/MatDesign.Core/RuleBook.cs`), MatPlatform
 (copied into `src/TapSale/MatPlatform`, never edited by hand; taken with MatDesign's copy tool).
@@ -17,7 +18,8 @@ without them), [docs/REVIEW.md](docs/REVIEW.md) (the faults of the first version
 
 ## Three projects and a domain (MatDesign docs/PRODUCT-MODULES.md)
 
-- `src/TapSale.Domain` – THE rules, pure and trimmable: records of the API (`Records/`, source-generated JSON `RecordFormat`), money (`Money`: one parser for every language),
+- `src/TapSale.Domain` – THE rules, pure and trimmable: records of the API (`Records/`, source-generated JSON `RecordFormat`), money (`Money`: one parser for every language;
+  `Currencies`: ISO 4217, decimals, sign, notes, regions – the decimals of a code never change),
   totals and validation of a sale (`SaleRules`), shift expectation (`ShiftRules`), reports by days of a zone (`Reports/`), CSV. A package for the apps (workflow `domain.yml`: a
   change needs a new `<Version>`). `Fixtures/*.json` are the cases every port passes: the tests here, the till's `money.js`, the Swift package `TapSaleFixtures`.
 - `src/TapSale.Web` – THE product, a Razor class library (root namespace `TapSale`): `Data/` (`TapSaleDb`, schema `tapsale` with its own history table), `Services/` (the
@@ -38,6 +40,8 @@ Rules, kept by `tests/TapSale.Tests/Rules/ArchitectureTests.cs`:
 - **Everything a client makes has a GUID it made itself**; the same PUT or sale again changes nothing. Forms carry the new id in a hidden field.
 - **One lock per list** (`Services/ListLock`): every change of a list, its sales and shifts runs under a PostgreSQL advisory lock and takes the next `Revision` there. That is why
   the feed (`after`) has no gaps. Never write one of these tables outside of it.
+- **A list has one currency** (`SaleList.Currency`), and every call of `Money`/`Ui.Money`/`TapSaleMoney` names it – there is no default to forget. `…Cents` is its smallest
+  unit. It is fixed once there is a sale or a shift (`Currencies.CanChange`, 409 `currency_fixed`); a report is of one currency, never a sum of two.
 - **A product version never changes.** Name, price and kind belong to it; another one of them means a new `versionId`. The server computes names and totals from the version.
 - **An answer per sale** (`SaleService.TakeAsync`): accepted, duplicate or refused with a reason. A refused sale never stops the others.
 - A sale names its shift; the server never guesses one. One open shift per person and list (partial unique index), one cancellation per sale (unique index), a closed shift

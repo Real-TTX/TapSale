@@ -22,7 +22,7 @@ public sealed record MeAnswer
 
     public MeLimits Limits { get; set; } = new();
 
-    /// <summary><c>share</c>, <c>images</c>, <c>wait</c>.</summary>
+    /// <summary><c>share</c>, <c>images</c>, <c>wait</c>, <c>currency</c> (a list may have another one than the euro).</summary>
     public List<string> Features { get; set; } = [];
 }
 
@@ -52,6 +52,9 @@ public sealed record WaitAnswer
 public sealed record ListInput
 {
     public string? Name { get; set; }
+
+    /// <summary>ISO 4217; a new list that names none is in euros.</summary>
+    public string? Currency { get; set; }
 
     public CategoryDisplayMode? CategoryDisplayMode { get; set; }
 

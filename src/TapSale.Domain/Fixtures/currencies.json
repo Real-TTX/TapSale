@@ -1,0 +1,2077 @@
+{
+  "about": "The currencies of TapSale (TapSale.Domain Currencies): ISO 4217, the decimals of an amount (they never change for a code), the sign, the names, four amounts in whole units to take cash with one tap, the regions (ISO 3166). Written by TapSale's tests; a port carries the same table.",
+  "currencies": [
+    {
+      "code": "AED",
+      "digits": 2,
+      "sign": "AED",
+      "de": "VAE-Dirham",
+      "en": "United Arab Emirates Dirham",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "AE"
+    },
+    {
+      "code": "AFN",
+      "digits": 0,
+      "sign": "AFN",
+      "de": "Afghanischer Afghani",
+      "en": "Afghan Afghani",
+      "notes": [
+        50,
+        100,
+        500,
+        1000
+      ],
+      "regions": "AF"
+    },
+    {
+      "code": "ALL",
+      "digits": 0,
+      "sign": "ALL",
+      "de": "Albanischer Lek",
+      "en": "Albanian Lek",
+      "notes": [
+        200,
+        500,
+        1000,
+        2000
+      ],
+      "regions": "AL"
+    },
+    {
+      "code": "AMD",
+      "digits": 0,
+      "sign": "֏",
+      "de": "Armenischer Dram",
+      "en": "Armenian Dram",
+      "notes": [
+        1000,
+        5000,
+        10000,
+        20000
+      ],
+      "regions": "AM"
+    },
+    {
+      "code": "AOA",
+      "digits": 2,
+      "sign": "Kz",
+      "de": "Angolanischer Kwanza",
+      "en": "Angolan Kwanza",
+      "notes": [
+        500,
+        1000,
+        2000,
+        5000
+      ],
+      "regions": "AO"
+    },
+    {
+      "code": "ARS",
+      "digits": 2,
+      "sign": "$",
+      "de": "Argentinischer Peso",
+      "en": "Argentine Peso",
+      "notes": [
+        1000,
+        2000,
+        10000,
+        20000
+      ],
+      "regions": "AR"
+    },
+    {
+      "code": "AUD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Australischer Dollar",
+      "en": "Australian Dollar",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "AU CC CX HM KI NF NR TV"
+    },
+    {
+      "code": "AWG",
+      "digits": 2,
+      "sign": "AWG",
+      "de": "Aruba-Florin",
+      "en": "Aruban Florin",
+      "notes": [
+        10,
+        25,
+        50,
+        100
+      ],
+      "regions": "AW"
+    },
+    {
+      "code": "AZN",
+      "digits": 2,
+      "sign": "₼",
+      "de": "Aserbaidschan-Manat",
+      "en": "Azerbaijani Manat",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "AZ"
+    },
+    {
+      "code": "BAM",
+      "digits": 2,
+      "sign": "KM",
+      "de": "Konvertible Mark Bosnien und Herzegowina",
+      "en": "Bosnia-Herzegovina Convertible Mark",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "BA"
+    },
+    {
+      "code": "BBD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Barbados-Dollar",
+      "en": "Barbadian Dollar",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "BB"
+    },
+    {
+      "code": "BDT",
+      "digits": 2,
+      "sign": "৳",
+      "de": "Bangladesch-Taka",
+      "en": "Bangladeshi Taka",
+      "notes": [
+        50,
+        100,
+        500,
+        1000
+      ],
+      "regions": "BD"
+    },
+    {
+      "code": "BHD",
+      "digits": 3,
+      "sign": "BHD",
+      "de": "Bahrain-Dinar",
+      "en": "Bahraini Dinar",
+      "notes": [
+        1,
+        5,
+        10,
+        20
+      ],
+      "regions": "BH"
+    },
+    {
+      "code": "BIF",
+      "digits": 0,
+      "sign": "BIF",
+      "de": "Burundi-Franc",
+      "en": "Burundian Franc",
+      "notes": [
+        1000,
+        2000,
+        5000,
+        10000
+      ],
+      "regions": "BI"
+    },
+    {
+      "code": "BMD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Bermuda-Dollar",
+      "en": "Bermudan Dollar",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "BM"
+    },
+    {
+      "code": "BND",
+      "digits": 2,
+      "sign": "$",
+      "de": "Brunei-Dollar",
+      "en": "Brunei Dollar",
+      "notes": [
+        5,
+        10,
+        50,
+        100
+      ],
+      "regions": "BN"
+    },
+    {
+      "code": "BOB",
+      "digits": 2,
+      "sign": "Bs",
+      "de": "Bolivianischer Boliviano",
+      "en": "Bolivian Boliviano",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "BO"
+    },
+    {
+      "code": "BRL",
+      "digits": 2,
+      "sign": "R$",
+      "de": "Brasilianischer Real",
+      "en": "Brazilian Real",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "BR"
+    },
+    {
+      "code": "BSD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Bahamas-Dollar",
+      "en": "Bahamian Dollar",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "BS"
+    },
+    {
+      "code": "BTN",
+      "digits": 2,
+      "sign": "BTN",
+      "de": "Bhutan-Ngultrum",
+      "en": "Bhutanese Ngultrum",
+      "notes": [
+        50,
+        100,
+        500,
+        1000
+      ],
+      "regions": "BT"
+    },
+    {
+      "code": "BWP",
+      "digits": 2,
+      "sign": "P",
+      "de": "Botswanischer Pula",
+      "en": "Botswanan Pula",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "BW"
+    },
+    {
+      "code": "BYN",
+      "digits": 2,
+      "sign": "BYN",
+      "de": "Belarussischer Rubel",
+      "en": "Belarusian Ruble",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "BY"
+    },
+    {
+      "code": "BZD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Belize-Dollar",
+      "en": "Belize Dollar",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "BZ"
+    },
+    {
+      "code": "CAD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Kanadischer Dollar",
+      "en": "Canadian Dollar",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "CA"
+    },
+    {
+      "code": "CDF",
+      "digits": 0,
+      "sign": "CDF",
+      "de": "Kongo-Franc",
+      "en": "Congolese Franc",
+      "notes": [
+        1000,
+        5000,
+        10000,
+        20000
+      ],
+      "regions": "CD"
+    },
+    {
+      "code": "CHF",
+      "digits": 2,
+      "sign": "CHF",
+      "de": "Schweizer Franken",
+      "en": "Swiss Franc",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "CH LI"
+    },
+    {
+      "code": "CLP",
+      "digits": 0,
+      "sign": "$",
+      "de": "Chilenischer Peso",
+      "en": "Chilean Peso",
+      "notes": [
+        1000,
+        2000,
+        5000,
+        10000
+      ],
+      "regions": "CL"
+    },
+    {
+      "code": "CNY",
+      "digits": 2,
+      "sign": "¥",
+      "de": "Chinesischer Yuan",
+      "en": "Chinese Yuan",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "CN"
+    },
+    {
+      "code": "COP",
+      "digits": 0,
+      "sign": "$",
+      "de": "Kolumbianischer Peso",
+      "en": "Colombian Peso",
+      "notes": [
+        5000,
+        10000,
+        20000,
+        50000
+      ],
+      "regions": "CO"
+    },
+    {
+      "code": "CRC",
+      "digits": 0,
+      "sign": "₡",
+      "de": "Costa-Rica-Colón",
+      "en": "Costa Rican Colón",
+      "notes": [
+        1000,
+        2000,
+        5000,
+        10000
+      ],
+      "regions": "CR"
+    },
+    {
+      "code": "CVE",
+      "digits": 2,
+      "sign": "CVE",
+      "de": "Cabo-Verde-Escudo",
+      "en": "Cape Verdean Escudo",
+      "notes": [
+        200,
+        500,
+        1000,
+        2000
+      ],
+      "regions": "CV"
+    },
+    {
+      "code": "CZK",
+      "digits": 2,
+      "sign": "Kč",
+      "de": "Tschechische Krone",
+      "en": "Czech Koruna",
+      "notes": [
+        100,
+        200,
+        500,
+        1000
+      ],
+      "regions": "CZ"
+    },
+    {
+      "code": "DJF",
+      "digits": 0,
+      "sign": "DJF",
+      "de": "Dschibuti-Franc",
+      "en": "Djiboutian Franc",
+      "notes": [
+        1000,
+        2000,
+        5000,
+        10000
+      ],
+      "regions": "DJ"
+    },
+    {
+      "code": "DKK",
+      "digits": 2,
+      "sign": "kr",
+      "de": "Dänische Krone",
+      "en": "Danish Krone",
+      "notes": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "regions": "DK FO GL"
+    },
+    {
+      "code": "DOP",
+      "digits": 2,
+      "sign": "$",
+      "de": "Dominikanischer Peso",
+      "en": "Dominican Peso",
+      "notes": [
+        100,
+        200,
+        500,
+        1000
+      ],
+      "regions": "DO"
+    },
+    {
+      "code": "DZD",
+      "digits": 2,
+      "sign": "DZD",
+      "de": "Algerischer Dinar",
+      "en": "Algerian Dinar",
+      "notes": [
+        200,
+        500,
+        1000,
+        2000
+      ],
+      "regions": "DZ"
+    },
+    {
+      "code": "EGP",
+      "digits": 2,
+      "sign": "E£",
+      "de": "Ägyptisches Pfund",
+      "en": "Egyptian Pound",
+      "notes": [
+        20,
+        50,
+        100,
+        200
+      ],
+      "regions": "EG"
+    },
+    {
+      "code": "ERN",
+      "digits": 2,
+      "sign": "ERN",
+      "de": "Eritreischer Nakfa",
+      "en": "Eritrean Nakfa",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "ER"
+    },
+    {
+      "code": "ETB",
+      "digits": 2,
+      "sign": "ETB",
+      "de": "Äthiopischer Birr",
+      "en": "Ethiopian Birr",
+      "notes": [
+        10,
+        50,
+        100,
+        200
+      ],
+      "regions": "ET"
+    },
+    {
+      "code": "EUR",
+      "digits": 2,
+      "sign": "€",
+      "de": "Euro",
+      "en": "Euro",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "AD AT AX BE BG BL CY DE EE ES FI FR GF GP GR HR IE IT LT LU LV MC ME MF MQ MT NL PM PT RE SI SK SM TF VA XK YT"
+    },
+    {
+      "code": "FJD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Fidschi-Dollar",
+      "en": "Fijian Dollar",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "FJ"
+    },
+    {
+      "code": "FKP",
+      "digits": 2,
+      "sign": "£",
+      "de": "Falkland-Pfund",
+      "en": "Falkland Islands Pound",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "FK"
+    },
+    {
+      "code": "GBP",
+      "digits": 2,
+      "sign": "£",
+      "de": "Britisches Pfund",
+      "en": "British Pound",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "GB GG GS IM JE"
+    },
+    {
+      "code": "GEL",
+      "digits": 2,
+      "sign": "₾",
+      "de": "Georgischer Lari",
+      "en": "Georgian Lari",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "GE"
+    },
+    {
+      "code": "GHS",
+      "digits": 2,
+      "sign": "GH₵",
+      "de": "Ghanaischer Cedi",
+      "en": "Ghanaian Cedi",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "GH"
+    },
+    {
+      "code": "GIP",
+      "digits": 2,
+      "sign": "£",
+      "de": "Gibraltar-Pfund",
+      "en": "Gibraltar Pound",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "GI"
+    },
+    {
+      "code": "GMD",
+      "digits": 2,
+      "sign": "GMD",
+      "de": "Gambia-Dalasi",
+      "en": "Gambian Dalasi",
+      "notes": [
+        20,
+        50,
+        100,
+        200
+      ],
+      "regions": "GM"
+    },
+    {
+      "code": "GNF",
+      "digits": 0,
+      "sign": "FG",
+      "de": "Guinea-Franc",
+      "en": "Guinean Franc",
+      "notes": [
+        2000,
+        5000,
+        10000,
+        20000
+      ],
+      "regions": "GN"
+    },
+    {
+      "code": "GTQ",
+      "digits": 2,
+      "sign": "Q",
+      "de": "Guatemaltekischer Quetzal",
+      "en": "Guatemalan Quetzal",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "GT"
+    },
+    {
+      "code": "GYD",
+      "digits": 0,
+      "sign": "$",
+      "de": "Guyana-Dollar",
+      "en": "Guyanaese Dollar",
+      "notes": [
+        500,
+        1000,
+        2000,
+        5000
+      ],
+      "regions": "GY"
+    },
+    {
+      "code": "HKD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Hongkong-Dollar",
+      "en": "Hong Kong Dollar",
+      "notes": [
+        20,
+        50,
+        100,
+        500
+      ],
+      "regions": "HK"
+    },
+    {
+      "code": "HNL",
+      "digits": 2,
+      "sign": "L",
+      "de": "Honduras-Lempira",
+      "en": "Honduran Lempira",
+      "notes": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "regions": "HN"
+    },
+    {
+      "code": "HTG",
+      "digits": 2,
+      "sign": "HTG",
+      "de": "Haitianische Gourde",
+      "en": "Haitian Gourde",
+      "notes": [
+        50,
+        100,
+        250,
+        500
+      ],
+      "regions": "HT"
+    },
+    {
+      "code": "HUF",
+      "digits": 0,
+      "sign": "Ft",
+      "de": "Ungarischer Forint",
+      "en": "Hungarian Forint",
+      "notes": [
+        1000,
+        2000,
+        5000,
+        10000
+      ],
+      "regions": "HU"
+    },
+    {
+      "code": "IDR",
+      "digits": 0,
+      "sign": "Rp",
+      "de": "Indonesische Rupiah",
+      "en": "Indonesian Rupiah",
+      "notes": [
+        10000,
+        20000,
+        50000,
+        100000
+      ],
+      "regions": "ID"
+    },
+    {
+      "code": "ILS",
+      "digits": 2,
+      "sign": "₪",
+      "de": "Israelischer Neuer Schekel",
+      "en": "Israeli New Shekel",
+      "notes": [
+        20,
+        50,
+        100,
+        200
+      ],
+      "regions": "IL PS"
+    },
+    {
+      "code": "INR",
+      "digits": 2,
+      "sign": "₹",
+      "de": "Indische Rupie",
+      "en": "Indian Rupee",
+      "notes": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "regions": "IN"
+    },
+    {
+      "code": "IQD",
+      "digits": 0,
+      "sign": "IQD",
+      "de": "Irakischer Dinar",
+      "en": "Iraqi Dinar",
+      "notes": [
+        1000,
+        5000,
+        10000,
+        25000
+      ],
+      "regions": "IQ"
+    },
+    {
+      "code": "ISK",
+      "digits": 0,
+      "sign": "kr",
+      "de": "Isländische Krone",
+      "en": "Icelandic Króna",
+      "notes": [
+        500,
+        1000,
+        5000,
+        10000
+      ],
+      "regions": "IS"
+    },
+    {
+      "code": "JMD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Jamaika-Dollar",
+      "en": "Jamaican Dollar",
+      "notes": [
+        100,
+        500,
+        1000,
+        2000
+      ],
+      "regions": "JM"
+    },
+    {
+      "code": "JOD",
+      "digits": 3,
+      "sign": "JOD",
+      "de": "Jordanischer Dinar",
+      "en": "Jordanian Dinar",
+      "notes": [
+        1,
+        5,
+        10,
+        20
+      ],
+      "regions": "JO"
+    },
+    {
+      "code": "JPY",
+      "digits": 0,
+      "sign": "¥",
+      "de": "Japanischer Yen",
+      "en": "Japanese Yen",
+      "notes": [
+        500,
+        1000,
+        5000,
+        10000
+      ],
+      "regions": "JP"
+    },
+    {
+      "code": "KES",
+      "digits": 2,
+      "sign": "KES",
+      "de": "Kenia-Schilling",
+      "en": "Kenyan Shilling",
+      "notes": [
+        100,
+        200,
+        500,
+        1000
+      ],
+      "regions": "KE"
+    },
+    {
+      "code": "KGS",
+      "digits": 2,
+      "sign": "KGS",
+      "de": "Kirgisischer Som",
+      "en": "Kyrgyz Som",
+      "notes": [
+        100,
+        200,
+        500,
+        1000
+      ],
+      "regions": "KG"
+    },
+    {
+      "code": "KHR",
+      "digits": 0,
+      "sign": "៛",
+      "de": "Kambodschanischer Riel",
+      "en": "Cambodian Riel",
+      "notes": [
+        5000,
+        10000,
+        20000,
+        50000
+      ],
+      "regions": "KH"
+    },
+    {
+      "code": "KMF",
+      "digits": 0,
+      "sign": "CF",
+      "de": "Komoren-Franc",
+      "en": "Comorian Franc",
+      "notes": [
+        1000,
+        2000,
+        5000,
+        10000
+      ],
+      "regions": "KM"
+    },
+    {
+      "code": "KRW",
+      "digits": 0,
+      "sign": "₩",
+      "de": "Südkoreanischer Won",
+      "en": "South Korean Won",
+      "notes": [
+        1000,
+        5000,
+        10000,
+        50000
+      ],
+      "regions": "KR"
+    },
+    {
+      "code": "KWD",
+      "digits": 3,
+      "sign": "KWD",
+      "de": "Kuwait-Dinar",
+      "en": "Kuwaiti Dinar",
+      "notes": [
+        1,
+        5,
+        10,
+        20
+      ],
+      "regions": "KW"
+    },
+    {
+      "code": "KYD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Kaiman-Dollar",
+      "en": "Cayman Islands Dollar",
+      "notes": [
+        5,
+        10,
+        25,
+        50
+      ],
+      "regions": "KY"
+    },
+    {
+      "code": "KZT",
+      "digits": 0,
+      "sign": "₸",
+      "de": "Kasachischer Tenge",
+      "en": "Kazakhstani Tenge",
+      "notes": [
+        1000,
+        2000,
+        5000,
+        10000
+      ],
+      "regions": "KZ"
+    },
+    {
+      "code": "LAK",
+      "digits": 0,
+      "sign": "₭",
+      "de": "Laotischer Kip",
+      "en": "Laotian Kip",
+      "notes": [
+        10000,
+        20000,
+        50000,
+        100000
+      ],
+      "regions": "LA"
+    },
+    {
+      "code": "LBP",
+      "digits": 0,
+      "sign": "L£",
+      "de": "Libanesisches Pfund",
+      "en": "Lebanese Pound",
+      "notes": [
+        10000,
+        20000,
+        50000,
+        100000
+      ],
+      "regions": "LB"
+    },
+    {
+      "code": "LKR",
+      "digits": 2,
+      "sign": "Rs",
+      "de": "Sri-Lanka-Rupie",
+      "en": "Sri Lankan Rupee",
+      "notes": [
+        100,
+        500,
+        1000,
+        5000
+      ],
+      "regions": "LK"
+    },
+    {
+      "code": "LRD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Liberianischer Dollar",
+      "en": "Liberian Dollar",
+      "notes": [
+        50,
+        100,
+        500,
+        1000
+      ],
+      "regions": "LR"
+    },
+    {
+      "code": "LSL",
+      "digits": 2,
+      "sign": "LSL",
+      "de": "Lesothischer Loti",
+      "en": "Lesotho Loti",
+      "notes": [
+        20,
+        50,
+        100,
+        200
+      ],
+      "regions": "LS"
+    },
+    {
+      "code": "LYD",
+      "digits": 3,
+      "sign": "LYD",
+      "de": "Libyscher Dinar",
+      "en": "Libyan Dinar",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "LY"
+    },
+    {
+      "code": "MAD",
+      "digits": 2,
+      "sign": "MAD",
+      "de": "Marokkanischer Dirham",
+      "en": "Moroccan Dirham",
+      "notes": [
+        20,
+        50,
+        100,
+        200
+      ],
+      "regions": "MA"
+    },
+    {
+      "code": "MDL",
+      "digits": 2,
+      "sign": "MDL",
+      "de": "Moldau-Leu",
+      "en": "Moldovan Leu",
+      "notes": [
+        20,
+        50,
+        100,
+        200
+      ],
+      "regions": "MD"
+    },
+    {
+      "code": "MGA",
+      "digits": 0,
+      "sign": "Ar",
+      "de": "Madagaskar-Ariary",
+      "en": "Malagasy Ariary",
+      "notes": [
+        2000,
+        5000,
+        10000,
+        20000
+      ],
+      "regions": "MG"
+    },
+    {
+      "code": "MKD",
+      "digits": 2,
+      "sign": "MKD",
+      "de": "Mazedonischer Denar",
+      "en": "Macedonian Denar",
+      "notes": [
+        100,
+        200,
+        500,
+        1000
+      ],
+      "regions": "MK"
+    },
+    {
+      "code": "MMK",
+      "digits": 0,
+      "sign": "K",
+      "de": "Myanmarischer Kyat",
+      "en": "Myanmar Kyat",
+      "notes": [
+        1000,
+        5000,
+        10000,
+        20000
+      ],
+      "regions": "MM"
+    },
+    {
+      "code": "MNT",
+      "digits": 0,
+      "sign": "₮",
+      "de": "Mongolischer Tögrög",
+      "en": "Mongolian Tugrik",
+      "notes": [
+        1000,
+        5000,
+        10000,
+        20000
+      ],
+      "regions": "MN"
+    },
+    {
+      "code": "MOP",
+      "digits": 2,
+      "sign": "MOP",
+      "de": "Macao-Pataca",
+      "en": "Macanese Pataca",
+      "notes": [
+        20,
+        50,
+        100,
+        500
+      ],
+      "regions": "MO"
+    },
+    {
+      "code": "MRU",
+      "digits": 2,
+      "sign": "MRU",
+      "de": "Mauretanischer Ouguiya",
+      "en": "Mauritanian Ouguiya",
+      "notes": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "regions": "MR"
+    },
+    {
+      "code": "MUR",
+      "digits": 2,
+      "sign": "Rs",
+      "de": "Mauritius-Rupie",
+      "en": "Mauritian Rupee",
+      "notes": [
+        100,
+        200,
+        500,
+        1000
+      ],
+      "regions": "MU"
+    },
+    {
+      "code": "MVR",
+      "digits": 2,
+      "sign": "MVR",
+      "de": "Malediven-Rufiyaa",
+      "en": "Maldivian Rufiyaa",
+      "notes": [
+        50,
+        100,
+        500,
+        1000
+      ],
+      "regions": "MV"
+    },
+    {
+      "code": "MWK",
+      "digits": 2,
+      "sign": "MWK",
+      "de": "Malawi-Kwacha",
+      "en": "Malawian Kwacha",
+      "notes": [
+        500,
+        1000,
+        2000,
+        5000
+      ],
+      "regions": "MW"
+    },
+    {
+      "code": "MXN",
+      "digits": 2,
+      "sign": "$",
+      "de": "Mexikanischer Peso",
+      "en": "Mexican Peso",
+      "notes": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "regions": "MX"
+    },
+    {
+      "code": "MYR",
+      "digits": 2,
+      "sign": "RM",
+      "de": "Malaysischer Ringgit",
+      "en": "Malaysian Ringgit",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "MY"
+    },
+    {
+      "code": "MZN",
+      "digits": 2,
+      "sign": "MZN",
+      "de": "Mosambikanischer Metical",
+      "en": "Mozambican Metical",
+      "notes": [
+        100,
+        200,
+        500,
+        1000
+      ],
+      "regions": "MZ"
+    },
+    {
+      "code": "NAD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Namibia-Dollar",
+      "en": "Namibian Dollar",
+      "notes": [
+        20,
+        50,
+        100,
+        200
+      ],
+      "regions": "NA"
+    },
+    {
+      "code": "NGN",
+      "digits": 2,
+      "sign": "₦",
+      "de": "Nigerianischer Naira",
+      "en": "Nigerian Naira",
+      "notes": [
+        100,
+        200,
+        500,
+        1000
+      ],
+      "regions": "NG"
+    },
+    {
+      "code": "NIO",
+      "digits": 2,
+      "sign": "C$",
+      "de": "Nicaragua-Córdoba",
+      "en": "Nicaraguan Córdoba",
+      "notes": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "regions": "NI"
+    },
+    {
+      "code": "NOK",
+      "digits": 2,
+      "sign": "kr",
+      "de": "Norwegische Krone",
+      "en": "Norwegian Krone",
+      "notes": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "regions": "BV NO SJ"
+    },
+    {
+      "code": "NPR",
+      "digits": 2,
+      "sign": "Rs",
+      "de": "Nepalesische Rupie",
+      "en": "Nepalese Rupee",
+      "notes": [
+        50,
+        100,
+        500,
+        1000
+      ],
+      "regions": "NP"
+    },
+    {
+      "code": "NZD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Neuseeland-Dollar",
+      "en": "New Zealand Dollar",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "CK NU NZ PN TK"
+    },
+    {
+      "code": "OMR",
+      "digits": 3,
+      "sign": "OMR",
+      "de": "Omanischer Rial",
+      "en": "Omani Rial",
+      "notes": [
+        1,
+        5,
+        10,
+        20
+      ],
+      "regions": "OM"
+    },
+    {
+      "code": "PAB",
+      "digits": 2,
+      "sign": "PAB",
+      "de": "Panamaischer Balboa",
+      "en": "Panamanian Balboa",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "PA"
+    },
+    {
+      "code": "PEN",
+      "digits": 2,
+      "sign": "PEN",
+      "de": "Peruanischer Sol",
+      "en": "Peruvian Sol",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "PE"
+    },
+    {
+      "code": "PGK",
+      "digits": 2,
+      "sign": "PGK",
+      "de": "Papua-neuguineischer Kina",
+      "en": "Papua New Guinean Kina",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "PG"
+    },
+    {
+      "code": "PHP",
+      "digits": 2,
+      "sign": "₱",
+      "de": "Philippinischer Peso",
+      "en": "Philippine Peso",
+      "notes": [
+        50,
+        100,
+        500,
+        1000
+      ],
+      "regions": "PH"
+    },
+    {
+      "code": "PKR",
+      "digits": 0,
+      "sign": "Rs",
+      "de": "Pakistanische Rupie",
+      "en": "Pakistani Rupee",
+      "notes": [
+        100,
+        500,
+        1000,
+        5000
+      ],
+      "regions": "PK"
+    },
+    {
+      "code": "PLN",
+      "digits": 2,
+      "sign": "zł",
+      "de": "Polnischer Złoty",
+      "en": "Polish Zloty",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "PL"
+    },
+    {
+      "code": "PYG",
+      "digits": 0,
+      "sign": "₲",
+      "de": "Paraguayischer Guaraní",
+      "en": "Paraguayan Guarani",
+      "notes": [
+        10000,
+        20000,
+        50000,
+        100000
+      ],
+      "regions": "PY"
+    },
+    {
+      "code": "QAR",
+      "digits": 2,
+      "sign": "QAR",
+      "de": "Katar-Riyal",
+      "en": "Qatari Riyal",
+      "notes": [
+        10,
+        50,
+        100,
+        200
+      ],
+      "regions": "QA"
+    },
+    {
+      "code": "RON",
+      "digits": 2,
+      "sign": "lei",
+      "de": "Rumänischer Leu",
+      "en": "Romanian Leu",
+      "notes": [
+        10,
+        50,
+        100,
+        200
+      ],
+      "regions": "RO"
+    },
+    {
+      "code": "RSD",
+      "digits": 0,
+      "sign": "RSD",
+      "de": "Serbischer Dinar",
+      "en": "Serbian Dinar",
+      "notes": [
+        200,
+        500,
+        1000,
+        2000
+      ],
+      "regions": "RS"
+    },
+    {
+      "code": "RUB",
+      "digits": 2,
+      "sign": "₽",
+      "de": "Russischer Rubel",
+      "en": "Russian Ruble",
+      "notes": [
+        100,
+        500,
+        1000,
+        5000
+      ],
+      "regions": "RU"
+    },
+    {
+      "code": "RWF",
+      "digits": 0,
+      "sign": "RF",
+      "de": "Ruanda-Franc",
+      "en": "Rwandan Franc",
+      "notes": [
+        500,
+        1000,
+        2000,
+        5000
+      ],
+      "regions": "RW"
+    },
+    {
+      "code": "SAR",
+      "digits": 2,
+      "sign": "SAR",
+      "de": "Saudi-Rial",
+      "en": "Saudi Riyal",
+      "notes": [
+        10,
+        50,
+        100,
+        200
+      ],
+      "regions": "SA"
+    },
+    {
+      "code": "SBD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Salomonen-Dollar",
+      "en": "Solomon Islands Dollar",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "SB"
+    },
+    {
+      "code": "SCR",
+      "digits": 2,
+      "sign": "SCR",
+      "de": "Seychellen-Rupie",
+      "en": "Seychellois Rupee",
+      "notes": [
+        25,
+        50,
+        100,
+        500
+      ],
+      "regions": "SC"
+    },
+    {
+      "code": "SEK",
+      "digits": 2,
+      "sign": "kr",
+      "de": "Schwedische Krone",
+      "en": "Swedish Krona",
+      "notes": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "regions": "SE"
+    },
+    {
+      "code": "SGD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Singapur-Dollar",
+      "en": "Singapore Dollar",
+      "notes": [
+        5,
+        10,
+        50,
+        100
+      ],
+      "regions": "SG"
+    },
+    {
+      "code": "SHP",
+      "digits": 2,
+      "sign": "£",
+      "de": "St.-Helena-Pfund",
+      "en": "St. Helena Pound",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "SH"
+    },
+    {
+      "code": "SLE",
+      "digits": 2,
+      "sign": "SLE",
+      "de": "Sierra-leonischer Leone",
+      "en": "Sierra Leonean Leone",
+      "notes": [
+        2,
+        5,
+        10,
+        20
+      ],
+      "regions": "SL"
+    },
+    {
+      "code": "SOS",
+      "digits": 0,
+      "sign": "SOS",
+      "de": "Somalia-Schilling",
+      "en": "Somali Shilling",
+      "notes": [
+        1000,
+        5000,
+        10000,
+        20000
+      ],
+      "regions": "SO"
+    },
+    {
+      "code": "SRD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Suriname-Dollar",
+      "en": "Surinamese Dollar",
+      "notes": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "regions": "SR"
+    },
+    {
+      "code": "SSP",
+      "digits": 2,
+      "sign": "£",
+      "de": "Südsudanesisches Pfund",
+      "en": "South Sudanese Pound",
+      "notes": [
+        50,
+        100,
+        500,
+        1000
+      ],
+      "regions": "SS"
+    },
+    {
+      "code": "STN",
+      "digits": 2,
+      "sign": "Db",
+      "de": "São-toméischer Dobra",
+      "en": "São Tomé & Príncipe Dobra",
+      "notes": [
+        20,
+        50,
+        100,
+        200
+      ],
+      "regions": "ST"
+    },
+    {
+      "code": "SZL",
+      "digits": 2,
+      "sign": "SZL",
+      "de": "Eswatinischer Lilangeni",
+      "en": "Swazi Lilangeni",
+      "notes": [
+        20,
+        50,
+        100,
+        200
+      ],
+      "regions": "SZ"
+    },
+    {
+      "code": "THB",
+      "digits": 2,
+      "sign": "฿",
+      "de": "Thailändischer Baht",
+      "en": "Thai Baht",
+      "notes": [
+        20,
+        100,
+        500,
+        1000
+      ],
+      "regions": "TH"
+    },
+    {
+      "code": "TJS",
+      "digits": 2,
+      "sign": "TJS",
+      "de": "Tadschikistan-Somoni",
+      "en": "Tajikistani Somoni",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "TJ"
+    },
+    {
+      "code": "TMT",
+      "digits": 2,
+      "sign": "TMT",
+      "de": "Turkmenistan-Manat",
+      "en": "Turkmenistani Manat",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "TM"
+    },
+    {
+      "code": "TND",
+      "digits": 3,
+      "sign": "TND",
+      "de": "Tunesischer Dinar",
+      "en": "Tunisian Dinar",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "TN"
+    },
+    {
+      "code": "TOP",
+      "digits": 2,
+      "sign": "T$",
+      "de": "Tongaischer Paʻanga",
+      "en": "Tongan Paʻanga",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "TO"
+    },
+    {
+      "code": "TRY",
+      "digits": 2,
+      "sign": "₺",
+      "de": "Türkische Lira",
+      "en": "Turkish Lira",
+      "notes": [
+        20,
+        50,
+        100,
+        200
+      ],
+      "regions": "TR"
+    },
+    {
+      "code": "TTD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Trinidad-und-Tobago-Dollar",
+      "en": "Trinidad & Tobago Dollar",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "TT"
+    },
+    {
+      "code": "TWD",
+      "digits": 0,
+      "sign": "$",
+      "de": "Neuer Taiwan-Dollar",
+      "en": "New Taiwan Dollar",
+      "notes": [
+        100,
+        200,
+        500,
+        1000
+      ],
+      "regions": "TW"
+    },
+    {
+      "code": "TZS",
+      "digits": 0,
+      "sign": "TZS",
+      "de": "Tansania-Schilling",
+      "en": "Tanzanian Shilling",
+      "notes": [
+        1000,
+        2000,
+        5000,
+        10000
+      ],
+      "regions": "TZ"
+    },
+    {
+      "code": "UAH",
+      "digits": 2,
+      "sign": "₴",
+      "de": "Ukrainische Hrywnja",
+      "en": "Ukrainian Hryvnia",
+      "notes": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "regions": "UA"
+    },
+    {
+      "code": "UGX",
+      "digits": 0,
+      "sign": "UGX",
+      "de": "Uganda-Schilling",
+      "en": "Ugandan Shilling",
+      "notes": [
+        5000,
+        10000,
+        20000,
+        50000
+      ],
+      "regions": "UG"
+    },
+    {
+      "code": "USD",
+      "digits": 2,
+      "sign": "$",
+      "de": "US-Dollar",
+      "en": "US Dollar",
+      "notes": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "regions": "AS BQ EC FM GU IO MH MP PR PW SV TC TL UM US VG VI"
+    },
+    {
+      "code": "UYU",
+      "digits": 2,
+      "sign": "$",
+      "de": "Uruguayischer Peso",
+      "en": "Uruguayan Peso",
+      "notes": [
+        100,
+        200,
+        500,
+        1000
+      ],
+      "regions": "UY"
+    },
+    {
+      "code": "UZS",
+      "digits": 0,
+      "sign": "UZS",
+      "de": "Usbekistan-Sum",
+      "en": "Uzbekistani Som",
+      "notes": [
+        10000,
+        20000,
+        50000,
+        100000
+      ],
+      "regions": "UZ"
+    },
+    {
+      "code": "VES",
+      "digits": 2,
+      "sign": "VES",
+      "de": "Venezolanischer Bolívar",
+      "en": "Venezuelan Bolívar",
+      "notes": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "regions": "VE"
+    },
+    {
+      "code": "VND",
+      "digits": 0,
+      "sign": "₫",
+      "de": "Vietnamesischer Dong",
+      "en": "Vietnamese Dong",
+      "notes": [
+        50000,
+        100000,
+        200000,
+        500000
+      ],
+      "regions": "VN"
+    },
+    {
+      "code": "VUV",
+      "digits": 0,
+      "sign": "VUV",
+      "de": "Vanuatu-Vatu",
+      "en": "Vanuatu Vatu",
+      "notes": [
+        500,
+        1000,
+        2000,
+        5000
+      ],
+      "regions": "VU"
+    },
+    {
+      "code": "WST",
+      "digits": 2,
+      "sign": "WST",
+      "de": "Samoanischer Tala",
+      "en": "Samoan Tala",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "WS"
+    },
+    {
+      "code": "XAF",
+      "digits": 0,
+      "sign": "FCFA",
+      "de": "CFA-Franc (BEAC)",
+      "en": "Central African CFA Franc",
+      "notes": [
+        1000,
+        2000,
+        5000,
+        10000
+      ],
+      "regions": "CF CG CM GA GQ TD"
+    },
+    {
+      "code": "XCD",
+      "digits": 2,
+      "sign": "$",
+      "de": "Ostkaribischer Dollar",
+      "en": "East Caribbean Dollar",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "AG AI DM GD KN LC MS VC"
+    },
+    {
+      "code": "XCG",
+      "digits": 2,
+      "sign": "XCG",
+      "de": "Karibischer Gulden",
+      "en": "Caribbean Guilder",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "CW SX"
+    },
+    {
+      "code": "XOF",
+      "digits": 0,
+      "sign": "CFA",
+      "de": "CFA-Franc (BCEAO)",
+      "en": "West African CFA Franc",
+      "notes": [
+        1000,
+        2000,
+        5000,
+        10000
+      ],
+      "regions": "BF BJ CI GW ML NE SN TG"
+    },
+    {
+      "code": "XPF",
+      "digits": 0,
+      "sign": "CFPF",
+      "de": "CFP-Franc",
+      "en": "CFP Franc",
+      "notes": [
+        500,
+        1000,
+        5000,
+        10000
+      ],
+      "regions": "NC PF WF"
+    },
+    {
+      "code": "YER",
+      "digits": 0,
+      "sign": "YER",
+      "de": "Jemen-Rial",
+      "en": "Yemeni Rial",
+      "notes": [
+        100,
+        200,
+        500,
+        1000
+      ],
+      "regions": "YE"
+    },
+    {
+      "code": "ZAR",
+      "digits": 2,
+      "sign": "R",
+      "de": "Südafrikanischer Rand",
+      "en": "South African Rand",
+      "notes": [
+        20,
+        50,
+        100,
+        200
+      ],
+      "regions": "ZA"
+    },
+    {
+      "code": "ZMW",
+      "digits": 2,
+      "sign": "ZK",
+      "de": "Sambischer Kwacha",
+      "en": "Zambian Kwacha",
+      "notes": [
+        20,
+        50,
+        100,
+        200
+      ],
+      "regions": "ZM"
+    },
+    {
+      "code": "ZWG",
+      "digits": 2,
+      "sign": "ZWG",
+      "de": "Simbabwe-Gold",
+      "en": "Zimbabwean Gold",
+      "notes": [
+        10,
+        20,
+        50,
+        100
+      ],
+      "regions": "ZW"
+    }
+  ]
+}

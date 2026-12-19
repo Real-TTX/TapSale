@@ -12,8 +12,8 @@ Tap the products, take the cash, hand back the change. Self-hosted: one app cont
 
 ![The till: products as tiles with categories, the order beside them](docs/images/till.png)
 
-> **TapSale is no certified cash register.** It is an open cash drawer with a tally, not an electronic recording system with a certified technical security device
-> (TSE, § 146a AO). Whoever is obliged to use one needs another till.
+> **TapSale is no certified cash register.** It has no certified technical security device (TSE). In Germany, whoever has to record their takings for tax may not use it
+> as a till for cash sales (§ 146a AO): that needs a till with a TSE, or an open cash drawer counted on paper. Other countries have rules of their own.
 
 ---
 
@@ -29,7 +29,8 @@ Tap the products, take the cash, hand back the change. Self-hosted: one app cont
 
 **Selling**
 - Products as **tiles** or as a **list**, categories as **filters, sections or drill-down**; on a wide screen the order stands beside the products
-- Payment with its **own keypad** and quick notes (€5, €10, €20, €50), the **change** large; more deposit back than sold is **paid out**
+- Every sale list has its **currency** (148 of them, with their decimals); amounts of two currencies are never added
+- Payment with its **own keypad** and the notes of the currency (€5, €10, €20, €50), the **change** large; more deposit back than sold is **paid out**
 - The payment never scrolls: on a low screen it folds step by step until everything fits
 - **Deposit** charged and returned as products of their own
 

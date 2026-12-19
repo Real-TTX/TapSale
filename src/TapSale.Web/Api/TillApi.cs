@@ -38,6 +38,7 @@ public static class TillApi
                 header = tokens.HeaderName,
                 token = tokens.RequestToken,
                 lists = answer.Lists.Where(l => l.IsActive),
+                currencies = CurrenciesOf(answer.Lists),
                 shifts = await sales.OpenShiftsAsync(me.Required.PersonId, ct),
             }, TillJson);
         });
@@ -71,6 +72,10 @@ public static class TillApi
         routes.MapGet(where.BasePath + "/sw.js", (HttpContext http) => Worker(http, where)).AllowAnonymous();
         return my;
     }
+
+    /// <summary>What js/money.js has to know about the currencies of these lists, by their code.</summary>
+    internal static Dictionary<string, object> CurrenciesOf(IEnumerable<SaleList> lists)
+        => lists.Select(l => l.Currency).Distinct().Select(Currencies.Of).ToDictionary(c => c.Code, object (c) => new { code = c.Code, digits = c.Digits, sign = c.Sign, notes = c.Notes });
 
     /// <summary>The records of the domain inside an answer of the till's own.</summary>
     private static readonly System.Text.Json.JsonSerializerOptions TillJson = new(RecordFormat.Options)

@@ -4,10 +4,13 @@ using TapSale.Services;
 
 namespace TapSale.Pages;
 
-/// <summary>Name, look in the till and archive of a sale list; its owner deletes it here. With sales in it the person types its name: those go too.</summary>
+/// <summary>Name, currency, look in the till and archive of a sale list; its owner deletes it here. With sales in it the person types its name: those go too.</summary>
 public sealed class ListSettingsModel(ListService lists, HistoryService history) : ListPageModel(lists)
 {
     [BindProperty] public string Name { get; set; } = string.Empty;
+
+    /// <summary>ISO 4217; null when the field is fixed (it is not sent then).</summary>
+    [BindProperty] public string? Currency { get; set; }
 
     [BindProperty] public CategoryDisplayMode Display { get; set; }
 
@@ -16,6 +19,11 @@ public sealed class ListSettingsModel(ListService lists, HistoryService history)
     [BindProperty] public string? TypedName { get; set; }
 
     public int Sales { get; private set; }
+
+    public IEnumerable<Choice> CurrencyChoices { get; private set; } = [];
+
+    /// <summary>Something was sold or counted: the amounts of the list are in this currency for good.</summary>
+    public bool CurrencyIsFixed { get; private set; }
 
     public IEnumerable<Choice> Displays { get; } = DisplayChoices();
 
@@ -28,7 +36,7 @@ public sealed class ListSettingsModel(ListService lists, HistoryService history)
             return out_;
         }
 
-        (Name, Display, Active) = (List.Name, List.CategoryDisplayMode, List.IsActive);
+        (Name, Currency, Display, Active) = (List.Name, List.Currency, List.CategoryDisplayMode, List.IsActive);
         return Page();
     }
 
@@ -39,10 +47,11 @@ public sealed class ListSettingsModel(ListService lists, HistoryService history)
             return out_;
         }
 
-        var saved = await Lists.SaveAsync(Me, id, new ListInput { Name = Name ?? string.Empty, CategoryDisplayMode = Display, IsActive = Active }, Ct);
+        var saved = await Lists.SaveAsync(Me, id, new ListInput { Name = Name ?? string.Empty, Currency = Currency, CategoryDisplayMode = Display, IsActive = Active }, Ct);
         if (!saved.Ok)
         {
-            return Refused(saved.Problem!, ("name", nameof(Name)), ("categoryDisplayMode", nameof(Display)));
+            Currency ??= List.Currency;
+            return Refused(saved.Problem!, ("name", nameof(Name)), ("currency", nameof(Currency)), ("categoryDisplayMode", nameof(Display)));
         }
 
         Flash(Text.T("Common.SavedNamed", saved.Value!.Name));
@@ -58,7 +67,7 @@ public sealed class ListSettingsModel(ListService lists, HistoryService history)
 
         if (Sales > 0 && !string.Equals(Limits.CleanName(TypedName), List.Name, StringComparison.OrdinalIgnoreCase))
         {
-            (Name, Display, Active) = (List.Name, List.CategoryDisplayMode, List.IsActive);
+            (Name, Currency, Display, Active) = (List.Name, List.Currency, List.CategoryDisplayMode, List.IsActive);
             AddError(nameof(TypedName), Text.T("Lists.Delete.WrongName"));
             return Page();
         }
@@ -80,6 +89,8 @@ public sealed class ListSettingsModel(ListService lists, HistoryService history)
             return out_;
         }
 
+        var currencies = await Lists.CurrenciesOfAsync(List, Ct);
+        (CurrencyChoices, CurrencyIsFixed) = (Ui.Currencies(currencies), currencies.Count == 1);
         Sales = Owns ? await history.CountAsync(id, Ct) : 0;
         return null;
     }

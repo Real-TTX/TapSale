@@ -37,6 +37,8 @@ public sealed class ProductModel(ListService lists, SaleOptions where) : ListPag
 
     public bool IsNew => Known is null;
 
+    public Currency Currency => Currencies.Of(List.Currency);
+
     public string? PictureUrl => Known?.ImageId is { } image ? $"{where.BrowserApi}/images/{image}" : null;
 
     public IEnumerable<Choice> Kinds { get; } = Enum.GetValues<ProductKind>().Select(k => new Choice(k.ToString(), Text.T("Products.Kind." + k)));
@@ -53,7 +55,7 @@ public sealed class ProductModel(ListService lists, SaleOptions where) : ListPag
         (ProductId, VersionId) = (id ?? Guid.NewGuid(), Guid.NewGuid());
         if (Known is { } p)
         {
-            (Name, Price, Kind, Category, Icon, Color, Active) = (p.Name, Ui.Amount(p.PriceCents), p.Kind, p.CategoryId?.ToString(), p.Icon, p.Color, p.IsActive);
+            (Name, Price, Kind, Category, Icon, Color, Active) = (p.Name, Ui.Amount(p.PriceCents, Currency), p.Kind, p.CategoryId?.ToString(), p.Icon, p.Color, p.IsActive);
         }
 
         return Page();
@@ -66,9 +68,9 @@ public sealed class ProductModel(ListService lists, SaleOptions where) : ListPag
             return out_;
         }
 
-        if (!Money.TryParse(Price, Limits.MaxPriceCents, out var cents))
+        if (!Money.TryParse(Price, Currency, Limits.MaxPriceCents, out var cents))
         {
-            AddError(nameof(Price), Text.T("Products.Price.Invalid"));
+            AddError(nameof(Price), Text.T("Products.Price.Invalid", Ui.Example(350, Currency)));
         }
 
         if (Picture is { Length: > Limits.ImageBytes })

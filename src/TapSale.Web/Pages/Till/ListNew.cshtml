@@ -11,6 +11,7 @@
     <input type="hidden" name="Id" value="@Model.Id" />
     <div class="mat-card"><div class="mat-card__body mat-form">
         <mat-field name="Name" label="@L["Common.Name"]" required maxlength="@Limits.ListName" value="@Model.Name" placeholder="@L["Lists.Name.Placeholder"]" msg-required="@L["Lists.Name.Required"]" autofocus />
+        <mat-field name="Currency" kind="select" label="@L["Lists.Currency"]" options="Model.CurrencyChoices" value="@Model.Currency" hint="@L["Lists.Currency.Hint"]" />
         <mat-field name="Display" kind="select" label="@L["Lists.Display"]" options="Model.Displays" value="@Model.Display" />
     </div></div>
     <mat-buttons save="@L["Lists.Create"]" save-icon="plus" back="@Url.Page("/Till/Lists")" />
