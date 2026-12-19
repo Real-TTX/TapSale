@@ -1,0 +1,253 @@
+@page "/Tse"
+@using TapSale.Fiscal
+@model TapSale.Pages.FiscalModel
+@{
+    Layout = "_TapSaleLayout";
+    ViewData["Title"] = L["Fiscal.Title"].Value;
+    ViewData["PageSub"] = L["Fiscal.Sub"].Value;
+    ViewData["Crumbs"] = new List<(string, string?)> { (L["Lists.Title"].Value, Url.Page("/Till/Lists")), (L["Fiscal.Title"].Value, null) };
+    ViewData["Width"] = "narrow";
+    var v = Model.View;
+    var device = v.Device;
+    var euro = Currencies.Of(FiscalRules.Currency);
+    string When(DateTimeOffset? moment) => Dates.Stamp(moment, Model.Zone);
+}
+<partial name="_MatFormSummary" model="ViewData.ModelState" />
+@if (v.HasKey && v.Business!.IsTest)
+{
+    <div class="mat-alert mat-alert--warning" role="status">@Ui.Icon("info")<div class="mat-alert__body">@L["Fiscal.IsTest"]@if (!Model.IsLiveAllowed) { <text> @L["Fiscal.NoLive"]</text> }</div></div>
+}
+else if (device is null)
+{
+    <p class="mat-muted">@L["Fiscal.Intro"]</p>
+    @if (!Model.IsLiveAllowed)
+    {
+        <div class="mat-alert mat-alert--info" role="note">@Ui.Icon("info")<div class="mat-alert__body">@L["Fiscal.NoLive"]</div></div>
+    }
+}
+
+@if (device is not null)
+{
+    <section class="mat-card">
+        <div class="mat-card__head ts-head-wrap"><h2 class="mat-card__title">@Ui.Icon("shield")@L["Fiscal.Device"]</h2>
+            @if (Model.Outage is { } outage) { <span class="mat-pill mat-pill--error">@L["Fiscal.Is.Out", When(outage.From)]</span> }
+            else { <span class="mat-pill @(device.IsTest ? "mat-pill--warn" : "mat-pill--ok")">@L[device.IsTest ? "Fiscal.Is.Test" : "Fiscal.Is.Ready"]</span> }
+        </div>
+        <div class="mat-card__body">
+            <dl class="mat-kv">
+                <dt>@L["Fiscal.Device.Kind"]</dt><dd>@L["Fiscal.Device.Cloud"]</dd>
+                <dt>@L["Fiscal.Device.Serial"]</dt><dd class="ts-serial">@device.Serial</dd>
+                @if (device.CertificationId is { } certificate)
+                {
+                    <dt>@L["Fiscal.Device.Certificate"]</dt><dd class="ts-serial">@certificate</dd>
+                }
+                <dt>@L["Fiscal.Device.Since"]</dt><dd>@Dates.Stamp(device.ReadyAt, Model.Zone)</dd>
+            </dl>
+        </div>
+    </section>
+
+    <section class="mat-card">
+        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("list")@L["Fiscal.Lists"]</h2></div>
+        <div class="mat-card__body mat-form">
+            <p class="mat-muted">@L["Fiscal.Lists.Hint"]</p>
+            @if (Model.Lists.Count == 0)
+            {
+                <p>@L["Fiscal.Lists.None"]</p>
+            }
+            else
+            {
+                <ul class="ts-switches">
+                    @foreach (var list in Model.Lists)
+                    {
+                        var on = list.Fiscal is not null;
+                        <li>
+                            <a asp-page="/Till/List" asp-route-id="@list.Id">@list.Name</a>
+                            <span class="mat-pill @(on ? "mat-pill--ok" : "mat-pill--plain")">@L[on ? "Fiscal.Lists.IsOn" : "Fiscal.Lists.IsOff"]</span>
+                            <form method="post" asp-page-handler="Use">
+                                <input type="hidden" name="ListId" value="@list.Id" /><input type="hidden" name="On" value="@(on ? "false" : "true")" />
+                                <button type="submit" class="mat-btn mat-btn--sm @(on ? "mat-btn--ghost" : "mat-btn--secondary")" data-confirm="@L[on ? "Fiscal.Lists.Off.Confirm" : "Fiscal.Lists.On.Confirm", list.Name]" data-confirm-ok="@L[on ? "Fiscal.Lists.Off" : "Fiscal.Lists.On"]">@L[on ? "Fiscal.Lists.Off" : "Fiscal.Lists.On"]</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+
+    <section class="mat-section">
+        <h2>@L["Fiscal.Tills"]</h2>
+        <p class="mat-muted">@L["Fiscal.Tills.Hint"]</p>
+        @if (v.Tills.Count == 0)
+        {
+            <p>@L["Fiscal.Tills.None"]</p>
+        }
+        else
+        {
+            <mat-table caption="@L["Fiscal.Tills"]">
+                <thead><tr><th scope="col">@L["Fiscal.Tills.Serial"]</th><th scope="col">@L["Fiscal.Tills.Device"]</th><th scope="col">@L["Fiscal.Tills.Since"]</th><th scope="col" class="mat-num">@L["Fiscal.Tills.Receipts"]</th><th scope="col" class="mat-hide-md">@L["Fiscal.Tills.Last"]</th></tr></thead>
+                <tbody>
+                    @foreach (var till in v.Tills)
+                    {
+                        <tr>
+                            <td data-label="@L["Fiscal.Tills.Serial"]" class="ts-num">@till.Serial</td>
+                            <td data-label="@L["Fiscal.Tills.Device"]">@till.Name</td>
+                            <td data-label="@L["Fiscal.Tills.Since"]" class="ts-num">@When(till.Since)</td>
+                            <td data-label="@L["Fiscal.Tills.Receipts"]" class="mat-num">@till.Receipts</td>
+                            <td data-label="@L["Fiscal.Tills.Last"]" class="ts-num mat-hide-md">@(till.Last is { } last ? When(last) : "–")</td>
+                        </tr>
+                    }
+                </tbody>
+            </mat-table>
+        }
+    </section>
+
+    <section class="mat-card" id="export">
+        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("download")@L["Fiscal.Export"]</h2></div>
+        <div class="mat-card__body mat-form">
+            <p class="mat-muted">@L["Fiscal.Export.Hint", DsfinvkExport.Version]</p>
+            <form method="post" asp-page-handler="Records" class="ts-range ts-range--named">
+                <mat-field name="from" kind="date-picker" label="@L["History.From"]" clearable />
+                <mat-field name="to" kind="date-picker" label="@L["History.To"]" clearable />
+                <button type="submit" class="mat-btn mat-btn--primary">@Ui.Icon("download")<span>@L["Fiscal.Export.Records"]</span></button>
+            </form>
+            <p class="mat-muted">@L["Fiscal.Export.Records.Hint"]</p>
+            <hr />
+            <p class="mat-muted">@L["Fiscal.Export.Tse.Hint"]</p>
+            @if (Model.Export is { } asked)
+            {
+                <div class="mat-alert mat-alert--info" role="status">@Ui.Icon("info")<div class="mat-alert__body">@L["Fiscal.Export.Tse.Asked"] <a asp-page="/Till/Fiscal" asp-page-handler="Data" asp-route-device="@Model.Device" asp-route-export="@asked" download>@L["Fiscal.Export.Tse.Load"]</a></div></div>
+            }
+            @foreach (var one in v.Former.Where(d => d.State == TseState.Retired).Prepend(device))
+            {
+                <form method="post" asp-page-handler="Data">
+                    <input type="hidden" name="Device" value="@one.Id" />
+                    <button type="submit" class="mat-btn mat-btn--secondary">@Ui.Icon("shield")<span>@L["Fiscal.Export.Tse"]</span></button>
+                    @if (one.RetiredAt is { } end) { <small class="mat-muted">@one.Serial[..Math.Min(12, one.Serial.Length)]… @L["Fiscal.Device.Retired", Dates.Stamp(end, Model.Zone)]</small> }
+                </form>
+            }
+        </div>
+    </section>
+
+    <section class="mat-section">
+        <h2>@L["Fiscal.Closings"]</h2>
+        <p class="mat-muted">@L["Fiscal.Closings.Hint", v.Unclosed]</p>
+        @if (v.Closings.Count > 0)
+        {
+            <mat-table caption="@L["Fiscal.Closings"]">
+                <thead><tr><th scope="col">@L["Fiscal.Tills.Serial"]</th><th scope="col" class="mat-num">@L["Fiscal.Closings.Number"]</th><th scope="col">@L["History.Time"]</th><th scope="col" class="mat-num">@L["Fiscal.Closings.Records"]</th><th scope="col" class="mat-num">@L["Fiscal.Closings.Cash"]</th></tr></thead>
+                <tbody>
+                    @foreach (var c in v.Closings)
+                    {
+                        <tr>
+                            <td data-label="@L["Fiscal.Tills.Serial"]" class="ts-num">@c.Till</td>
+                            <td data-label="@L["Fiscal.Closings.Number"]" class="mat-num">@c.Number</td>
+                            <td data-label="@L["History.Time"]" class="ts-num">@When(c.ClosedAt)</td>
+                            <td data-label="@L["Fiscal.Closings.Records"]" class="mat-num">@c.Records</td>
+                            <td data-label="@L["Fiscal.Closings.Cash"]" class="mat-num ts-num">@Ui.Money(c.CashCents, euro)</td>
+                        </tr>
+                    }
+                </tbody>
+            </mat-table>
+        }
+        @if (v.Unclosed > 0)
+        {
+            <form method="post" asp-page-handler="Close" class="mat-actions"><button type="submit" class="mat-btn mat-btn--secondary">@Ui.Icon("check")<span>@L["Fiscal.Closings.Now"]</span></button></form>
+        }
+    </section>
+
+    @if (v.Outages.Count > 0 || v.Unsigned > 0)
+    {
+        <section class="mat-section">
+            <h2>@L["Fiscal.Outages"]</h2>
+            <p class="mat-muted">@L["Fiscal.Outages.Hint", v.Unsigned]</p>
+            @if (v.Outages.Count > 0)
+            {
+                <mat-table caption="@L["Fiscal.Outages"]">
+                    <thead><tr><th scope="col">@L["Fiscal.Outages.From"]</th><th scope="col">@L["Fiscal.Outages.To"]</th><th scope="col">@L["Fiscal.Outages.Reason"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var o in v.Outages)
+                        {
+                            <tr>
+                                <td data-label="@L["Fiscal.Outages.From"]" class="ts-num">@When(o.From)</td>
+                                <td data-label="@L["Fiscal.Outages.To"]" class="ts-num">@(o.To is { } to ? When(to) : L["Fiscal.Outages.Now"].Value)</td>
+                                <td data-label="@L["Fiscal.Outages.Reason"]">@o.Reason</td>
+                            </tr>
+                        }
+                    </tbody>
+                </mat-table>
+            }
+        </section>
+    }
+}
+
+<form class="mat-form" method="post" asp-page-handler="Business" novalidate>
+    <div class="mat-card">
+        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("user")@L["Fiscal.Business"]</h2></div>
+        <div class="mat-card__body mat-form">
+            <p class="mat-muted">@L["Fiscal.Business.Hint"]</p>
+            <mat-field name="Name" label="@L["Fiscal.Name"]" required maxlength="60" value="@Model.Name" msg-required="@L["Fiscal.Needed"]" />
+            <mat-field name="Street" label="@L["Fiscal.Street"]" required maxlength="60" value="@Model.Street" msg-required="@L["Fiscal.Needed"]" />
+            <mat-field name="PostalCode" label="@L["Fiscal.PostalCode"]" required maxlength="10" inputmode="numeric" value="@Model.PostalCode" msg-required="@L["Fiscal.Needed"]" />
+            <mat-field name="City" label="@L["Fiscal.City"]" required maxlength="62" value="@Model.City" msg-required="@L["Fiscal.Needed"]" />
+            <mat-field name="TaxNumber" label="@L["Fiscal.TaxNumber"]" optional maxlength="20" value="@Model.TaxNumber" hint="@L["Fiscal.TaxNumber.Hint"]" />
+            <mat-field name="VatId" label="@L["Fiscal.VatId"]" optional maxlength="15" value="@Model.VatId" />
+            <mat-field name="ExemptNote" label="@L["Fiscal.ExemptNote"]" optional maxlength="120" value="@Model.ExemptNote" hint="@L["Fiscal.ExemptNote.Hint"]" />
+            <div><button type="submit" class="mat-btn @(v.Business is null ? "mat-btn--primary" : "mat-btn--secondary")">@L["Common.Save"]</button></div>
+        </div>
+    </div>
+</form>
+
+@if (v.Business is not null)
+{
+    <form class="mat-form" method="post" asp-page-handler="Key" novalidate autocomplete="off">
+        <div class="mat-card">
+            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("key")@L["Fiscal.Key"]</h2></div>
+            <div class="mat-card__body mat-form">
+                <p class="mat-muted">@L["Fiscal.Key.Intro"]</p>
+                @if (v.HasKey)
+                {
+                    <p>@L["Fiscal.Key.There"]</p>
+                }
+                else if (v.Business.ApiKey is not null)
+                {
+                    <div class="mat-alert mat-alert--danger" role="alert">@Ui.Icon("info")<div class="mat-alert__body">@L["Fiscal.Key.Lost"]</div></div>
+                }
+                <mat-field name="ApiKey" label="@L["Fiscal.Key.Key"]" required maxlength="400" autocomplete="off" value="@Model.ApiKey" msg-required="@L["Fiscal.Needed"]" />
+                <mat-field name="ApiSecret" kind="password" label="@L["Fiscal.Key.Secret"]" required maxlength="400" autocomplete="off" msg-required="@L["Fiscal.Needed"]" />
+                <div><button type="submit" class="mat-btn @(v.HasKey ? "mat-btn--secondary" : "mat-btn--primary")">@L["Fiscal.Key.Save"]</button></div>
+            </div>
+        </div>
+    </form>
+
+    @if (v.HasKey)
+    {
+        var half = v.Former.Exists(d => d.State is not (TseState.Retired or TseState.Ready));
+        var make = L[half ? "Fiscal.Device.GoOn" : "Fiscal.Device.Make"].Value;
+        <section class="mat-card">
+            <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("shield")@L[device is null ? "Fiscal.Device" : "Fiscal.Device.Replace"]</h2></div>
+            <div class="mat-card__body mat-form">
+                @if (device is null)
+                {
+                    <p>@L[half ? "Fiscal.Device.Half" : "Fiscal.Device.None"]</p>
+                    <form method="post" asp-page-handler="Device">
+                        @if (v.Business.IsTest)
+                        {
+                            <button type="submit" class="mat-btn mat-btn--primary">@make</button>
+                        }
+                        else
+                        {
+                            <button type="submit" class="mat-btn mat-btn--primary" data-confirm="@L["Fiscal.Device.Make.Live"]" data-confirm-ok="@make">@make</button>
+                        }
+                    </form>
+                }
+                else
+                {
+                    <p class="mat-muted">@L[half ? "Fiscal.Device.Half" : "Fiscal.Device.Replace.Hint"]</p>
+                    <form method="post" asp-page-handler="Replace"><button type="submit" class="mat-btn mat-btn--danger" data-confirm="@L["Fiscal.Device.Replace.Confirm"]" data-confirm-ok="@L["Fiscal.Device.Replace"]" data-confirm-danger>@L["Fiscal.Device.Replace"]</button></form>
+                }
+            </div>
+        </section>
+    }
+
+    <p class="mat-muted">@L["Fiscal.Account"]</p>
+}

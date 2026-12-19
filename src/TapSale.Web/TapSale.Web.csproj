@@ -63,6 +63,9 @@
     <None Remove="Resources\Texts\*.json" />
     <EmbeddedResource Include="Resources\app-icons.svg" LogicalName="TapSale.Web.app-icons.svg" />
     <EmbeddedResource Include="Resources\sw.js" LogicalName="TapSale.Web.sw.js" />
+    <!-- the description of the DSFinV-K 2.4 as the Federal Ministry of Finance publishes it (bzst.de), unchanged -->
+    <EmbeddedResource Include="Fiscal\Dsfinvk\index.xml" LogicalName="TapSale.Web.Dsfinvk.index.xml" />
+    <EmbeddedResource Include="Fiscal\Dsfinvk\gdpdu-01-09-2004.dtd" LogicalName="TapSale.Web.Dsfinvk.gdpdu-01-09-2004.dtd" />
   </ItemGroup>
 
 </Project>

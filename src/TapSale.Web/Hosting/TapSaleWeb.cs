@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Localization;
 using TapSale.Api;
 using TapSale.Data;
+using TapSale.Fiscal;
 using TapSale.Localization;
 using TapSale.Services;
 
@@ -38,6 +39,19 @@ public static class TapSaleWeb
         services.AddScoped<ShareService>();
         services.AddScoped<FeedService>();
         services.AddScoped<HistoryService>();
+
+        // the certified security device (TSE) of a list, and what the tax office takes
+        services.AddOptions<FiscalOptions>().BindConfiguration(FiscalOptions.Section);
+        services.AddHttpClient(FiskalyClient.HttpName, c => c.Timeout = Timeout.InfiniteTimeSpan).RemoveAllLoggers(); // every call has a limit of its own, and what went wrong is said by the service
+        services.AddDataProtection();
+        services.AddSingleton<FiskalyClient>();
+        services.AddSingleton<FiscalSecrets>();
+        services.AddSingleton<TseGate>();
+        services.AddScoped<FiscalService>();
+        services.AddScoped<ClosingService>();
+        services.AddScoped<FiscalSetup>();
+        services.AddScoped<DsfinvkExport>();
+        services.AddHostedService<FiscalWorker>();
         return services;
     }
 

@@ -77,6 +77,9 @@ public sealed class MomentConverter : JsonConverter<DateTimeOffset>
 [JsonSerializable(typeof(ShiftCloseInput))]
 [JsonSerializable(typeof(FeedAnswer))]
 [JsonSerializable(typeof(MemberInput))]
+[JsonSerializable(typeof(FiscalStartInput))]
+[JsonSerializable(typeof(FiscalAbortInput))]
+[JsonSerializable(typeof(FiscalAnswer))]
 [JsonSerializable(typeof(ApiError))]
 [JsonSerializable(typeof(Reports.Report))]
 public sealed partial class RecordJsonContext : JsonSerializerContext;

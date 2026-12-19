@@ -63,16 +63,42 @@
     return `${p.day}${mark}${p.month}${mark}${p.year} ${p.hour}:${p.minute}`;
   }
 
-  /** The rows of a receipt: { kind: 'center' | 'text' | 'pair' | 'line', left, right, strong }. */
+  /** What § 6 KassenSichV asks for besides the sale itself, at a list with a security device; the moments of the device in UTC, as it gives them. */
+  function stampRows(stamp, sale, add, say) {
+    const moment = at => `${new Date(at).toISOString().slice(0, 19)}Z`, signed = !stamp.error && stamp.signature;
+    if (!signed) {
+      add('center', say('TSE ausgefallen', 'Security device (TSE) not available'), null, true);
+      add('center', stamp.error ?? say('Keine Signatur', 'No signature'));
+    }
+    add('pair', say('Beginn', 'Start'), moment(stamp.start ?? sale.soldAt));
+    add('pair', say('Ende', 'End'), moment(stamp.end ?? sale.soldAt));
+    add('pair', say('Kasse', 'Till'), stamp.till ?? '');
+    if (stamp.number != null) add('pair', say('Belegnummer', 'Receipt number'), String(stamp.number));
+    if (!signed) return;
+    add('pair', say('TSE-Transaktion', 'TSE transaction'), String(stamp.transaction ?? 0));
+    add('pair', say('Signaturzähler', 'Signature counter'), String(stamp.counter ?? 0));
+    add('text', say('TSE-Seriennummer ', 'TSE serial number ') + (stamp.device ?? ''));
+    add('text', say('Prüfwert ', 'Signature ') + stamp.signature);
+    if (stamp.code) add('code', stamp.code);
+  }
+
+  /** The rows of a receipt: { kind: 'center' | 'text' | 'pair' | 'line' | 'code', left, right, strong }. */
   function rows(sale, list, currency, zone, language) {
     const { format } = root.TapSaleMoney, german = language === 'de';
     const amount = cents => format(cents, currency, language), say = (de, en) => (german ? de : en), out = [];
     const add = (kind, left = '', right = null, strong = false) => out.push({ kind, left, right, strong });
 
-    const head = textLines(list.receiptHeader);
+    let head = textLines(list.receiptHeader);
+    const seller = list.fiscal;
+    if (seller) {
+      // who sells has to be there in full; what the list says besides follows
+      const tax = seller.taxNumber ? say('St.-Nr. ', 'Tax no. ') + seller.taxNumber : seller.vatId ? say('USt-IdNr. ', 'VAT ID ') + seller.vatId : '';
+      const who = [seller.name ?? '', seller.street ?? '', `${seller.postalCode ?? ''} ${seller.city ?? ''}`.trim(), tax];
+      head = [...who.filter(l => l), ...head.filter(l => !who.includes(l))];
+    }
     add('center', head[0] ?? list.name, null, true);
     for (const line of head.slice(1)) add('center', line);
-    if (head.length && head[0] !== list.name) add('center', list.name);
+    if (head.length && !head.includes(list.name)) add('center', list.name);
     add('line');
     if (sale.kind === 'cancellation') {
       add('center', say('STORNO', 'CANCELLATION'), null, true);
@@ -95,7 +121,7 @@
     if (sale.tenderedCents != null) {
       add('pair', say('Bar gegeben', 'Cash given'), amount(sale.tenderedCents));
       add('pair', say('Rückgeld', 'Change'), amount(sale.changeCents ?? 0));
-    }
+    } else if (seller) add('pair', say('Bar', 'Cash'), amount(sale.totalCents));
     if (taxes.length) {
       add('line');
       for (const tax of taxes) {
@@ -103,23 +129,38 @@
         add('pair', `   ${formatRate(tax.taxRate, language)} ${say('MwSt.', 'VAT')}`, amount(tax.taxCents));
       }
     }
+    if (seller?.exemptNote && sale.lines.some(l => l.taxRate == null)) add('text', seller.exemptNote);
     add('line');
+    if (sale.fiscal) { stampRows(sale.fiscal, sale, add, say); add('line'); }
     for (const line of textLines(list.receiptFooter)) add('center', line);
-    add('center', say('Ohne TSE, kein Kassenbeleg nach § 146a AO.', 'Not a fiscal receipt.'));
+    if (!sale.fiscal) add('center', say('Ohne TSE, kein Kassenbeleg nach § 146a AO.', 'Not a fiscal receipt.'));
+    else if (sale.fiscal.isTest) add('center', say('TESTBETRIEB, kein Kassenbeleg', 'TEST MODE, not a fiscal receipt'), null, true);
     return out;
   }
 
   /** The rows as a text to pass on. */
-  const share = all => `${all.map(r => (r.kind === 'line' ? '' : r.kind === 'pair' ? `${r.left.trim()}: ${r.right}` : r.left)).join('\n')}\n`;
+  const share = all => `${all.filter(r => r.kind !== 'code').map(r => (r.kind === 'line' ? '' : r.kind === 'pair' ? `${r.left.trim()}: ${r.right}` : r.left)).join('\n')}\n`;
 
   root.TapSaleReceipt = { included, formatRate, sums, cleanCode, find, number, rows, share };
   if (typeof document === 'undefined') return;
 
   // ---- on a page ---------------------------------------------------------------------------------------------------------------------------------------
 
+  /** The QR code of a receipt with its light border, as _TapSaleReceipt.cshtml has it. */
+  function drawCode(text) {
+    const space = 'http://www.w3.org/2000/svg', svg = document.createElementNS(space, 'svg'), path = document.createElementNS(space, 'path');
+    const code = root.TapSaleQr.of(text);
+    svg.setAttribute('class', 'ts-receipt__code'); svg.setAttribute('viewBox', `0 0 ${code.size + 8} ${code.size + 8}`); svg.setAttribute('shape-rendering', 'crispEdges');
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'QR-Code');
+    path.setAttribute('d', root.TapSaleQr.path(code));
+    svg.append(path);
+    return svg;
+  }
+
   /** Draws the rows into a .ts-receipt, as _TapSaleReceipt.cshtml does. */
   root.TapSaleReceipt.draw = (paper, all) => paper.replaceChildren(...all.map(r => {
     if (r.kind === 'line') return document.createElement('hr');
+    if (r.kind === 'code') return drawCode(r.left);
     const p = document.createElement('p');
     p.className = `ts-receipt__${r.kind}${r.strong ? ' ts-receipt__strong' : ''}`;
     if (r.kind !== 'pair') { p.textContent = r.left; return p; }
@@ -146,7 +187,7 @@
     root.print();
   }
 
-  const textOf = paper => `${[...paper.children].map(e => (e.tagName === 'HR' ? '' : e.classList.contains('ts-receipt__pair') ? `${e.firstElementChild.textContent.trim()}: ${e.lastElementChild.textContent}` : e.textContent)).join('\n')}\n`;
+  const textOf = paper => `${[...paper.children].filter(e => !e.classList.contains('ts-receipt__code')).map(e => (e.tagName === 'HR' ? '' : e.classList.contains('ts-receipt__pair') ? `${e.firstElementChild.textContent.trim()}: ${e.lastElementChild.textContent}` : e.textContent)).join('\n')}\n`;
 
   document.addEventListener('click', event => {
     const button = event.target.closest?.('[data-print], [data-share-receipt]');

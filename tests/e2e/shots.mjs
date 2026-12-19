@@ -45,7 +45,11 @@ if (!list) {
 }
 const cola = list.products[0].id, sale = (await admin.feed(list.id)).find(s => s.kind === 'sale' && s.lines.length > 1).id;
 
+// a sale that was signed, when the server has a list with a security device (the case in run.mjs makes one)
+const signed = (await Promise.all((await admin.get('lists')).lists.filter(l => l.fiscal).slice(0, 3).map(l => admin.feed(l.id)))).flat().find(s => s.fiscal?.signature)?.id;
+
 const pages = {
+  Tse: '/Tse', ...(signed ? { ReceiptTse: `/History/${signed}` } : {}),
   Sale: `/Sale?list=${list.id}`, Shift: `/Sale/Shift?list=${list.id}`, History: '/History', Receipt: `/History/${sale}`, Reports: '/Reports?all=1', Lists: '/Lists', ListNew: '/Lists/New', List: `/Lists/${list.id}`,
   Categories: `/Lists/${list.id}/Categories`, Sharing: `/Lists/${list.id}/Sharing`, Settings: `/Lists/${list.id}/Settings`, Product: `/Lists/${list.id}/Product/${cola}`, Help: '/Help',
   Account: '/Account', Password: '/Account/Password', Data: '/Account/Data', Apps: '/Account/Apps', Users: '/Admin/Users', User: '/Admin/Users/Edit', Connections: '/Admin/Connections', Appearance: '/Admin/Appearance', System: '/Admin/System',

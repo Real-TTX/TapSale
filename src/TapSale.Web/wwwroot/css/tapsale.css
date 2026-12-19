@@ -666,6 +666,13 @@ body:has(.payment-dialog[open]) { overflow: hidden; }
 .ts-strike { color: var(--mat-text-muted); text-decoration: line-through; }
 .ts-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ts-items { max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-switches { display: grid; gap: var(--mat-space-2); margin: 0; padding: 0; list-style: none; }
+.ts-switches li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mat-space-2) var(--mat-space-3); }
+.ts-switches a { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+.ts-switches form { margin: 0; }
+@media (max-width: 640px) { .ts-switches a { flex-basis: 100%; } }
+.ts-head-wrap { flex-wrap: wrap; }
+.ts-serial { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .ts-range { display: flex; align-items: end; gap: var(--mat-space-3); margin: 0; }
 .ts-range .mat-field { flex: 1 1 150px; min-width: 0; max-width: 200px; }
 .ts-range .mat-picker { min-width: 0; }
@@ -684,6 +691,9 @@ body:has(.payment-dialog[open]) { overflow: hidden; }
   .ts-period .mat-seg { width: 100%; }
   .ts-period .mat-seg__btn { flex: 1 1 auto; padding-inline: 6px; }
   .ts-range .mat-btn span, .ts-range .mat-picker__clear { display: none; }
+  .ts-range--named { flex-wrap: wrap; }
+  .ts-range--named .mat-btn span { display: inline; }
+  .ts-range--named .mat-btn { flex: 1 1 100%; }
   .ts-bar { display: none; }
 }
 .ts-cell { display: inline-grid; }
@@ -706,6 +716,8 @@ body:has(.payment-dialog[open]) { overflow: hidden; }
 .ts-receipt__pair { display: flex; justify-content: space-between; gap: 10px; }
 .ts-receipt__pair b { flex: none; font-weight: 500; }
 .ts-receipt__strong, .ts-receipt__strong b { font-size: 17px; font-weight: 750; }
+/* the QR code of a signed sale: at least 3 cm on paper, and dark on light in every theme */
+.ts-receipt__code { display: block; width: 40mm; max-width: 100%; margin: 8px auto; background: #fff; fill: #000; }
 .ts-receipt-card { margin-block: 22px; }
 .ts-receipt-card h2 { margin: 0 0 10px; font-size: 1.1rem; }
 .ts-receipt-dialog .ts-receipt { flex: 0 1 auto; width: 100%; max-width: none; overflow-y: auto; }

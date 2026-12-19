@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TapSale.Data;
 using TapSale.Domain.Texts;
+using TapSale.Fiscal;
 using TapSale.Localization;
 
 namespace TapSale.Services;
@@ -30,9 +31,10 @@ public sealed record LegacySaleLine
 
 /// <summary>
 /// Selling: taking in what the tills send, cancelling a sale, opening and closing a shift. Names, prices and totals are computed here from the versions of the products;
-/// who may do what is decided here too.
+/// who may do what is decided here too. At a list with a security device (TSE) everything is written down for the tax office in the same transaction and signed right after it
+/// (<see cref="FiscalService"/>); the answer carries the stamp for the receipt.
 /// </summary>
-public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals signals, TimeProvider clock)
+public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals signals, TimeProvider clock, FiscalService fiscal, ClosingService closings)
 {
     private DateTimeOffset Now => Moments.Clean(clock.GetUtcNow());
 
@@ -40,7 +42,11 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
     /// Stores the sales a till sends, each on its own: one that cannot be taken is refused with its reason and holds up none of the others. A sale that is there already is
     /// answered as a duplicate, also when the same batch arrives twice at the same moment.
     /// </summary>
-    public async Task<SalesAnswer> TakeAsync(SaleActor me, IReadOnlyList<SaleInput?> sales, CancellationToken ct = default)
+    /// <param name="me">Who sells.</param>
+    /// <param name="sales">What was sold.</param>
+    /// <param name="sentAt">The clock of the till when it sent them: a sale of long before is not signed any more, however wrong that clock is.</param>
+    /// <param name="ct">The end of the request.</param>
+    public async Task<SalesAnswer> TakeAsync(SaleActor me, IReadOnlyList<SaleInput?> sales, DateTimeOffset? sentAt = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(sales);
         var answer = new SalesAnswer();
@@ -48,13 +54,19 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
         var changed = new HashSet<Guid>();
         foreach (var sale in sales)
         {
-            var (state, error) = sale is null ? (SaleState.Refused, SaleErrors.Invalid) : await TakeAsync(me, sale, versions, ct);
+            var (state, error, record) = sale is null ? (SaleState.Refused, SaleErrors.Invalid, null) : await TakeAsync(me, sale, (sentAt ?? Now) - sale.SoldAt, versions, ct);
+            FiscalStamp? stamp = null;
             if (state == SaleState.Accepted)
             {
                 changed.Add(sale!.ListId);
+                stamp = record is { } id ? await fiscal.SignAsync(id, ct) : null;
+            }
+            else if (state == SaleState.Duplicate)
+            {
+                stamp = await StampAsync(sale!.Id, ct);
             }
 
-            answer.Results.Add(new SaleResult { Id = sale?.Id ?? Guid.Empty, State = state, Error = error, Message = error is null ? null : DomainTexts.Refusal(error, Languages.Current) });
+            answer.Results.Add(new SaleResult { Id = sale?.Id ?? Guid.Empty, State = state, Error = error, Message = error is null ? null : DomainTexts.Refusal(error, Languages.Current), Fiscal = stamp });
         }
 
         foreach (var list in changed)
@@ -65,14 +77,30 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
         return answer;
     }
 
-    private async Task<(SaleState State, string? Error)> TakeAsync(SaleActor me, SaleInput input, Dictionary<Guid, Dictionary<Guid, ProductVersion>> known, CancellationToken ct)
+    /// <summary>The stamp of a sale that is there; one that another call signs at this moment is waited for.</summary>
+    private async Task<FiscalStamp?> StampAsync(Guid id, CancellationToken ct)
+    {
+        for (var i = 0; ; i++)
+        {
+            var stamp = (await db.Sales.AsNoTracking().FirstOrDefaultAsync(s => s.Id == id, ct)) is { } sale ? Mapping.Record(sale).Fiscal : null;
+            if (stamp?.Error != FiscalService.Waiting || i >= 20)
+            {
+                return stamp;
+            }
+
+            await Task.Delay(250, ct);
+        }
+    }
+
+    private async Task<(SaleState State, string? Error, Guid? Record)> TakeAsync(SaleActor me, SaleInput input, TimeSpan age, Dictionary<Guid, Dictionary<Guid, ProductVersion>> known, CancellationToken ct)
     {
         if (!SaleRules.IsWellFormed(input, Now))
         {
-            return (SaleState.Refused, SaleErrors.Invalid);
+            return (SaleState.Refused, SaleErrors.Invalid, null);
         }
 
         var state = SaleState.Accepted;
+        Guid? record = null;
         var outcome = await ListLock.RunAsync<string?>(db, input.ListId, async () =>
         {
             // what is there already was taken: the answer of the first time was lost
@@ -85,6 +113,7 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
             }
 
             state = SaleState.Accepted;
+            record = null;
             if (await lists.RoleAsync(me.PersonId, input.ListId, ct) is null)
             {
                 return Refused(SaleErrors.ListUnknown);
@@ -111,11 +140,18 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
                 return Refused(error);
             }
 
+            if (await db.Lists.AsNoTracking().FirstAsync(l => l.Id == input.ListId, ct) is { IsFiscal: true } list)
+            {
+                record = await fiscal.WriteAsync(me, list, new FiscalEntry(FiscalKind.Sale, input.Id, input.TillId, [.. sale.Lines], input.StartedAt ?? input.SoldAt, input.SoldAt,
+                    input.TseError is { Length: > 0 } reason ? reason : age > FiscalRules.Late ? FiscalService.TooLate : null), ct);
+            }
+
             db.Sales.Add(new SaleRow
             {
                 Id = input.Id,
                 ListId = input.ListId,
                 ShiftId = input.ShiftId,
+                Stamp = record is null ? null : WaitingStamp,
                 Kind = SaleKind.Sale,
                 SellerId = me.PersonId,
                 Device = Cut(me.Device),
@@ -130,10 +166,13 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
             await db.SaveChangesAsync(ct);
             return new Outcome<string?>(null);
         }, ct);
-        return outcome.Ok ? (state, null) : (SaleState.Refused, outcome.Problem!.Code);
+        return outcome.Ok ? (state, null, record) : (SaleState.Refused, outcome.Problem!.Code, null);
 
         static Outcome<string?> Refused(string error) => new Problem(ProblemKind.Invalid, error, error);
     }
+
+    /// <summary>What a sale says until its signature is there: never that its list has no security device.</summary>
+    private static readonly string WaitingStamp = System.Text.Json.JsonSerializer.Serialize(new FiscalStamp { Error = FiscalService.Waiting }, RecordFormat.Options);
 
     /// <summary>
     /// The pending sales of a till of before the takeover (<see cref="Data.LegacyId"/>): their numbers become the ids of today, then they are sales like any other. Their id is
@@ -161,7 +200,7 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
                 TotalCents = lines.Sum(l => l.Version is { } v && l.Line.Quantity is >= Limits.MinQuantity and <= Limits.MaxQuantity ? SaleRules.LineTotal(v.Kind, v.PriceCents, l.Line.Quantity) : 0),
                 Lines = [.. lines.Select(l => new SaleLineInput { ProductId = l.Version?.ProductId ?? Guid.Empty, VersionId = l.Version?.Id ?? Guid.Empty, Quantity = l.Line.Quantity })],
             };
-        })], ct);
+        })], ct: ct);
     }
 
     /// <summary>A list nobody has: an old number that was not taken over is an unknown list, not a broken sale.</summary>
@@ -191,8 +230,10 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
             return Problem.NotFound();
         }
 
+        Guid? record = null;
         var outcome = await ListLock.RunAsync<bool>(db, listId, async () =>
         {
+            record = null;
             switch (await lists.RoleAsync(me.PersonId, listId, ct))
             {
                 case null:
@@ -220,8 +261,14 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
             var own = await db.Shifts.AsNoTracking().FirstOrDefaultAsync(s => s.ListId == listId && s.SellerId == me.PersonId && s.ClosedAt == null, ct);
             var shift = SaleRules.ShiftOfCancellation(row.Shift is null ? null : Mapping.Record(row.Shift), own is null ? null : Mapping.Record(own));
             var cancellation = SaleRules.Cancel(Mapping.Record(row), input.Id, new PersonName { Id = Mapping.IdOf(me.PersonId) }, Cut(me.Device), shift, at);
+            if (await db.Lists.AsNoTracking().FirstAsync(l => l.Id == listId, ct) is { IsFiscal: true } list)
+            {
+                record = await fiscal.WriteAsync(me, list, new FiscalEntry(FiscalKind.Cancellation, cancellation.Id, input.TillId, [.. cancellation.Lines], at, at, (input.SentAt ?? Now) - at > FiscalRules.Late ? FiscalService.TooLate : null, saleId), ct);
+            }
+
             db.Sales.Add(new SaleRow
             {
+                Stamp = record is null ? null : WaitingStamp,
                 Id = cancellation.Id,
                 ListId = listId,
                 ShiftId = cancellation.ShiftId,
@@ -241,6 +288,11 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
         if (!outcome.Ok)
         {
             return outcome.Problem!;
+        }
+
+        if (record is { } id)
+        {
+            await fiscal.SignAsync(id, ct);
         }
 
         if (outcome.Created)
@@ -274,7 +326,13 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
             return Problem.Invalid("openedAt", "Api.Invalid.Moment");
         }
 
-        return await ShiftAsync(input.ListId, id, async () =>
+        var cash = new List<FiscalEntry>();
+        if (input.OpeningCents > 0)
+        {
+            cash.Add(new FiscalEntry(FiscalKind.CashIn, null, input.TillId, [FiscalService.CashLine("Geldtransit", input.OpeningCents)], at, at, (input.SentAt ?? Now) - at > FiscalRules.Late ? FiscalService.TooLate : null));
+        }
+
+        return await ShiftAsync(me, input.ListId, id, cash, isEnd: false, async () =>
         {
             if (await lists.RoleAsync(me.PersonId, input.ListId, ct) is null)
             {
@@ -332,8 +390,10 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
             return Problem.Forbidden();
         }
 
-        return await ShiftAsync(found.ListId, id, async () =>
+        var cash = new List<FiscalEntry>();
+        return await ShiftAsync(me, found.ListId, id, cash, isEnd: true, async () =>
         {
+            cash.Clear();
             var shift = await db.Shifts.FirstOrDefaultAsync(s => s.Id == id, ct);
             if (shift is null || await lists.RoleAsync(me.PersonId, found.ListId, ct) is null)
             {
@@ -346,6 +406,19 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
                 return shift.CountedCents == input.CountedCents && shift.Name == called ? false : Problem.Conflict("shift_closed", "Shifts.AlreadyClosed");
             }
 
+            // what differs is written down, and then the drawer is emptied: the next shift puts its change in again
+            var expected = ShiftRules.Expected(shift.OpeningCents, await db.Sales.Where(s => s.ShiftId == id).Select(s => s.TotalCents).ToListAsync(ct));
+            var late = (input.SentAt ?? Now) - at > FiscalRules.Late ? FiscalService.TooLate : null;
+            if (input.CountedCents != expected)
+            {
+                cash.Add(new FiscalEntry(FiscalKind.Difference, null, input.TillId, [FiscalService.CashLine("Kassendifferenz", input.CountedCents - expected)], at, at, late));
+            }
+
+            if (input.CountedCents != 0)
+            {
+                cash.Add(new FiscalEntry(FiscalKind.CashOut, null, input.TillId, [FiscalService.CashLine("Geldtransit", -input.CountedCents)], at, at, late));
+            }
+
             shift.Name = called;
             shift.CountedCents = input.CountedCents;
             shift.ClosedAt = Mapping.Utc(at) < shift.OpenedAt ? shift.OpenedAt : Mapping.Utc(at);
@@ -355,12 +428,45 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
         }, ct);
     }
 
-    private async Task<Outcome<Shift>> ShiftAsync(Guid listId, Guid id, Func<Task<Outcome<bool>>> change, CancellationToken ct)
+    /// <summary>A change of a shift, with the cash it moves at a list with a security device; its end closes the till.</summary>
+    private async Task<Outcome<Shift>> ShiftAsync(SaleActor me, Guid listId, Guid id, List<FiscalEntry> cash, bool isEnd, Func<Task<Outcome<bool>>> change, CancellationToken ct)
     {
-        var outcome = await ListLock.RunAsync(db, listId, change, ct);
+        var records = new List<Guid>();
+        var outcome = await ListLock.RunAsync<bool>(db, listId, async () =>
+        {
+            records.Clear();
+            var done = await change();
+            if (done is { Ok: true, Value: true } && await db.Lists.AsNoTracking().FirstAsync(l => l.Id == listId, ct) is { IsFiscal: true } list)
+            {
+                foreach (var entry in cash)
+                {
+                    if (await fiscal.WriteAsync(me, list, entry, ct) is { } record)
+                    {
+                        records.Add(record);
+                    }
+                }
+            }
+
+            return done;
+        }, ct);
         if (!outcome.Ok)
         {
             return outcome.Problem!;
+        }
+
+        foreach (var record in records)
+        {
+            await fiscal.SignAsync(record, ct);
+        }
+
+        if (isEnd && outcome.Value)
+        {
+            // every till this shift sold at
+            var tills = await db.FiscalRecords.Where(r => records.Contains(r.Id) || (r.ClosingId == null && r.Number != null && db.Sales.Any(s => s.Id == r.SaleId && s.ShiftId == id))).Select(r => r.TillId).Distinct().ToListAsync(ct);
+            foreach (var till in tills)
+            {
+                await closings.CloseAsync(till, ct);
+            }
         }
 
         if (outcome.Value)

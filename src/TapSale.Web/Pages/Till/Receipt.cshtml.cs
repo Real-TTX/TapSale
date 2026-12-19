@@ -12,6 +12,9 @@ public sealed class ReceiptModel(HistoryService history, SaleService sales) : Sa
     /// <summary>Made with the page: the button pressed twice cancels once.</summary>
     [BindProperty] public Guid CancellationId { get; set; }
 
+    /// <summary>Which till this browser is (js/shell.js), for a list with a security device.</summary>
+    [BindProperty] public Guid? TillId { get; set; }
+
     public async Task<IActionResult> OnGetAsync(Guid id)
     {
         if (await history.GetAsync(Me, id, Ct) is not { } details)
@@ -25,7 +28,7 @@ public sealed class ReceiptModel(HistoryService history, SaleService sales) : Sa
 
     public async Task<IActionResult> OnPostCancelAsync(Guid id)
     {
-        var cancelled = await sales.CancelAsync(Me, id, new CancelInput { Id = CancellationId }, Ct);
+        var cancelled = await sales.CancelAsync(Me, id, new CancelInput { Id = CancellationId, TillId = TillId }, Ct);
         if (!cancelled.Ok)
         {
             if (cancelled.Problem!.Kind is ProblemKind.NotFound or ProblemKind.Forbidden)

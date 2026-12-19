@@ -27,6 +27,20 @@
     <mat-buttons save="@L["Common.Save"]" back="@Url.Page("/Till/List", new { id = list.Id })" />
 </form>
 
+@if (list.Fiscal is not null || (Model.Owns && list.Currency == FiscalRules.Currency))
+{
+    <section class="mat-card">
+        <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("shield")@L["Fiscal.Title"]</h2>@if (list.Fiscal is not null) { <span class="mat-pill mat-pill--ok">@L["Fiscal.Lists.IsOn"]</span> }</div>
+        <div class="mat-card__body mat-form">
+            <p>@L[list.Fiscal is null ? "Fiscal.List.Card.Off" : Model.Owns ? "Fiscal.List.Card" : "Fiscal.List.Card.Other"]</p>
+            @if (Model.Owns)
+            {
+                <div><a class="mat-btn mat-btn--secondary" asp-page="/Till/Fiscal">@Ui.Icon("shield")<span>@L[list.Fiscal is null ? "Fiscal.Open" : "Fiscal.Title"]</span></a></div>
+            }
+        </div>
+    </section>
+}
+
 @if (Model.Owns)
 {
     <form class="mat-form" method="post" asp-page-handler="Delete" asp-route-id="@list.Id" novalidate data-delete-list>

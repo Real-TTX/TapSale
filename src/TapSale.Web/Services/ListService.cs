@@ -9,7 +9,7 @@ namespace TapSale.Services;
 /// Sale lists with their categories, products and pictures. Every call names who acts, and what they may do is decided here: somebody who does not see a list gets
 /// "not found", a seller may read it and change nothing, the owner and the managers change it, only the owner deletes it.
 /// </summary>
-public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals signals, ISaleHost host)
+public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals signals, ISaleHost host, Fiscal.FiscalService fiscal)
 {
     // ---- reading -----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -43,12 +43,13 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
     {
         var state = await StateAsync(personId, ct);
         var rows = await Full(db.ListsOf(personId)).OrderBy(l => l.Name).ThenBy(l => l.Id).ToListAsync(ct);
-        return new ListsAnswer { State = state, Lists = [.. rows.Select(l => Record(l, personId))] };
+        var sellers = await fiscal.SellersAsync(rows.Where(l => l.IsFiscal).Select(l => l.OwnerId), ct);
+        return new ListsAnswer { State = state, Lists = [.. rows.Select(l => Record(l, personId, sellers))] };
     }
 
     /// <summary>One list as the person sees it; null when they do not.</summary>
     public async Task<SaleList?> GetAsync(long personId, Guid listId, CancellationToken ct = default)
-        => await Full(db.ListsOf(personId).Where(l => l.Id == listId)).FirstOrDefaultAsync(ct) is { } row ? Record(row, personId) : null;
+        => await Full(db.ListsOf(personId).Where(l => l.Id == listId)).FirstOrDefaultAsync(ct) is { } row ? Record(row, personId, row.IsFiscal ? await fiscal.SellersAsync([row.OwnerId], ct) : []) : null;
 
     /// <summary>Waits (at most <paramref name="timeout"/>) until the state is another one than <paramref name="known"/>; answers the state there is.</summary>
     public async Task<string> WaitAsync(long personId, string? known, TimeSpan timeout, CancellationToken ct = default)
@@ -72,7 +73,7 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
     private static IQueryable<ListRow> Full(IQueryable<ListRow> lists)
         => lists.AsNoTracking().Include(l => l.Owner).Include(l => l.Members).Include(l => l.Categories).Include(l => l.Products).AsSplitQuery();
 
-    private static SaleList Record(ListRow l, long personId)
+    private static SaleList Record(ListRow l, long personId, Dictionary<long, FiscalSeller> sellers)
     {
         var role = l.OwnerId == personId ? ListRole.Owner : l.Members.First(m => m.PersonId == personId).Role;
         var order = l.Categories.ToDictionary(c => c.Id, c => c.SortOrder);
@@ -83,6 +84,7 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
             Currency = l.Currency,
             ReceiptHeader = l.ReceiptHeader,
             ReceiptFooter = l.ReceiptFooter,
+            Fiscal = l.IsFiscal ? sellers.GetValueOrDefault(l.OwnerId) : null,
             CategoryDisplayMode = l.CategoryDisplayMode,
             IsActive = l.IsActive,
             Role = role,
@@ -157,7 +159,7 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
 
             if (input.Currency is { } currency && currency != list.Currency)
             {
-                if (!await CanChangeCurrencyAsync(id, list.Currency, currency, ct))
+                if (list.IsFiscal || !await CanChangeCurrencyAsync(id, list.Currency, currency, ct))
                 {
                     return Problem.Conflict("currency_fixed", "Lists.Currency.Fixed");
                 }
@@ -354,6 +356,20 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
             if (version is not null && (version.ProductId != id || !Mapping.Record(version).IsSameAs(name, input.PriceCents, input.Kind, rate)))
             {
                 return Problem.Conflict("version_conflict", "Products.VersionConflict");
+            }
+
+            if (list.IsFiscal && input.IsActive)
+            {
+                // what the security device signs knows the rates of Germany, and a receipt says why there is none
+                if (!FiscalRules.IsAllowed(rate))
+                {
+                    return Problem.Invalid("taxRate", "Fiscal.Rate");
+                }
+
+                if (rate is null && !await db.Businesses.AnyAsync(b => b.OwnerId == list.OwnerId && b.ExemptNote != null, ct))
+                {
+                    return Problem.Invalid("taxRate", "Fiscal.RateNeeded");
+                }
             }
 
             var created = product is null;

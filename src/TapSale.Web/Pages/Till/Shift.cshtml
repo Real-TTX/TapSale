@@ -34,7 +34,7 @@
     </div>
     <form class="mat-form" method="post" asp-page-handler="Close" asp-route-list="@Model.Current.Id" novalidate>
         <partial name="_MatFormSummary" model="ViewData.ModelState" />
-        <input type="hidden" name="Id" value="@open.Shift.Id" />
+        <input type="hidden" name="Id" value="@open.Shift.Id" /><input type="hidden" name="TillId" data-till-id />
         <div class="mat-card">
             <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("clock")@L["Shifts.Close.Title"]</h2></div>
             <div class="mat-card__body mat-form">
@@ -49,7 +49,7 @@ else
 {
     <form class="mat-form" method="post" asp-page-handler="Open" asp-route-list="@Model.Current.Id" novalidate>
         <partial name="_MatFormSummary" model="ViewData.ModelState" />
-        <input type="hidden" name="Id" value="@Guid.NewGuid()" />
+        <input type="hidden" name="Id" value="@Guid.NewGuid()" /><input type="hidden" name="TillId" data-till-id />
         <div class="mat-card">
             <div class="mat-card__head"><h2 class="mat-card__title">@Ui.Icon("clock")@L["Shifts.None"]</h2></div>
             <div class="mat-card__body mat-form">

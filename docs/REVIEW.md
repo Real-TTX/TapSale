@@ -27,7 +27,8 @@ The rebuild ([CONCEPT.md](CONCEPT.md)) answers every point; a point is closed on
 **Not a fault of the code, but to know:** TapSale has no certified technical security device (TSE). Until 19.12.2026 the README and the help called it "an open cash drawer with a
 tally, not an electronic recording system". That does not hold: by the administration's decree on § 146a AO (AEAO no. 1.2) a system is a till as soon as it *can* record and process
 cash payments, whatever it is called and whether or not that is used. Whoever has to keep records for tax in Germany and sells with TapSale would need a TSE, receipts (§ 6
-KassenSichV), the export DSFinV-K and the report to the tax office – none of which TapSale has. § 146a (1) sentence 5 AO also forbids to advertise or distribute such software
+KassenSichV), the export DSFinV-K and the report to the tax office. Since then a sale list can be connected to a TSE (README "Security device"): signing, receipts and the export are
+built, but not yet tried with a real one and switched off for it; the report stays with the business. § 146a (1) sentence 5 AO also forbids to advertise or distribute such software
 *commercially*; a till that can be connected to a TSE may be (AEAO no. 1.18.2). What that means for offering TapSale in Germany is a question for a tax adviser, not for this file.
 Other countries have rules of their own.
 

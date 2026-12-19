@@ -7,6 +7,11 @@
         {
             <hr />
         }
+        else if (row.Kind == ReceiptRowKind.Code)
+        {
+            var code = QrCode.Of(row.Left);
+            <svg class="ts-receipt__code" viewBox="0 0 @(code.Size + 8) @(code.Size + 8)" shape-rendering="crispEdges" role="img" aria-label="QR-Code"><path d="@Ui.QrPath(code)" /></svg>
+        }
         else if (row.Kind == ReceiptRowKind.Pair)
         {
             <p class="ts-receipt__pair@(row.Strong ? " ts-receipt__strong" : "")"><span>@row.Left</span><b>@row.Right</b></p>

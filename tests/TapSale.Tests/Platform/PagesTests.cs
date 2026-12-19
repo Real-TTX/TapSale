@@ -266,13 +266,14 @@ public sealed partial class PagesTests(TapSaleFactory factory) : IClassFixture<T
     }
 
     [DbTheory]
-    [InlineData("en", "TapSale is no certified cash register")]
-    [InlineData("de", "TapSale ist keine zertifizierte Registrierkasse")]
-    public async Task The_help_says_that_TapSale_is_no_certified_cash_register(string language, string notice)
+    [InlineData("en", "TapSale must not be used for such takings")]
+    [InlineData("de", "darf TapSale für solche Einnahmen nicht benutzt werden")]
+    public async Task The_help_says_who_needs_a_security_device(string language, string notice)
     {
         var (_, browser) = await NewAsync("Anna", language);
         var help = WebUtility.HtmlDecode(await browser.GetStringAsync("/Help"));
         Assert.Contains(notice, help, StringComparison.Ordinal);
+        Assert.Contains("href=\"/Tse\"", help, StringComparison.Ordinal);
         Assert.Contains("§ 146a", help, StringComparison.Ordinal);
         Assert.Contains("§ 146a AO", await File.ReadAllTextAsync(Path.Combine(Repo.Root, "README.md")), StringComparison.Ordinal);
     }

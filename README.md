@@ -12,8 +12,9 @@ Tap the products, take the cash, hand back the change. Self-hosted: one app cont
 
 ![The till: products as tiles with categories, the order beside them](docs/images/till.png)
 
-> **TapSale is no certified cash register.** It has no certified technical security device (TSE). In Germany, whoever has to record their takings for tax may not use it
-> as a till for cash sales (§ 146a AO): that needs a till with a TSE, or an open cash drawer counted on paper. Other countries have rules of their own.
+> **Germany:** whoever has to record their takings for tax may record cash sales only with a till that has a certified technical security device (TSE, § 146a AO). TapSale has none
+> by itself. A sale list can be connected to the cloud TSE of fiskaly ([below](#security-device-tse)), so far only tried with an imitation of it and switched off for real devices:
+> until that changes, do not use TapSale for such takings. Other countries have rules of their own.
 
 ---
 
@@ -50,6 +51,11 @@ Tap the products, take the cash, hand back the change. Self-hosted: one app cont
 - **Cash shifts** with the opening cash, the counted cash and the difference – one open shift per person and list, and a closed one stays as it was counted
 - **History** with search and filters, **cancelling** by an opposite entry (once, whoever taps), **CSV** for the spreadsheet of the language
 - **Report** by product, day (in the time zone of the person), person, shift and tax rate, with deposit apart from revenue
+
+**For the tax office (Germany)**
+- Sale lists can use a **certified cloud TSE** (fiskaly SIGN DE, a contract of one's own): orders, sales, cancellations and the cash of the shifts are signed, the receipts carry all of
+  § 6 KassenSichV with the QR code; without a connection selling goes on and the receipt says so
+- **Closings** of every till by themselves, the export **DSFinV-K 2.4** and the data of the TSE at the push of a button
 
 **Running it**
 - Accounts with e-mail and password, or through **MatIdentity**; the first account is the administrator, then the registration is closed
@@ -112,12 +118,23 @@ None is needed.
 |---|---|
 | `ConnectionStrings__Default` | PostgreSQL (default in the image: `Host=db;Port=5432;Database=tapsale;Username=tapsale;Password=tapsale`) |
 | `DataDirectory` | the data folder (default `/data`) |
+| `TapSale__Tse__Live` | `true`: keys for **real** security devices are taken, not only those of fiskaly's test environment (default `false`, see [below](#security-device-tse)) |
 | `SignIn__PerMinute` | sign-in attempts per address and minute (default 10); an account locks itself for ten minutes after eight wrong passwords |
 | `TAPSALE_ADMIN_PASSWORD` | an installation without a setup: while there is no account, the start makes the administrator with this password (at least 10 characters). Mattiverse sets it |
 | `MAT_API_KEY` | key of the platform API `/api/*` (header `X-Api-Key`) |
 | `MAT_PUBLIC_URL` | the public address (the sign-in of the apps shows it); *Administration → System* shows it read-only then |
 | `MAT_FRAME_ANCESTORS` | origins that may show TapSale in a frame (Mattiverse) |
 | `MATIDENTITY_AUTHORITY`, `_CLIENT_ID`, `_CLIENT_SECRET`, `_INTERNAL_URL` | sign-in through MatIdentity (default client `tapsale`); `/Account/Login?local=1` stays the way in with a password |
+
+## Security device (TSE)
+
+*Sale lists → TSE and tax office*: who sells, the API key of fiskaly SIGN DE (a contract of one's own), the device, and which lists use it. The key is kept encrypted with the
+keys of the server (its data folder) and never reaches a till; the records for the tax office stay in the database when a list is deleted, and go only with the account of its owner.
+
+**State of 19.12.2026:** written after fiskaly's description (SIGN DE V2, OpenAPI 2.2.3), the DSFinV-K 2.4 and the KassenSichV, and tested against an imitation
+(`tests/FakeTse`). It was never run with a device of fiskaly, not even one for tests, and nobody has checked the export with a tax office. So the server takes only keys of the test
+environment until `TapSale__Tse__Live=true`. Before that: sell with a test key, check a receipt with a scanner for TSE receipts and the export with the tax adviser. The
+report of every till to the tax office (Mein ELSTER) is the business's own; the page has what the form asks for. This is no tax advice.
 
 ## Apps
 

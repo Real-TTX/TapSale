@@ -47,6 +47,9 @@ public sealed class ListRow : Audited
 
     public string? ReceiptFooter { get; set; }
 
+    /// <summary>Its sales go through the certified security device (TSE) of its owner (<see cref="Fiscal.BusinessRow"/>).</summary>
+    public bool IsFiscal { get; set; }
+
     public CategoryDisplayMode CategoryDisplayMode { get; set; }
 
     public bool IsActive { get; set; } = true;
@@ -229,6 +232,9 @@ public sealed class SaleRow : Audited
     public long? TenderedCents { get; set; }
 
     public long? ChangeCents { get; set; }
+
+    /// <summary>What the security device said (<see cref="FiscalStamp"/> as JSON), for the receipt; the record for the tax office is <see cref="Fiscal.FiscalRow"/>.</summary>
+    public string? Stamp { get; set; }
 
     public long Revision { get; set; }
 

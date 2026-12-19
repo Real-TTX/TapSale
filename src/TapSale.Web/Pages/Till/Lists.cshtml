@@ -34,6 +34,6 @@
                 }
             </tbody>
         </mat-table>
-        <div class="mat-actions"><a class="mat-btn mat-btn--primary" asp-page="/Till/ListNew">@Ui.Icon("plus")<span>@L["Lists.New"]</span></a></div>
+        <div class="mat-actions"><a class="mat-btn mat-btn--primary" asp-page="/Till/ListNew">@Ui.Icon("plus")<span>@L["Lists.New"]</span></a>@if (Model.HasFiscalChoice) { <a class="mat-btn mat-btn--ghost" asp-page="/Till/Fiscal">@Ui.Icon("shield")<span>@L["Fiscal.Title"]</span></a> }</div>
     }
 </div>

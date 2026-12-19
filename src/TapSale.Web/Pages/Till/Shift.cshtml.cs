@@ -12,6 +12,9 @@ public sealed class ShiftModel(ListService lists, SaleService sales) : SalePageM
     /// <summary>Made with the form: the same form sent twice opens one shift.</summary>
     [BindProperty] public Guid Id { get; set; }
 
+    /// <summary>Which till this browser is (js/shell.js), for a list with a security device.</summary>
+    [BindProperty] public Guid? TillId { get; set; }
+
     [BindProperty] public string Opening { get; set; } = string.Empty;
 
     [BindProperty] public string Counted { get; set; } = string.Empty;
@@ -33,7 +36,7 @@ public sealed class ShiftModel(ListService lists, SaleService sales) : SalePageM
         await LoadAsync();
         if (Money.TryParse(Opening, Currency, Limits.MaxCashCents, out var cents))
         {
-            var opened = await sales.OpenShiftAsync(Me, Id, new ShiftInput { ListId = Current.Id, OpeningCents = cents }, Ct);
+            var opened = await sales.OpenShiftAsync(Me, Id, new ShiftInput { ListId = Current.Id, OpeningCents = cents, TillId = TillId }, Ct);
             if (opened.Ok)
             {
                 Flash(Text.T("Shifts.Started"));
@@ -52,7 +55,7 @@ public sealed class ShiftModel(ListService lists, SaleService sales) : SalePageM
         await LoadAsync();
         if (Money.TryParse(Counted, Currency, Limits.MaxCashCents, out var cents))
         {
-            var closed = await sales.CloseShiftAsync(Me, Id, new ShiftCloseInput { CountedCents = cents, Name = Name }, Ct);
+            var closed = await sales.CloseShiftAsync(Me, Id, new ShiftCloseInput { CountedCents = cents, Name = Name, TillId = TillId }, Ct);
             if (closed.Ok)
             {
                 var difference = Open is { } open && open.Shift.Id == Id ? cents - open.ExpectedCents : 0;

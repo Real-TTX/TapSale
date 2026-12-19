@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Html;
 using TapSale.Localization;
@@ -36,6 +38,31 @@ public static partial class Ui
 
     /// <summary>The currencies to choose from: <c>CHF – Schweizer Franken</c>, by their code.</summary>
     public static IEnumerable<Choice> Currencies(IEnumerable<Currency> all) => all.Select(c => new Choice(c.Code, $"{c.Code} – {c.Name(Languages.Current)}"));
+
+    /// <summary>The dark modules of a QR code as the path of an SVG, with four light ones around it (js/qr.js does the same).</summary>
+    public static string QrPath(QrCode code)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        var path = new StringBuilder();
+        for (var y = 0; y < code.Size; y++)
+        {
+            for (var x = 0; x < code.Size; x++)
+            {
+                var from = x;
+                while (code[x, y])
+                {
+                    x++;
+                }
+
+                if (x > from)
+                {
+                    path.Append(CultureInfo.InvariantCulture, $"M{from + 4} {y + 4}h{x - from}v1h-{x - from}z");
+                }
+            }
+        }
+
+        return path.ToString();
+    }
 
     /// <summary>The short number of a receipt: the beginning of its id.</summary>
     public static string Receipt(Guid id) => Domain.Selling.Receipt.Number(id);

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using TapSale.Fiscal;
 
 namespace TapSale.Data;
 
@@ -42,6 +43,18 @@ public sealed class TapSaleDb(DbContextOptions<TapSaleDb> options, ICurrentActor
     public DbSet<SaleRow> Sales => Set<SaleRow>();
 
     public DbSet<SaleLineRow> SaleLines => Set<SaleLineRow>();
+
+    public DbSet<BusinessRow> Businesses => Set<BusinessRow>();
+
+    public DbSet<TseRow> Devices => Set<TseRow>();
+
+    public DbSet<TillRow> Tills => Set<TillRow>();
+
+    public DbSet<FiscalRow> FiscalRecords => Set<FiscalRow>();
+
+    public DbSet<ClosingRow> Closings => Set<ClosingRow>();
+
+    public DbSet<OutageRow> Outages => Set<OutageRow>();
 
     public DbSet<LegacyId> LegacyIds => Set<LegacyId>();
 
@@ -148,6 +161,73 @@ public sealed class TapSaleDb(DbContextOptions<TapSaleDb> options, ICurrentActor
             e.Property(x => x.Name).HasMaxLength(Limits.ProductName);
             e.HasIndex(x => x.ProductId);
             e.HasOne(x => x.Sale).WithMany(x => x.Lines).HasForeignKey(x => x.SaleId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ---- for the tax office: what is written here stays when a list is deleted, and goes only with the account of its owner ----
+        b.Entity<BusinessRow>(e =>
+        {
+            e.ToTable("FiscalBusiness");
+            e.HasKey(x => x.OwnerId);
+            e.Property(x => x.OwnerId).ValueGeneratedNever();
+            e.Property(x => x.Name).HasMaxLength(60);
+            e.Property(x => x.Street).HasMaxLength(60);
+            e.Property(x => x.PostalCode).HasMaxLength(10);
+            e.Property(x => x.City).HasMaxLength(62);
+            e.Property(x => x.TaxNumber).HasMaxLength(20);
+            e.Property(x => x.VatId).HasMaxLength(15);
+            e.Property(x => x.ExemptNote).HasMaxLength(120);
+            e.HasOne(x => x.Owner).WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<TseRow>(e =>
+        {
+            e.ToTable("FiscalDevice");
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.HasIndex(x => x.OwnerId);
+            e.HasOne<BusinessRow>().WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<TillRow>(e =>
+        {
+            e.ToTable("FiscalTill");
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.Serial).HasMaxLength(70);
+            e.Property(x => x.Name).HasMaxLength(120);
+            e.HasIndex(x => new { x.DeviceId, x.AppId }).IsUnique();
+            e.HasIndex(x => x.Serial).IsUnique();
+            e.HasOne(x => x.Device).WithMany().HasForeignKey(x => x.DeviceId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<FiscalRow>(e =>
+        {
+            e.ToTable("FiscalRecord");
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.Property(x => x.SellerId).HasMaxLength(50);
+            e.Property(x => x.SellerName).HasMaxLength(200);
+            e.Property(x => x.ListName).HasMaxLength(Limits.ListName);
+            e.Property(x => x.Error).HasMaxLength(200);
+            e.HasIndex(x => x.SaleId);
+            e.HasIndex(x => new { x.TillId, x.Number }).IsUnique().HasFilter("\"Number\" IS NOT NULL");
+            e.HasIndex(x => x.ClosingId);
+            e.HasIndex(x => x.State).HasFilter("\"State\" <> 1");
+            e.HasOne(x => x.Till).WithMany().HasForeignKey(x => x.TillId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Closing).WithMany().HasForeignKey(x => x.ClosingId).OnDelete(DeleteBehavior.ClientNoAction);
+        });
+
+        b.Entity<ClosingRow>(e =>
+        {
+            e.ToTable("FiscalClosing");
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.HasIndex(x => new { x.TillId, x.Number }).IsUnique();
+            e.HasOne(x => x.Till).WithMany().HasForeignKey(x => x.TillId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        b.Entity<OutageRow>(e =>
+        {
+            e.ToTable("FiscalOutage");
+            e.Property(x => x.Reason).HasMaxLength(200);
+            e.HasIndex(x => new { x.DeviceId, x.From });
+            e.HasOne<TseRow>().WithMany().HasForeignKey(x => x.DeviceId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<LegacyId>(e =>

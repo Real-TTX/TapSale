@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- a security device for trying things out: dotnet run (see docs/TESTING.md); the tests compile FakeTse.cs themselves -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>TapSale.Tests.Platform</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TapSale.Domain\TapSale.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

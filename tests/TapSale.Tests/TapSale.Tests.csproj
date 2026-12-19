@@ -25,6 +25,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- the security device (TSE) of the tests; tests/FakeTse serves the same one to a browser test -->
+    <Compile Include="..\FakeTse\FakeTse.cs" Link="Platform/FakeTse.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- the database of the TapSale of before, made by its own migrations (Takeover/README.md) -->
     <None Include="Takeover\**\*" CopyToOutputDirectory="PreserveNewest" />
     <!-- MatUi's sprite from the restored package (the icons of the platform definition are checked against it) -->

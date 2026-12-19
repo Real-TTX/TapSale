@@ -24,11 +24,23 @@ The name stays **TapSale** (a brand of its own like KommasKorrektus), without Ma
 - A **sale list** (Verkaufsliste) is what is sold at one event or counter: categories and products. It belongs to the person who made it (**owner**) and is
   **shared** with others, each as **manager** (changes products, cancels, sees every sale) or **seller** (sells, sees their own sales and shifts).
 - An administrator of the server manages accounts. They do not see the lists of others, as in MatDo and MatCloud.
-- **Selling never waits for the network.** A till writes the sale on the device first, then sends it.
+- **Selling never waits for the network.** A till writes the sale on the device first, then sends it. Only at a list with a certified security device (TSE) the receipt waits for the
+  signature, at most six seconds, and goes on without it.
 - **Every record has an id made on the device** (GUID). Every write is an idempotent `PUT` or a batch that may be sent again. A client therefore has one
   outbox and replays it in order; a list made without a server moves to one by replaying everything.
 - **A sale is never changed or deleted**, only cancelled by the opposite sale. It keeps the names and prices it was sold with.
 - **Reports are the domain's**, computed from the sales. Clients mirror the sales they may see and show the same numbers offline.
+
+## The security device (TSE, Germany)
+
+Decided 19.12.2026, after "Bau jetzt noch die TSE-Anbindung ein".
+
+- **The server speaks to the device, never a till.** The keys of a business do not belong on the phones of its helpers, and one device serves all tills. So a list kept on one
+  device only has no TSE.
+- **fiskaly SIGN DE** first: certified, in the cloud, with a description everybody can read. Another maker would be another class beside `FiskalyClient`.
+- **A business per account, a switch per list.** What is recorded (`FiscalRecord`) is written in the transaction of the sale and signed after it; the number of a receipt counts per
+  till without a gap. What was not signed stays so, with the reason.
+- **Live devices only when somebody says so** (`TapSale:Tse:Live`): they cost money, cannot be deleted, and their receipts count.
 
 ## Connections of an app (desktop and iOS)
 

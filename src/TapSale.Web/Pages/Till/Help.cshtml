@@ -7,7 +7,7 @@
     ViewData["Width"] = "narrow";
     var parts = new (string Key, string Icon, int Points)[] { ("Start", "play", 3), ("Sell", "tapsale", 5), ("Offline", "globe", 4), ("Shift", "clock", 2), ("Cancel", "undo", 1) };
 }
-<div class="mat-alert mat-alert--warning" role="note">@Ui.Icon("info")<div class="mat-alert__body"><strong>@L["Help.Tse.Title"]</strong><p>@L["Help.Tse.Text"]</p></div></div>
+<div class="mat-alert mat-alert--warning" role="note">@Ui.Icon("info")<div class="mat-alert__body"><strong>@L["Help.Tse.Title"]</strong><p>@L[Model.IsLive ? "Help.Tse.Live" : "Help.Tse.Text"]</p><p><a asp-page="/Till/Fiscal">@L["Fiscal.Title"]</a></p></div></div>
 @foreach (var (key, icon, points) in parts)
 {
     <section class="mat-card">

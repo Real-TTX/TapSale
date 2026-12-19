@@ -1,6 +1,6 @@
 # TapSale
 
-> TapSale is a self-hosted till for clubs and events: tap the products, enter the cash, see the change. It runs in the browser (Progressive Web App), sells without a network, and is an open cash drawer with a tally, not a certified electronic recording system (TSE, § 146a AO).
+> TapSale is a self-hosted till for clubs and events: tap the products, enter the cash, see the change. It runs in the browser (Progressive Web App) and sells without a network. It has no certified technical security device (TSE) of its own; a sale list can be connected to the cloud TSE of fiskaly, so far only to test devices. In Germany, whoever has to record their takings for tax may not use it for cash sales without one (§ 146a AO).
 
 Everything except the start page needs an account. The interface is available in English and German.
 

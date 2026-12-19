@@ -78,6 +78,9 @@ public sealed record OrderInput
 /// <summary>The body of <c>POST sales</c>.</summary>
 public sealed record SalesInput
 {
+    /// <summary>The clock of the till when it sent them: how long ago a sale was made shows also when that clock is wrong.</summary>
+    public DateTimeOffset? SentAt { get; set; }
+
     public List<SaleInput> Sales { get; set; } = [];
 }
 
@@ -98,6 +101,9 @@ public sealed record SaleResult
 
     /// <summary>The same in a sentence, in the language of the person.</summary>
     public string? Message { get; set; }
+
+    /// <summary>What the security device said to the sale, at a list with one.</summary>
+    public FiscalStamp? Fiscal { get; set; }
 }
 
 /// <summary>The body of <c>POST sales/{id}/cancel</c>: the id is that of the cancellation.</summary>
@@ -106,6 +112,11 @@ public sealed record CancelInput
     public Guid Id { get; set; }
 
     public DateTimeOffset? CancelledAt { get; set; }
+
+    public Guid? TillId { get; set; }
+
+    /// <summary>The clock of the till when it sends this (<see cref="SalesInput.SentAt"/>).</summary>
+    public DateTimeOffset? SentAt { get; set; }
 }
 
 /// <summary>The body of <c>PUT shifts/{id}</c>.</summary>
@@ -116,6 +127,11 @@ public sealed record ShiftInput
     public long OpeningCents { get; set; }
 
     public DateTimeOffset? OpenedAt { get; set; }
+
+    public Guid? TillId { get; set; }
+
+    /// <summary>The clock of the till when it sends this (<see cref="SalesInput.SentAt"/>).</summary>
+    public DateTimeOffset? SentAt { get; set; }
 }
 
 /// <summary>The body of <c>POST shifts/{id}/close</c>.</summary>
@@ -126,6 +142,11 @@ public sealed record ShiftCloseInput
     public string? Name { get; set; }
 
     public DateTimeOffset? ClosedAt { get; set; }
+
+    public Guid? TillId { get; set; }
+
+    /// <summary>The clock of the till when it sends this (<see cref="SalesInput.SentAt"/>).</summary>
+    public DateTimeOffset? SentAt { get; set; }
 }
 
 /// <summary><c>GET lists/{id}/feed</c>.</summary>

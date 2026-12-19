@@ -45,7 +45,7 @@ public static class AppsApi
             TimeZone = me.Required.TimeZone,
             Server = host.ServerKind,
             Version = host.Version,
-            Features = ["share", "images", "wait", "currency", "tax", "barcode", "receipt"],
+            Features = ["share", "images", "wait", "currency", "tax", "barcode", "receipt", "tse"],
         }));
 
         // ---- lists -------------------------------------------------------------------------------------------------------------------------------------------
@@ -100,6 +100,10 @@ public static class AppsApi
         // ---- sales and shifts --------------------------------------------------------------------------------------------------------------------------------
         my.MapPost("sales", (HttpContext http, CurrentPerson me, SaleService sales, CancellationToken ct)
             => ApiResults.WithAsync<SalesInput>(http, body => TakeAsync(me.Required, body, sales, ct)));
+        my.MapPost("tse/{id:guid}/start", (Guid id, HttpContext http, CurrentPerson me, Fiscal.FiscalService fiscal, CancellationToken ct)
+            => ApiResults.WithAsync<FiscalStartInput>(http, async body => ApiResults.Of(await fiscal.StartAsync(me.Required, id, body, ct))));
+        my.MapPost("tse/{id:guid}/abort", (Guid id, HttpContext http, CurrentPerson me, Fiscal.FiscalService fiscal, CancellationToken ct)
+            => ApiResults.WithAsync<FiscalAbortInput>(http, async body => ApiResults.Of(await fiscal.AbortAsync(me.Required, id, body, ct))));
         my.MapPost("sales/{id:guid}/cancel", (Guid id, HttpContext http, CurrentPerson me, SaleService sales, CancellationToken ct)
             => ApiResults.WithAsync<CancelInput>(http, async body => ApiResults.Of(await sales.CancelAsync(me.Required, id, body, ct), created: true)));
         my.MapPut("shifts/{id:guid}", (Guid id, HttpContext http, CurrentPerson me, SaleService sales, CancellationToken ct)
@@ -128,7 +132,7 @@ public static class AppsApi
     internal static async Task<IResult> TakeAsync(SaleActor me, SalesInput body, SaleService sales, CancellationToken ct)
         => body.Sales is not { } batch || batch.Count > Limits.SalesPerBatch
             ? ApiResults.BadBody(Text.T("Api.TooManySales", Limits.SalesPerBatch))
-            : ApiResults.Ok(await sales.TakeAsync(me, batch, ct));
+            : ApiResults.Ok(await sales.TakeAsync(me, batch, body.SentAt, ct));
 
     /// <summary>The bytes of a picture; what is larger than one may be is not read to its end.</summary>
     internal static async Task<(ReadOnlyMemory<byte> Bytes, bool TooLarge)> ReadPictureAsync(HttpContext http, CancellationToken ct)

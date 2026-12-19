@@ -54,6 +54,12 @@ public sealed class PeopleService(TapSaleDb db, PictureStore pictures, LiveSigna
             .Union(db.Members.Where(m => own.Contains(m.ListId) || others.Contains(m.ListId)).Select(m => m.PersonId)).ToListAsync(ct);
         var files = await db.Pictures.Where(p => own.Contains(p.ListId)).Select(p => p.Id).ToListAsync(ct);
         await db.Lists.Where(l => l.OwnerId == personId).ExecuteDeleteAsync(ct);
+
+        // the records for the tax office: their own go with their account (the page about the security device says to export them first), in those of others their name goes
+        await db.FiscalRecords.Where(r => r.Till!.Device!.OwnerId == personId).ExecuteDeleteAsync(ct);
+        await db.Businesses.Where(b => b.OwnerId == personId).ExecuteDeleteAsync(ct);
+        var seller = Mapping.IdOf(personId);
+        await db.FiscalRecords.Where(r => r.SellerId == seller).ExecuteUpdateAsync(r => r.SetProperty(x => x.SellerId, string.Empty).SetProperty(x => x.SellerName, string.Empty), ct);
         await db.Members.Where(m => m.PersonId == personId).ExecuteDeleteAsync(ct);
 
         if (await db.Sales.AnyAsync(s => s.SellerId == personId, ct) || await db.Shifts.AnyAsync(s => s.SellerId == personId, ct))
@@ -112,8 +118,11 @@ public sealed class PeopleService(TapSaleDb db, PictureStore pictures, LiveSigna
         var sales = await db.Sales.AsNoTracking().Where(s => s.SellerId == personId || s.List!.OwnerId == personId).Include(s => s.Lines).Include(s => s.Seller).AsSplitQuery()
             .OrderBy(s => s.SoldAt).ToListAsync(ct);
         var shifts = await db.Shifts.AsNoTracking().Where(s => s.SellerId == personId || s.List!.OwnerId == personId).Include(s => s.Seller).OrderBy(s => s.OpenedAt).ToListAsync(ct);
+        var business = await db.Businesses.AsNoTracking().FirstOrDefaultAsync(b => b.OwnerId == personId, ct);
         return new
         {
+            // the records for the tax office are a file of their own: the page about the security device exports them
+            Business = business is null ? null : new { business.Name, business.Street, business.PostalCode, business.City, business.TaxNumber, business.VatId, business.ExemptNote },
             Lists = lists.Select(l => new
             {
                 l.Id, l.Name, l.Currency, l.ReceiptHeader, l.ReceiptFooter, l.CategoryDisplayMode, l.IsActive, l.CreateDate,
@@ -137,7 +146,8 @@ public sealed class PeopleService(TapSaleDb db, PictureStore pictures, LiveSigna
                    + await db.Categories.LongCountAsync(c => ids.Contains(c.ListId), ct)
                    + await db.Products.LongCountAsync(p => ids.Contains(p.ListId), ct)
                    + await db.Shifts.LongCountAsync(s => ids.Contains(s.ListId), ct)
-                   + await db.Sales.LongCountAsync(s => ids.Contains(s.ListId), ct);
+                   + await db.Sales.LongCountAsync(s => ids.Contains(s.ListId), ct)
+                   + await db.FiscalRecords.LongCountAsync(r => personId == null || r.Till!.Device!.OwnerId == personId, ct);
         var bytes = await db.Pictures.Where(p => ids.Contains(p.ListId)).SumAsync(p => (long?)p.Size, ct) ?? 0;
         var changed = await lists.MaxAsync(l => (DateTime?)l.UpdateDate, ct);
         var sold = await db.Sales.Where(s => ids.Contains(s.ListId)).MaxAsync(s => (DateTime?)s.RecordedAt, ct);

@@ -43,6 +43,7 @@ public static class Mapping
     {
         Id = s.Id, ListId = s.ListId, ShiftId = s.ShiftId, Kind = s.Kind, OriginalId = s.OriginalId, Seller = NameRecord(s.Seller, s.SellerId), Device = s.Device,
         SoldAt = Moment(s.SoldAt), RecordedAt = Moment(s.RecordedAt), TotalCents = s.TotalCents, TenderedCents = s.TenderedCents, ChangeCents = s.ChangeCents, Revision = s.Revision,
+        Fiscal = s.Stamp is null ? null : System.Text.Json.JsonSerializer.Deserialize<FiscalStamp>(s.Stamp, RecordFormat.Options),
         Lines = [.. s.Lines.OrderBy(l => l.Position).Select(l => new SaleLine
         {
             ProductId = l.ProductId, VersionId = l.VersionId, Name = l.Name, Kind = l.Kind, PriceCents = l.PriceCents, TaxRate = l.TaxRate, Quantity = l.Quantity, TotalCents = l.TotalCents,

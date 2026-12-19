@@ -1,0 +1,53 @@
+{
+  "about": "QR codes of TapSale (TapSale.Domain QrCode): the version, the modules of a side and the SHA-256 of the rows ('#' dark, '.' light, a line feed between). Written by TapSale's tests; js/qr.js must give the same.",
+  "cases": [
+    {
+      "text": "A",
+      "version": 1,
+      "size": 21,
+      "rows": "4d56e8efba1796211cd4be2256c06cfa70d6d94812f8c087da9d10f68994d9cd"
+    },
+    {
+      "text": "TapSale",
+      "version": 1,
+      "size": 21,
+      "rows": "11a3c11fd3e97f5b5ecf43ae34a1da796590a669607abaafb802748c6d7e22c6"
+    },
+    {
+      "text": "https://tapsale.rltx.de/Straße?x=1",
+      "version": 3,
+      "size": 29,
+      "rows": "a6b0676f87a91673d5d323150f5873bc3d2d63e1c97b0a3e3df873d8b9842129"
+    },
+    {
+      "text": "777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777",
+      "version": 7,
+      "size": 45,
+      "rows": "d044a328803a3703f50dc9c1a4413c3c2e57a209ccfdb80ad9cff1c278adbe76"
+    },
+    {
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "version": 10,
+      "size": 57,
+      "rows": "5b61c982b56d25234b982f4f8af846b0eceec99e4b8110731fd50415460174a5"
+    },
+    {
+      "text": "€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€€",
+      "version": 12,
+      "size": 65,
+      "rows": "26639058c3e1755a9acc40fbd40ccca33ce6a64dc5f12b1404dbaced0dfdde5d"
+    },
+    {
+      "text": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+      "version": 26,
+      "size": 121,
+      "rows": "4a8e305d5743a7de1e9d955c66d9e29321080ba2b7d352816eed8541cfd066d8"
+    },
+    {
+      "text": "V0;AMA-2642;Kassenbeleg-V1;Beleg^4.05_3.00_0.00_0.00_0.00^7.05:Bar;13;44131;2019-11-22T11:29:48.000Z;2019-11-22T11:29:49.000Z;ecdsa-plain-SHA384;unixTime;K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bY5Jv7C2P4nuEaHwlVarbiJs3bYlgQmIXQDZnf+8FhfBm;BBXNYQErM4d9sk9Iy+0T6A4sdTocijml5X78Gq/At2uXTcs/3bZNNpyuHd+dpmY59yLh0xZcr9osHhkDAxsQumgjmtb3d9GIVnTaPCslEki84P1iHPiHKHfcszeQajPk3A==",
+      "version": 16,
+      "size": 81,
+      "rows": "1cb877349f07b4c92d8099bc9253b9a0df40169bb894b00ca52da5dcb0f7b3dd"
+    }
+  ]
+}

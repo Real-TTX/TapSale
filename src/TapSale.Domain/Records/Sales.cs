@@ -54,6 +54,9 @@ public sealed record Sale
 
     public List<SaleLine> Lines { get; set; } = [];
 
+    /// <summary>What the security device (TSE) of the list said; null: the list had none.</summary>
+    public FiscalStamp? Fiscal { get; set; }
+
     public long Revision { get; set; }
 }
 
@@ -95,6 +98,15 @@ public sealed record SaleInput
     public long TotalCents { get; set; }
 
     public long? TenderedCents { get; set; }
+
+    /// <summary>The till (<see cref="FiscalStartInput.TillId"/>), at a list with a security device.</summary>
+    public Guid? TillId { get; set; }
+
+    /// <summary>When the order was begun.</summary>
+    public DateTimeOffset? StartedAt { get; set; }
+
+    /// <summary>The till waited for the signature and went on without: the customer has a receipt that says so, and the sale is not signed any more.</summary>
+    public string? TseError { get; set; }
 
     public List<SaleLineInput> Lines { get; set; } = [];
 }

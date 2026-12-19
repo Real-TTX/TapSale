@@ -31,7 +31,8 @@
   const asked = new URLSearchParams(location.search);
   let listId = asked.get('list') ?? keep.get(`tapsale-list-${person}`);
   let cart = {}, given = 0, inputDigits = '', activeCategory = 'all';
-  let saleId = null, writing = false;
+  let saleId = null, writing = false, finish = null;
+  let order = null;              // at a list with a security device (TSE): the order that was begun there, { id, startedAt }
 
   const currentList = () => data.lists.find(l => l.id === listId) ?? { id: '', name: '', products: [], categories: [], role: 'seller' };
   /* every amount of the till is in the currency of its list */
@@ -51,11 +52,14 @@
 
   const cartKey = () => `tapsale-cart-${person}-${listId}`;
   const storeCart = () => keep.set(cartKey(), JSON.stringify(cart));
-  const loadCart = () => { try { cart = JSON.parse(keep.get(cartKey()) ?? '{}') ?? {}; } catch { cart = {}; } };
+  const orderKey = () => `tapsale-order-${person}-${listId}`;
+  const read = (key, otherwise) => { try { return JSON.parse(keep.get(key)) ?? otherwise; } catch { return otherwise; } };
+  const loadCart = () => { cart = read(cartKey(), {}); order = read(orderKey(), null); };
   const loadCategory = () => { activeCategory = keep.get(`tapsale-category-${person}-${listId}`) ?? 'all'; };
 
   /* What is no longer sold leaves the order, and the person is told: else it could not be paid any more. */
   function tidyCart() {
+    const before = linesOf();
     const there = new Set(products().map(p => p.id));
     const names = new Map(currentList().products.map(p => [p.id, p.name]));
     const gone = Object.keys(cart).filter(id => !there.has(id));
@@ -63,13 +67,88 @@
     const told = gone.filter(id => cart[id] > 0).map(id => names.get(id) ?? t('Js.Till.AProduct'));
     for (const id of gone) delete cart[id];
     storeCart();
+    followOrder(before);
     if (told.length) window.MatUi.toast(t('Js.Till.Gone', told.join(', ')), { tone: 'warning' });
   }
 
   const setQuantity = (id, quantity) => {
+    const before = linesOf();
     if (quantity <= 0) delete cart[id]; else cart[id] = Math.min(999, quantity);
-    storeCart(); render();
+    storeCart(); followOrder(before); render();
   };
+
+  // ---- a list with a security device (TSE, docs/APP-API.md "Security device") ------------------------------------------------------------------------------
+
+  const PATIENCE = 6000;         // how long a customer waits for the signature (TapSale.Domain FiscalRules.Patience)
+  const ALONE = 'Keine Verbindung zum Server'; // why a receipt has none: it goes to the tax office as it is
+  const fiscal = () => currentList().fiscal ?? null;
+  const linesOf = () => orderProducts().map(p => ({ productId: p.id, versionId: p.versionId, quantity: cart[p.id] }));
+  const storeOrder = next => { order = next; keep.set(orderKey(), JSON.stringify(next)); };
+  const abortsKey = `tapsale-aborts-${person}`;
+  const stamps = new Map();      // sales somebody waits for the signature of
+  let isOut = false;
+
+  /* The device hears of an order with its first product, and of one that was given up: before is what stood in it. The server does the rest; nothing here waits for it. */
+  function followOrder(before) {
+    if (!fiscal()) { if (order) storeOrder(null); return; }
+    const count = itemCount();
+    if (count && !order) {
+      storeOrder({ id: window.TapSale.id(), startedAt: new Date().toISOString() });
+      const { id, startedAt } = order;
+      post(`tse/${id}/start`, { listId, tillId: window.TapSale.till(), startedAt }).then(answer => {
+        const stamp = answer.body?.fiscal;
+        if (stamp?.till) keep.set(`tapsale-serial-${listId}`, stamp.till);
+        if (stamp) tellOutage(!stamp.transaction);
+      });
+    } else if (!count && order) {
+      keep.set(abortsKey, JSON.stringify([...read(abortsKey, []).slice(-199), { id: order.id, body: { listId, tillId: window.TapSale.till(), startedAt: order.startedAt, endedAt: new Date().toISOString(), lines: before } }]));
+      storeOrder(null);
+      sync();
+    }
+  }
+
+  function tellOutage(now) {
+    if (now === isOut) return;
+    isOut = now;
+    window.MatUi.toast(t(now ? 'Js.Tse.Out' : 'Js.Tse.Back'), { tone: now ? 'warning' : 'info' });
+  }
+
+  /* Orders that were given up, one after the other. Returns why it stopped, as the outbox does. */
+  async function sendAborts() {
+    for (let next; (next = read(abortsKey, [])[0]);) {
+      const { status, body } = await post(`tse/${next.id}/abort`, { ...next.body, sentAt: new Date().toISOString() });
+      if (status === 401) return 'signedOut';
+      if (status !== 200 && (!status || status >= 500 || [408, 429].includes(status) || !body?.error)) return 'network';
+      keep.set(abortsKey, JSON.stringify(read(abortsKey, []).filter(a => a.id !== next.id)));
+    }
+    return null;
+  }
+
+  /* another tab of the till may be the one that sends */
+  const channel = 'BroadcastChannel' in window ? new BroadcastChannel('tapsale-stamps') : null;
+  const heard = result => { stamps.get(result.id)?.(result.fiscal ?? null); channel?.postMessage({ id: result.id, fiscal: result.fiscal ?? null }); };
+  channel?.addEventListener('message', event => stamps.get(event.data?.id)?.(event.data.fiscal));
+
+  /* The stamp for the receipt of a sale that is in the outbox already: what the device said – or that it was not reached, and then the sale says so too. */
+  async function signed(id, list) {
+    let stamp = null;
+    if (navigator.onLine !== false) {
+      stamp = await new Promise(resolve => {
+        stamps.set(id, resolve);
+        setTimeout(() => resolve(null), PATIENCE);
+        sync().then(stopped => { if (stopped) resolve(null); });
+      });
+      stamps.delete(id);
+    }
+    if (stamp) {
+      if (stamp.till) keep.set(`tapsale-serial-${list.id}`, stamp.till);
+      tellOutage(Boolean(stamp.error));
+      return stamp;
+    }
+    await outbox.change(id, sale => ({ ...sale, tseError: ALONE })).catch(error => console.error(error));
+    tellOutage(true);
+    return { till: keep.get(`tapsale-serial-${list.id}`) ?? '', error: ALONE, isTest: list.fiscal.isTest };
+  }
 
   // ---- drawing -----------------------------------------------------------------------------------------------------------------------------------------
 
@@ -247,6 +326,7 @@
   function renderHead() {
     const list = currentList(), manages = list.role !== 'seller';
     renderNotes();
+    showAlways();
     $('saleListName').textContent = list.id ? list.name : t('Js.Till.NoList');
     listOpen.disabled = !data.lists.length;
     $('tillEmpty').hidden = data.lists.length > 0;
@@ -275,7 +355,7 @@
   function chooseList(id) {
     listId = data.lists.some(l => l.id === id) ? id : data.lists[0]?.id ?? '';
     keep.set(`tapsale-list-${person}`, listId);
-    loadCart(); loadCategory(); tidyCart(); renderHead(); render();
+    loadCart(); loadCategory(); tidyCart(); followOrder([]); renderHead(); render();
   }
 
   /* a new state of the lists: at once, or when the payment that is open is over – nothing changes under the hands of somebody who counts coins */
@@ -290,7 +370,8 @@
 
   document.querySelectorAll('[data-reset-cart]').forEach(b => b.addEventListener('click', async () => {
     if (itemCount() === 0 || !await window.MatUi.confirm(t('Js.Till.ResetConfirm'), { danger: true, ok: t('Js.Till.Reset') })) return;
-    cart = {}; storeCart(); render();
+    const before = linesOf();
+    cart = {}; storeCart(); followOrder(before); render();
   }));
 
   const showView = view => document.querySelectorAll('[data-view]').forEach(b => {
@@ -380,8 +461,8 @@
   }
 
   payBar.onclick = () => {
-    // the id belongs to this payment: however often "complete" is tapped, it is one sale
-    saleId = window.TapSale.id();
+    // the id belongs to this payment: however often "complete" is tapped, it is one sale. The device knows the order by it since its first product.
+    saleId = order?.id ?? window.TapSale.id();
     given = 0; inputDigits = '';
     updatePayment(); dialog.showModal();
     requestAnimationFrame(updatePaymentReceiptLayout);
@@ -389,12 +470,15 @@
   paymentReceiptToggle.onclick = () => setPaymentReceiptOverlay(true);
   $('paymentReceiptClose').onclick = $('paymentReceiptBack').onclick = () => setPaymentReceiptOverlay(false);
   dialog.addEventListener('cancel', event => {
+    if (writing) { event.preventDefault(); return; }
     if (paymentReceiptOverlay.hidden) return;
     event.preventDefault();
     setPaymentReceiptOverlay(false);
   });
+  dialog.addEventListener('submit', event => { if (writing) event.preventDefault(); });
   dialog.addEventListener('close', () => {
     setPaymentReceiptOverlay(false);
+    finish?.();
     if (waiting) take(waiting);
   });
   addEventListener('resize', () => { if (dialog.open) updatePaymentReceiptLayout(); });
@@ -412,6 +496,7 @@
       b.setAttribute('aria-label', labels[i]);
       b.dataset.cash = note * unit;
       b.onclick = () => {
+        if (writing) return;
         given = Math.min(MAX_GIVEN, given + note * unit);
         inputDigits = String(given);
         updatePayment();
@@ -419,7 +504,7 @@
       return b;
     }));
   }
-  $('clearGiven').onclick = () => { given = 0; inputDigits = ''; updatePayment(); };
+  $('clearGiven').onclick = () => { if (writing) return; given = 0; inputDigits = ''; updatePayment(); };
   givenInput.addEventListener('input', () => {
     if (givenInput.readOnly) return;
     // an amount that is none (yet) pays nothing: it is never guessed
@@ -430,6 +515,7 @@
   givenInput.addEventListener('focus', () => { if (!givenInput.readOnly) givenInput.select(); });
   givenInput.addEventListener('blur', () => { givenInput.value = money(given); });
   const applyKey = key => {
+    if (writing) return;
     if (key === 'C') inputDigits = '';
     else if (key === '⌫') inputDigits = inputDigits.slice(0, -1);
     else if (/^[0-9]$/.test(key) && inputDigits.length < 8) inputDigits += key;
@@ -452,16 +538,17 @@
     if (writing || complete.disabled) return;
     writing = true;
     complete.disabled = true;
-    const due = total(), order = orderProducts();
+    const due = total(), items = orderProducts(), list = currentList();
     const sale = {
       id: saleId, listId, shiftId: shift()?.id, soldAt: new Date().toISOString(), totalCents: due, tenderedCents: due > 0 ? given : undefined,
-      lines: order.map(p => ({ productId: p.id, versionId: p.versionId, quantity: cart[p.id] })),
+      lines: linesOf(),
     };
-    showReceipt({
+    if (list.fiscal) Object.assign(sale, { tillId: window.TapSale.till(), startedAt: order?.startedAt ?? sale.soldAt });
+    const receipt = {
       ...sale, seller: { name: data.till?.seller ?? '' }, device: data.till?.device ?? '', changeCents: due > 0 ? given - due : undefined,
-      lines: order.map(p => ({ name: p.name, priceCents: p.priceCents, taxRate: p.taxRate, quantity: cart[p.id], totalCents: signedPrice(p) * cart[p.id] })),
-    }, currentList(), currency());
-    const show = { list: currentList().name, currency: currency(), lines: order.map(p => ({ name: p.name, quantity: cart[p.id], totalCents: signedPrice(p) * cart[p.id] })) };
+      lines: items.map(p => ({ name: p.name, priceCents: p.priceCents, taxRate: p.taxRate, quantity: cart[p.id], totalCents: signedPrice(p) * cart[p.id] })),
+    };
+    const money = currency(), show = { list: list.name, currency: money, lines: items.map(p => ({ name: p.name, quantity: cart[p.id], totalCents: signedPrice(p) * cart[p.id] })) };
     try {
       await outbox.add(person, sale, show);
     } catch (error) {
@@ -472,9 +559,21 @@
       window.MatUi.alert(t('Js.Till.CannotKeep'));
       return;
     }
-    cart = {}; storeCart();
+    // sold: what is kept of the order goes at once, what is shown when the payment is over
+    const cartOf = cartKey(), orderOf = orderKey();
+    keep.set(cartOf, '{}'); keep.set(orderOf, 'null');
+    finish = () => { finish = null; cart = {}; order = null; };
+    if (list.fiscal) {
+      // the receipt carries the signature: the change stands there meanwhile, and the till goes on without it when it does not come
+      const label = complete.firstElementChild, text = label.textContent;
+      label.textContent = t('Js.Tse.Signing');
+      receipt.fiscal = await signed(sale.id, list);
+      label.textContent = text;
+    }
+    showReceipt(receipt, list, money);
     writing = false;
-    dialog.close();
+    if (saleId === sale.id) dialog.close();
+    finish?.();
     render();
     sync();
     $('lastReceipt').hidden = false;
@@ -484,7 +583,8 @@
   // ---- the receipt of the last sale: drawn here, so it is there without a network too ----------------------------------------------------------------------
 
   const always = $('receiptAlways');
-  always.checked = keep.get('tapsaleReceiptAlways') === 'on';
+  /* whoever sells with a security device has to hand out a receipt: there it opens by itself until somebody says otherwise */
+  function showAlways() { const wanted = keep.get('tapsaleReceiptAlways'); always.checked = wanted ? wanted === 'on' : Boolean(fiscal()); }
   always.onchange = () => keep.set('tapsaleReceiptAlways', always.checked ? 'on' : 'off');
   const showReceipt = (sale, list, money) => receipts.draw($('receiptPaper'), receipts.rows(sale, list, money, data.till?.timeZone, language));
   $('lastReceipt').onclick = () => receiptDialog.showModal();
@@ -576,14 +676,14 @@
     const work = async () => {
       await showState();
       if (navigator.onLine === false) return 'network';
-      return outbox.send(person, post);
+      return await outbox.send(person, post, heard) ?? sendAborts();
     };
     running = (navigator.locks ? navigator.locks.request('tapsale-sync', work) : work()).catch(error => { console.error(error); return 'network'; }).then(async stopped => {
       running = null;
       signedOut = stopped === 'signedOut';
       await showState(stopped);
       if (again) { again = false; return sync(); }
-      if (stopped === 'network' && (await outbox.pending(person).catch(() => [])).length) {
+      if (stopped === 'network' && (read(abortsKey, []).length || (await outbox.pending(person).catch(() => [])).length)) {
         retry = Math.min(retry ? retry * 2 : 5, 120);
         retryTimer = setTimeout(sync, retry * 1000);
       } else retry = 0;

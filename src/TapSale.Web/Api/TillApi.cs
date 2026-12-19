@@ -50,6 +50,11 @@ public static class TillApi
         my.MapPost("sales", (HttpContext http, CurrentPerson me, SaleService sales, IAntiforgery antiforgery, CancellationToken ct)
             => GuardedAsync(http, antiforgery, () => ApiResults.WithAsync<SalesInput>(http, body => AppsApi.TakeAsync(me.Required, body, sales, ct))));
 
+        my.MapPost("tse/{id:guid}/start", (Guid id, HttpContext http, CurrentPerson me, Fiscal.FiscalService fiscal, IAntiforgery antiforgery, CancellationToken ct)
+            => GuardedAsync(http, antiforgery, () => ApiResults.WithAsync<FiscalStartInput>(http, async body => ApiResults.Of(await fiscal.StartAsync(me.Required, id, body, ct)))));
+        my.MapPost("tse/{id:guid}/abort", (Guid id, HttpContext http, CurrentPerson me, Fiscal.FiscalService fiscal, IAntiforgery antiforgery, CancellationToken ct)
+            => GuardedAsync(http, antiforgery, () => ApiResults.WithAsync<FiscalAbortInput>(http, async body => ApiResults.Of(await fiscal.AbortAsync(me.Required, id, body, ct)))));
+
         my.MapPost("legacy-sales", (HttpContext http, CurrentPerson me, SaleService sales, IAntiforgery antiforgery, CancellationToken ct) => GuardedAsync(http, antiforgery, async () =>
         {
             LegacySales? body;

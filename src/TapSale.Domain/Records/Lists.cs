@@ -42,6 +42,9 @@ public sealed record SaleList
     /// <summary>What stands at the bottom of a receipt ("Thank you!"); null and sent like <see cref="ReceiptHeader"/>.</summary>
     public string? ReceiptFooter { get; set; }
 
+    /// <summary>Who sells, when a certified security device (TSE) protects the sales of the list; null: none does.</summary>
+    public FiscalSeller? Fiscal { get; set; }
+
     public List<Category> Categories { get; set; } = [];
 
     public List<Product> Products { get; set; } = [];

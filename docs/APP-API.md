@@ -81,11 +81,36 @@ Three things a product or list may have; each has its own word in `features` (`t
   The last row says that it is no fiscal receipt, and it stays.
 - A server without one of the words ignores the field: a client hides it there ("the server needs an update") and does not move a list there that uses it.
 
+## Security device
+
+A list of a server that has the word `"tse"` in `me.features` can belong to a business with a certified technical security device (TSE, § 146a AO). Only its owner sets that up,
+in the browser (`/Tse`); a client never asks for a key. The server speaks to the device; the keys never reach a till.
+
+- **`List.fiscal`** (`FiscalSeller`: `name, street, postalCode, city, taxNumber?, vatId?, exemptNote?, isTest`) is there when the sales of the list go through a device. Its
+  absence means that they do not. Such a list is in euros, its products have 19 %, 7 % or no rate (422 `taxRate` otherwise), its currency is fixed. It is not moved or copied to
+  another connection: the records of the tax office stay where they are.
+- **`tillId`** is a GUID the app makes once at its installation (the browser: once): the till. The server gives it its serial number. It goes with `SaleInput`, `CancelInput`,
+  `ShiftInput`, `ShiftCloseInput`. Without one the server takes the name of the device.
+- **An order begins with its first product** (the basket was empty): the client makes the id of the later sale, keeps it and the moment with the basket, and calls
+  `tse/{id}/start`. It does not wait for the answer and does not repeat it. An order that is emptied again is told with `tse/{id}/abort` and the lines that stood in it: that call
+  waits in the outbox until it got through, with `sentAt` = the clock of the device when it is sent. The next product begins another order.
+- **The sale** has that id, `startedAt`, `tillId`, and is written to the disk first, as always. Then the till sends it at once and waits for the answer, at most
+  `FiscalRules.Patience` (6 s): `results[].fiscal` is the `FiscalStamp` for the receipt (`till, number, device, transaction, counter, start, end, signature, code, error?, isTest`).
+  Without a network it does not wait.
+- **No answer**: the till goes on. The receipt gets a stamp with `error: "Keine Verbindung zum Server"` and the serial number the till had last, and the sale in the outbox gets
+  the same text as `tseError`. **Nothing is ever signed afterwards**: a sale with `tseError`, or one that is older than `FiscalRules.Late` (2 min: `sentAt` of the batch less
+  `soldAt`), is recorded with its reason. A duplicate answers the stamp it got the first time.
+- `Sale.fiscal` in the feed is the same stamp. A sale without one was sold without a device.
+- **The receipt** is given out (§ 146a (2) AO): after a sale at such a list it opens by itself unless the person chose otherwise. `Receipt.Rows` has all of § 6 KassenSichV; the row
+  of the kind `code` is a QR code (`QrCode`, at least 3 cm wide, four light modules around).
+- Cancellations, the change at the beginning and the count at the end of a shift are signed by the server; a client only sends its `tillId`, and `sentAt` when the call waited
+  in its outbox.
+
 ## Calls
 
 | Call | Answer |
 |---|---|
-| `GET me` | `{ id, name, email, language, timeZone, server: "tapsale" \| "matcloud", version, limits: { salesPerBatch: 100, imageBytes: 5242880 }, features: ["share", "images", "wait", "currency", "tax", "barcode", "receipt"] }` |
+| `GET me` | `{ id, name, email, language, timeZone, server: "tapsale" \| "matcloud", version, limits: { salesPerBatch: 100, imageBytes: 5242880 }, features: ["share", "images", "wait", "currency", "tax", "barcode", "receipt", "tse"] }` |
 | `GET lists` | `{ state, lists: [ List ] }`, everything the person sees, archived too, with `ETag: "<state>"`; `If-None-Match` → 304 |
 | `GET wait?state=<state>&timeout=25` | a long poll, ≤ 30 s: `{ state }` as soon as it is another one (a list, a sale, a shift, a share), else the same one |
 | `PUT lists/{id}` `{ name, currency?, categoryDisplayMode?, isActive?, receiptHeader?, receiptFooter? }` | made (201, the caller is the owner) or changed (200, owner or manager) → `List`; 409 `currency_fixed` ("Currency") |
@@ -97,6 +122,7 @@ Three things a product or list may have; each has its own word in `features` (`t
 | `GET images/{imageId}` | the bytes, only for people who see the list; `Cache-Control: private, immutable` |
 | `POST sales` `{ sales: [ SaleInput ] }` (≤ 100) | **always 200** for a readable body: `{ results: [ { id, state: "accepted" \| "duplicate" \| "refused", error?, message? } ] }` in the order sent, each sale on its own |
 | `POST sales/{id}/cancel` `{ id, cancelledAt }` (`id` = of the cancellation) | owner, manager → 201 `Sale`; the same `id` again → 200; 409 `already_cancelled` |
+| `POST tse/{id}/start` `{ listId, tillId, startedAt }` · `POST tse/{id}/abort` `{ listId, tillId, startedAt, endedAt, sentAt, lines }` | at a list with a security device ("Security device"): an order is begun, was given up → `{ id, fiscal }`; 409 `no_tse` |
 | `PUT shifts/{id}` `{ listId, openingCents, openedAt }` | opens one → 201 / 200; 409 `shift_open` while the person has another open one on that list |
 | `POST shifts/{id}/close` `{ countedCents, name?, closedAt }` | the person's own → `Shift`; again with the same values → 200 |
 | `GET lists/{id}/feed?after=<n>&limit=500` | `{ sales: [ Sale ], shifts: [ Shift ], next, hasMore }` by `revision`, oldest first, above `after` (0 = from the start) |
@@ -104,7 +130,8 @@ Three things a product or list may have; each has its own word in `features` (`t
 | `POST lists/{id}/members` `{ person, role: "manager" \| "seller" }` | owner; `person` = the sign-in name or e-mail, exact → 201 the member; 404 `person_unknown`, 409 `already_member` |
 | `PUT …/members/{personId}` `{ role }` · `DELETE …/members/{personId}` | owner → the member · 204. A member may delete themselves (leave) |
 
-`SaleInput`: `{ id, listId, shiftId?, soldAt, totalCents, tenderedCents?, lines: [ { productId, versionId, quantity } ] }`.
+`SaleInput`: `{ id, listId, shiftId?, soldAt, totalCents, tenderedCents?, lines: [ { productId, versionId, quantity } ], tillId?, startedAt?, tseError? }`; the batch may say
+`sentAt`, the clock of the device.
 
 - The server takes names, prices and kinds from the versions, computes every total itself, and refuses a sale whose `totalCents` differs (`total_mismatch`).
 - Refusals: `list_unknown`, `product_unknown`, `total_mismatch`, `insufficient_cash`, `shift_unknown`, `invalid` (no lines, quantity not 1…999, an empty id, `soldAt` more

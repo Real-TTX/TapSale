@@ -37,7 +37,7 @@ public sealed record SaleDetails(Sale Sale, string ListName, Currency Currency, 
 public sealed record NamedId(string Id, string Name);
 
 /// <summary>What was sold, for the pages: the history, one sale, the report, the CSV. Everything starts with what the person may see (<see cref="Visibility"/>).</summary>
-public sealed class HistoryService(TapSaleDb db)
+public sealed class HistoryService(TapSaleDb db, Fiscal.FiscalService fiscal)
 {
     public async Task<(List<HistoryRow> Rows, int Total)> SearchAsync(SaleActor me, HistoryFilter filter, int page, int pageSize, bool ascending = false, CancellationToken ct = default)
     {
@@ -65,7 +65,9 @@ public sealed class HistoryService(TapSaleDb db)
         var original = sale.OriginalId is { } o ? await db.SalesOf(me.PersonId).AsNoTracking().Include(s => s.Seller).Include(s => s.Lines).FirstOrDefaultAsync(s => s.Id == o, ct) : null;
         var manages = await db.Lists.Where(l => l.Id == sale.ListId).AnyAsync(Visibility.Manages(me.PersonId), ct);
         var record = Mapping.Record(sale);
-        var receipt = Receipt.Rows(record, new SaleList { Name = sale.List!.Name, Currency = sale.List.Currency, ReceiptHeader = sale.List.ReceiptHeader, ReceiptFooter = sale.List.ReceiptFooter },
+        // a sale of before the security device keeps the head it had
+        var seller = record.Fiscal is null ? null : (await fiscal.SellersAsync([sale.List!.OwnerId], ct)).GetValueOrDefault(sale.List.OwnerId);
+        var receipt = Receipt.Rows(record, new SaleList { Fiscal = seller, Name = sale.List!.Name, Currency = sale.List.Currency, ReceiptHeader = sale.List.ReceiptHeader, ReceiptFooter = sale.List.ReceiptFooter },
             Days.Zone(me.TimeZone), Languages.Current);
         return new SaleDetails(record, sale.List.Name, Currencies.Of(sale.List.Currency), receipt, sale.Shift is null ? null : Mapping.Record(sale.Shift), cancellation is null ? null : Mapping.Record(cancellation),
             original is null ? null : Mapping.Record(original), manages && sale.Kind == SaleKind.Sale && cancellation is null);

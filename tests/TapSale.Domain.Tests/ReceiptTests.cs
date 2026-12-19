@@ -14,6 +14,13 @@ public sealed class ReceiptTests
         Id = Sample.Id(701), Name = "Sommerfest", Currency = "EUR", ReceiptHeader = "TSV Musterstadt e. V.\nAm Sportplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890", ReceiptFooter = "Danke für deinen Besuch!",
     };
 
+    /// <summary>A list with a security device (TSE).</summary>
+    internal static readonly SaleList Shop = new()
+    {
+        Id = Sample.Id(703), Name = "Vereinsheim", Currency = "EUR", ReceiptHeader = "Musikverein Harmonie e. V.\nBar am Sportplatz", ReceiptFooter = "Bis bald!",
+        Fiscal = new FiscalSeller { Name = "Musikverein Harmonie e. V.", Street = "Am Festplatz 1", PostalCode = "12345", City = "Musterstadt", TaxNumber = "12/345/67890", ExemptNote = "Steuerfrei nach § 19 UStG" },
+    };
+
     internal static readonly SaleList Plain = new() { Id = Sample.Id(702), Name = "Flohmarkt der Grundschule am Rosengarten", Currency = "JPY" };
 
     private static SaleLine Line(string name, long price, int quantity, int? rate = null, ProductKind kind = ProductKind.Product) => new()
@@ -42,7 +49,24 @@ public sealed class ReceiptTests
         ["paid out"] = Make(5, Club, null, Line("Becher zurück", 200, 4, 1900, ProductKind.DepositReturn)),
     };
 
-    private static List<ReceiptRow> Rows(string sale, string language = "de") => Receipt.Rows(Sales[sale], Sales[sale].ListId == Club.Id ? Club : Plain, Days.Zone("Europe/Berlin"), language);
+    private static FiscalStamp Signed(string processData, bool isTest = false) => new()
+    {
+        Till = "TAPSALE-1A2B3C4D5E6F", Number = 42, Device = new string('a', 60) + "0123", Transaction = 13, Counter = 44131, Start = Sample.At("2026-06-20T22:04:10Z"), End = Sample.At("2026-06-20T22:05:01Z"),
+        Signature = "K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==", IsTest = isTest,
+        Code = FiscalRules.Code("TAPSALE-1A2B3C4D5E6F", processData, 13, 44131, Sample.At("2026-06-20T22:04:10Z"), Sample.At("2026-06-20T22:05:01Z"), "ecdsa-plain-SHA256", "unixTime",
+            "K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==", "BBXNYQErM4d9sk9Iy+0T6A4sdTocijml5X78Gq/At2uXTcs/3bZNNpyuHd+dpmY59yLh0xZcr9osHhkDAxsQumg="),
+    };
+
+    static ReceiptTests()
+    {
+        Sales["signed"] = Make(6, Shop, 2000, Line("Cola 0,5 l", 250, 2, 1900), Line("Bratwurst", 350, 1, 700)) with { Fiscal = Signed("Beleg^5.00_3.50_0.00_0.00_0.00^8.50:Bar") };
+        Sales["signed, free of tax, a test"] = Make(7, Shop, null, Line("Kaffee", 150, 2)) with { Fiscal = Signed("Beleg^0.00_0.00_0.00_0.00_3.00^3.00:Bar", isTest: true) };
+        Sales["device not reached"] = Make(8, Shop, 500, Line("Kaffee", 150, 2)) with { Fiscal = new FiscalStamp { Till = "TAPSALE-1A2B3C4D5E6F", Error = "Keine Verbindung zur TSE" } };
+    }
+
+    private static SaleList ListOf(Sale sale) => sale.ListId == Club.Id ? Club : sale.ListId == Shop.Id ? Shop : Plain;
+
+    private static List<ReceiptRow> Rows(string sale, string language = "de") => Receipt.Rows(Sales[sale], ListOf(Sales[sale]), Days.Zone("Europe/Berlin"), language);
 
     [Fact]
     public void It_says_who_what_when_and_the_tax_inside()
@@ -55,6 +79,36 @@ public sealed class ReceiptTests
         Assert.Contains(new ReceiptRow(ReceiptRowKind.Pair, "   19\u00a0% MwSt.", "1,44\u00a0€"), rows); // inside 9.00
         Assert.Contains(new ReceiptRow(ReceiptRowKind.Pair, "B Netto", "3,27\u00a0€"), rows);
         Assert.Equal("Ohne TSE, kein Kassenbeleg nach § 146a AO.", rows[^1].Left);
+    }
+
+    [Fact]
+    public void With_a_security_device_it_says_what_the_law_asks_for()
+    {
+        var rows = Rows("signed");
+        Assert.Equal(["Musikverein Harmonie e. V.", "Am Festplatz 1", "12345 Musterstadt", "St.-Nr. 12/345/67890", "Bar am Sportplatz", "Vereinsheim"], rows.TakeWhile(r => r.Kind == ReceiptRowKind.Center).Select(r => r.Left));
+        Assert.Contains(new ReceiptRow(ReceiptRowKind.Pair, "Beginn", "2026-06-20T22:04:10Z"), rows);
+        Assert.Contains(new ReceiptRow(ReceiptRowKind.Pair, "Ende", "2026-06-20T22:05:01Z"), rows);
+        Assert.Contains(new ReceiptRow(ReceiptRowKind.Pair, "Kasse", "TAPSALE-1A2B3C4D5E6F"), rows);
+        Assert.Contains(new ReceiptRow(ReceiptRowKind.Pair, "Belegnummer", "42"), rows);
+        Assert.Contains(new ReceiptRow(ReceiptRowKind.Pair, "TSE-Transaktion", "13"), rows);
+        Assert.Contains(new ReceiptRow(ReceiptRowKind.Pair, "Signaturzähler", "44131"), rows);
+        Assert.StartsWith("V0;TAPSALE-1A2B3C4D5E6F;Kassenbeleg-V1;Beleg^5.00_3.50_0.00_0.00_0.00^8.50:Bar;13;44131;2026-06-20T22:04:10.000Z;", Assert.Single(rows, r => r.Kind == ReceiptRowKind.Code).Left);
+        Assert.DoesNotContain(rows, r => r.Left.Contains("Ohne TSE", StringComparison.Ordinal) || r.Left.Contains("§ 19", StringComparison.Ordinal));
+        Assert.DoesNotContain("V0;", Receipt.Print(rows, 42) + Receipt.Share(rows), StringComparison.Ordinal);
+        var test = Rows("signed, free of tax, a test");
+        Assert.Contains(test, r => r.Left == "Steuerfrei nach § 19 UStG");
+        Assert.Contains(new ReceiptRow(ReceiptRowKind.Pair, "Bar", "3,00\u00a0€"), test);
+        Assert.StartsWith("TESTBETRIEB", test[^1].Left);
+    }
+
+    [Fact]
+    public void Without_an_answer_of_the_device_it_says_so()
+    {
+        var rows = Rows("device not reached");
+        Assert.Contains(new ReceiptRow(ReceiptRowKind.Center, "TSE ausgefallen", Strong: true), rows);
+        Assert.Contains(rows, r => r.Left == "Keine Verbindung zur TSE");
+        Assert.Contains(rows, r => r.Right == "TAPSALE-1A2B3C4D5E6F");
+        Assert.DoesNotContain(rows, r => r.Kind == ReceiptRowKind.Code || r.Left.StartsWith("TSE-Transaktion", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -91,7 +145,7 @@ public sealed class ReceiptTests
         ["about"] = "Receipts of TapSale (TapSale.Domain Receipt): \"rows\" (kind, left, right, strong) of a sale of a list, in the time zone Europe/Berlin; \"print32\" and \"print42\" on paper of so " +
                     "many columns; \"share\" as a text to pass on. Written by TapSale's tests; every port must give the same answers.",
         ["timeZone"] = "Europe/Berlin",
-        ["lists"] = new JsonArray(Fixture.Json(Club), Fixture.Json(Plain)),
+        ["lists"] = new JsonArray(Fixture.Json(Club), Fixture.Json(Plain), Fixture.Json(Shop)),
         ["cases"] = Fixture.Array(Sales.Keys.SelectMany(name => (string[])["de", "en"], (name, language) => (name, language)), c => new JsonObject
         {
             ["name"] = c.name,

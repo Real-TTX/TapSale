@@ -13,6 +13,9 @@ public sealed class ListsModel(ListService lists) : SalePageModel
 
     public EmptyStateModel Empty { get; private set; } = null!;
 
+    /// <summary>They own a list that could use a certified security device (TSE), or does.</summary>
+    public bool HasFiscalChoice { get; private set; }
+
     public async Task OnGetAsync()
     {
         var all = (await lists.ListsAsync(Me.PersonId, Ct)).Lists;
@@ -22,6 +25,7 @@ public sealed class ListsModel(ListService lists) : SalePageModel
             .Where(l => search is null || l.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase) || l.Owner.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase))
             .Where(l => status is null || l.IsActive == (status == "active"))
             .OrderByDescending(l => l.IsActive)];
+        HasFiscalChoice = all.Exists(l => l.Role == ListRole.Owner && l.Currency == FiscalRules.Currency);
         Toolbar = new ToolbarModel
         {
             Id = "lists",

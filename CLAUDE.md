@@ -7,8 +7,9 @@ Guidance for working in this repository. Keep it in sync with the code.
 A till for clubs and events in the browser: tap products, take cash, see the change – also without a network. The heart is the till (`src/TapSale.Web/wwwroot/js/till.js`,
 `css/tapsale.css`), tuned over weeks on real devices. UI **English and German**. Port **9262**. Accent **#167D6D** (white on it is AA).
 
-TapSale has **no** certified technical security device (TSE). An app that records cash sales is an electronic recording system in the sense of § 146a AO whatever it calls
-itself ([docs/REVIEW.md](docs/REVIEW.md) "Not a fault of the code"): never write again that it is "only an open cash drawer" – the README and the help say who may not use it.
+TapSale has no certified technical security device (TSE) **of its own**; a sale list can be connected to one (fiskaly, `src/TapSale.Web/Fiscal`). An app that records cash sales
+is an electronic recording system in the sense of § 146a AO whatever it calls itself ([docs/REVIEW.md](docs/REVIEW.md) "Not a fault of the code"): never write that it is "only an
+open cash drawer", and never that it fulfils the law: the connection was not tried with a real device yet (README "Security device").
 
 Stack: .NET 10, ASP.NET Core Razor Pages, EF Core + PostgreSQL, **MatUi** (NuGet, Razor helpers and toolkit; rules: `../MatDesign/src/MatDesign.Core/RuleBook.cs`), MatPlatform
 (copied into `src/TapSale/MatPlatform`, never edited by hand; taken with MatDesign's copy tool).
@@ -54,6 +55,17 @@ Rules, kept by `tests/TapSale.Tests/Rules/ArchitectureTests.cs`:
 - While the payment is open nothing changes: a new state waits (`take`), and a scanner is not heard – its digits are no money, its Enter completes nothing (`till.js` "a scanner").
 - A receipt is drawn from the domain's rows (`Receipt.Rows`, `js/receipt.js`), in the till without a network; only its copy `.ts-paper` is printed.
 - The service worker keeps only the till (`/Sale`), its files and the pictures; the cache carries the build in its name. Signing out removes it, never the unsent sales.
+
+## The security device (TSE)
+
+[docs/CONCEPT.md](docs/CONCEPT.md) "The security device", [docs/APP-API.md](docs/APP-API.md) "Security device". In `src/TapSale.Web/Fiscal`:
+- `FiscalService`: an order begins (`StartAsync`), is given up (`AbortAsync`), a record is written in the transaction of its sale or shift (`WriteAsync`) and signed after the commit
+  (`SignAsync`, never throws because of the device, at most 5 s). `TidyAsync` (the worker) ends what was left over. **Nothing is ever signed afterwards.**
+- `FiskalyClient`: SIGN DE V2, every failure a `TseException`. `TseGate`: one thing at a time per device, and no customer waits for one that was just away.
+- `FiscalSetup` (business, key, making the device step by step, the switch of a list), `ClosingService` (closings per till, with the master data of that moment), `DsfinvkExport`
+  (columns from the official `index.xml`, embedded and unchanged; version 3.0 has to be there by 2029).
+- The tables `Fiscal*` hang on no list: the records stay when a list is deleted. Do not change a record that has a number.
+- The QR code is the domain's `QrCode`, in the browser `js/qr.js`. The till side: `till.js` "a list with a security device".
 
 ## The till's layout
 

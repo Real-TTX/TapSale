@@ -1,13 +1,17 @@
 // The till in a real browser against a running test server: what docs/REVIEW.md found, and that selling goes on without a network.
-//   node run.mjs http://localhost:9262 [--only "double tap"]
+//   node run.mjs http://localhost:9262 [--only "double tap"] [--tse http://localhost:9290]
+// --tse: the server speaks to tests/FakeTse there (docs/TESTING.md); without it the case about the security device is left out.
 // Every case makes sale lists of its own for admin@example.com; kasse@example.com is the second person. Only for test servers.
 import { launch } from './browser.mjs';
 import { ADMIN, SELLER, app, signIn } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
+const [part, parts] = (args.includes('--part') ? args[args.indexOf('--part') + 1] : '1/1').split('/').map(Number); // --part 2/4: every fourth case from the second on
+const tse = args.includes('--tse') ? args[args.indexOf('--tse') + 1].replace(/\/$/, '') : null;
 const base = (args[0] || 'http://localhost:9262').replace(/\/$/, '');
-const admin = app(base, ADMIN), seller = app(base, SELLER);
+const device = parts > 1 ? `E2E ${part}` : 'E2E'; // a token replaces the one before of the same device
+const admin = app(base, ADMIN, device), seller = app(base, SELLER, device);
 const browser = await launch();
 let checks = 0, failures = 0;
 
@@ -23,6 +27,7 @@ async function till(list, { email = ADMIN, width = 1280, height = 800, touch = f
   const context = await browser.newContext({ viewport: { width, height }, locale: 'de-DE', timezoneId: 'Europe/Berlin', hasTouch: touch });
   const page = await context.newPage();
   page.errors = [];
+  page.setDefaultTimeout(12000);
   page.on('pageerror', e => page.errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED|Failed to load resource|ERR_FAILED/.test(m.text())) page.errors.push(m.text()); });
   await signIn(page, base, email);
@@ -39,6 +44,82 @@ const until = async (read, wanted, ms = 15000) => {
 const close = async page => { equal(page.errors, [], 'no error on the page'); await page.context().close(); };
 
 const cases = {
+  async 'a security device'() {
+    if (!tse) { console.log('  left out (--tse)'); return; }
+    const fault = kind => fetch(`${tse}/fault?kind=${kind}`, { method: 'POST' });
+    await fault('none');
+    const list = await admin.make(`TSE ${Date.now().toString(36)}`, [['Coffee', 250, { taxRate: 1900 }], ['Roll', 300, { taxRate: 700 }]]);
+    const page = await till(null);
+    await page.goto(`${base}/Tse`);
+    if (await page.locator('form[action*="handler=Use"]').count() === 0) {
+      for (const [name, value] of Object.entries({ Name: 'TSV Musterstadt e. V.', Street: 'Am Sportplatz 1', PostalCode: '12345', City: 'Musterstadt', TaxNumber: '12/345/67890' })) await page.fill(`input[name=${name}]`, value);
+      await page.click('form[action*="handler=Business"] button[type=submit]');
+      await page.fill('input[name=ApiKey]', 'test_key'); await page.fill('input[name=ApiSecret]', 'test_secret');
+      await page.click('form[action*="handler=Key"] button[type=submit]');
+      await page.click('form[action*="handler=Device"] button[type=submit]');
+    }
+    await page.click(`.ts-switches li:has-text("${list.name}") button`);
+    await page.click('dialog[open] .mat-btn--primary');
+    await page.waitForSelector(`.ts-switches li:has-text("${list.name}") .mat-pill--ok`);
+    await page.goto(`${base}/Sale?list=${list.id}`); await page.waitForSelector('.product-card');
+
+    await tap(page, 'Coffee', 2); await tap(page, 'Roll');
+    await pay(page, '1000'); await page.click('#completeSale');
+    await page.waitForSelector('#receiptDialog[open]');
+    const receipt = () => page.locator('#receiptPaper').innerText();
+    const first = await receipt();
+    check(/TSV Musterstadt e\. V\.[\s\S]*Tax no\. 12\/345\/67890[\s\S]*TAPSALE-[0-9A-F]{12}[\s\S]*TSE transaction[\s\S]*Signature [\w+/=]{60}/.test(first), 'the receipt opens by itself and carries the signature');
+    equal(await page.locator('#receiptPaper .ts-receipt__code path').count(), 1, 'and the QR code');
+    check((await page.locator('#receiptPaper .ts-receipt__code').boundingBox()).width > 110, 'which is wide enough');
+    await page.keyboard.press('Escape');
+    const stamp = (await admin.feed(list.id))[0].fiscal;
+    equal([stamp.number, Boolean(stamp.signature), stamp.error ?? null], [1, true, null], 'the server has the same');
+
+    // given up: written down, also without a network at that moment
+    await tap(page, 'Coffee');
+    await page.locator('.product-card:has-text("Coffee") .product-minus').click();
+    await page.context().setOffline(true);
+    await tap(page, 'Roll', 2);
+    await page.locator('[data-reset-cart]:visible').first().click(); await page.locator('dialog[open] button:has-text("Clear")').last().click();
+
+    // sold without a network: at once, and the receipt says why
+    await tap(page, 'Roll');
+    await pay(page, '500');
+    const begin = Date.now();
+    await page.click('#completeSale'); await page.waitForSelector('#receiptDialog[open]');
+    check(Date.now() - begin < 1500, 'nobody waits for a device without a network');
+    check(/Security device \(TSE\) not available\s+Keine Verbindung zum Server[\s\S]*TAPSALE-/.test(await receipt()), 'the receipt says that the device was not there');
+    await page.keyboard.press('Escape');
+    await page.context().setOffline(false);
+    equal(await until(async () => (await admin.feed(list.id)).map(s => s.fiscal.error ?? ''), ['', 'Keine Verbindung zum Server']), ['', 'Keine Verbindung zum Server'], 'and it is never signed afterwards');
+
+    // the device is away, the server is there; then it is too slow
+    await fault('down');
+    await tap(page, 'Coffee'); await pay(page, '500'); await page.click('#completeSale'); await page.waitForSelector('#receiptDialog[open]');
+    check(/Keine Verbindung zur TSE/.test(await receipt()), 'an outage of the device stands on the receipt');
+    await page.keyboard.press('Escape');
+    await fault('none');
+    await tap(page, 'Coffee'); await page.waitForTimeout(600);
+    await fault('slow');
+    await pay(page, '500');
+    const slow = Date.now();
+    await page.click('#completeSale'); await page.waitForTimeout(400);
+    equal([await page.textContent('#completeSale'), await page.textContent('#changeTotal')], ['Signing …', '€2.50'], 'the change stands there while the till waits');
+    await page.keyboard.press('Escape'); await page.click('[data-cash="1000"]', { force: true });
+    await page.waitForSelector('#receiptDialog[open]', { timeout: 9000 });
+    check(Date.now() - slow < 7500, `and not for long (${Date.now() - slow} ms)`);
+    check(/not available/.test(await receipt()), 'then it goes on without');
+    await page.keyboard.press('Escape');
+    await fault('none');
+    equal(await page.textContent('#orderTotal'), '€0.00', 'the order is sold');
+
+    await page.goto(`${base}/Tse`);
+    check(/Records not closed yet: [1-9]\d*/.test(await page.locator('main').innerText()), 'the page counts what is not closed');
+    const numbers = (await admin.feed(list.id)).map(s => s.fiscal.number);
+    equal(numbers, [...new Set(numbers)], 'every receipt has a number of its own');
+    await close(page);
+  },
+
   async 'a scanner'() {
     const list = await admin.make(`Scanner ${Date.now().toString(36)}`, [['Cola', 250, { barcode: '4006381333931' }], ['Chips', 300, { barcode: '036000291452' }], ['Los', 100, { barcode: 'LOS-7' }], ['Los rot', 100, { barcode: 'LOS-7' }]]);
     const page = await till(list);
@@ -425,8 +506,8 @@ const cases = {
 };
 
 try {
-  for (const [name, run] of Object.entries(cases)) {
-    if (only && !name.includes(only)) continue;
+  for (const [i, [name, run]] of Object.entries(cases).entries()) {
+    if ((only && !name.includes(only)) || i % parts !== part - 1) continue;
     console.log(`-- ${name}`);
     try { await run(); } catch (error) { check(false, `${name}: ${error.message.split('\n')[0]}`); console.log(error.stack.split('\n').filter(l => l.includes('run.mjs')).slice(0, 3).join('\n')); }
   }

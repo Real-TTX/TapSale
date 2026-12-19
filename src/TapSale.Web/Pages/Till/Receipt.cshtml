@@ -62,7 +62,7 @@
 </section>
 
 <form method="post">
-    <input type="hidden" name="CancellationId" value="@Guid.NewGuid()" />
+    <input type="hidden" name="CancellationId" value="@Guid.NewGuid()" /><input type="hidden" name="TillId" data-till-id />
     <div class="mat-btn-row">
         <a class="mat-btn mat-btn--secondary" asp-page="/Till/History">@Ui.Icon("back")<span>@L["Common.Back"]</span></a>
         <button type="button" class="mat-btn mat-btn--primary" data-print>@Ui.Icon("print")<span>@L["Receipt.Print"]</span></button>

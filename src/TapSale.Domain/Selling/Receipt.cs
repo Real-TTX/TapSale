@@ -22,6 +22,9 @@ public enum ReceiptRowKind
 
     /// <summary>A line across the paper.</summary>
     [JsonStringEnumMemberName("line")] Line = 3,
+
+    /// <summary>A QR code (<see cref="QrCode"/>) of the text, in the middle: at least 3 cm wide. On paper of letters only there is none.</summary>
+    [JsonStringEnumMemberName("code")] Code = 4,
 }
 
 /// <summary>One row of a receipt.</summary>
@@ -33,8 +36,8 @@ public sealed record ReceiptRow(ReceiptRowKind Kind, string Left = "", string? R
 
 /// <summary>
 /// The receipt of a sale, row by row: the same on every printer and in every app, which only draw the rows. It says what was sold, by whom, when and for how much, and the tax
-/// inside it when the products have a rate. It is no fiscal receipt: TapSale has no certified security device, and the last row says so (docs/REVIEW.md). What such a device
-/// would sign belongs before that row.
+/// inside it when the products have a rate. At a list with a certified security device (TSE, <see cref="SaleList.Fiscal"/>) it is one by § 6 KassenSichV: who sells, the beginning
+/// and the end, the serial numbers, the transaction with its signature, as a QR code – or that the device was not reached. Without one the last row says that it is none.
 /// </summary>
 public static class Receipt
 {
@@ -54,9 +57,17 @@ public static class Receipt
         var rows = new List<ReceiptRow>();
 
         var head = Limits.Lines(list.ReceiptHeader);
+        if (list.Fiscal is { } seller)
+        {
+            // who sells has to be there in full; what the list says besides follows
+            List<string> who = [seller.Name, seller.Street, $"{seller.PostalCode} {seller.City}".Trim()];
+            who.AddRange(seller.TaxNumber is { Length: > 0 } number ? [Say("St.-Nr. ", "Tax no. ") + number] : seller.VatId is { Length: > 0 } vat ? [Say("USt-IdNr. ", "VAT ID ") + vat] : []);
+            head = [.. who.Where(l => l.Length > 0), .. head.Where(l => !who.Contains(l))];
+        }
+
         rows.Add(new(ReceiptRowKind.Center, head.Count > 0 ? head[0] : list.Name, Strong: true));
         rows.AddRange(head.Skip(1).Select(l => new ReceiptRow(ReceiptRowKind.Center, l)));
-        if (head.Count > 0 && head[0] != list.Name)
+        if (head.Count > 0 && !head.Contains(list.Name))
         {
             rows.Add(new(ReceiptRowKind.Center, list.Name));
         }
@@ -99,6 +110,10 @@ public static class Receipt
             rows.Add(new(ReceiptRowKind.Pair, Say("Bar gegeben", "Cash given"), Amount(given)));
             rows.Add(new(ReceiptRowKind.Pair, Say("Rückgeld", "Change"), Amount(sale.ChangeCents ?? 0)));
         }
+        else if (list.Fiscal is not null)
+        {
+            rows.Add(new(ReceiptRowKind.Pair, Say("Bar", "Cash"), Amount(sale.TotalCents)));
+        }
 
         if (taxes.Count > 0)
         {
@@ -111,10 +126,60 @@ public static class Receipt
             }
         }
 
+        if (list.Fiscal?.ExemptNote is { Length: > 0 } note && sale.Lines.Exists(l => l.TaxRate is null))
+        {
+            rows.Add(new(ReceiptRowKind.Text, note));
+        }
+
         rows.Add(new(ReceiptRowKind.Line));
+        if (sale.Fiscal is { } stamp)
+        {
+            rows.AddRange(Stamp(stamp, sale, Say));
+            rows.Add(new(ReceiptRowKind.Line));
+        }
+
         rows.AddRange(Limits.Lines(list.ReceiptFooter).Select(l => new ReceiptRow(ReceiptRowKind.Center, l)));
-        rows.Add(new(ReceiptRowKind.Center, Say("Ohne TSE, kein Kassenbeleg nach § 146a AO.", "Not a fiscal receipt.")));
+        if (sale.Fiscal is null)
+        {
+            rows.Add(new(ReceiptRowKind.Center, Say("Ohne TSE, kein Kassenbeleg nach § 146a AO.", "Not a fiscal receipt.")));
+        }
+        else if (sale.Fiscal.IsTest)
+        {
+            rows.Add(new(ReceiptRowKind.Center, Say("TESTBETRIEB, kein Kassenbeleg", "TEST MODE, not a fiscal receipt"), Strong: true));
+        }
+
         return rows;
+    }
+
+    /// <summary>What § 6 KassenSichV asks for besides the sale itself. The moments of the device are in UTC, as it gives them.</summary>
+    private static IEnumerable<ReceiptRow> Stamp(FiscalStamp stamp, Sale sale, Func<string, string, string> say)
+    {
+        static string Moment(DateTimeOffset at) => at.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+        if (!stamp.IsSigned())
+        {
+            yield return new(ReceiptRowKind.Center, say("TSE ausgefallen", "Security device (TSE) not available"), Strong: true);
+            yield return new(ReceiptRowKind.Center, stamp.Error ?? say("Keine Signatur", "No signature"));
+        }
+
+        yield return new(ReceiptRowKind.Pair, say("Beginn", "Start"), Moment(stamp.Start ?? sale.SoldAt));
+        yield return new(ReceiptRowKind.Pair, say("Ende", "End"), Moment(stamp.End ?? sale.SoldAt));
+        yield return new(ReceiptRowKind.Pair, say("Kasse", "Till"), stamp.Till);
+        if (stamp.Number is { } number)
+        {
+            yield return new(ReceiptRowKind.Pair, say("Belegnummer", "Receipt number"), number.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (stamp.IsSigned())
+        {
+            yield return new(ReceiptRowKind.Pair, say("TSE-Transaktion", "TSE transaction"), (stamp.Transaction ?? 0).ToString(CultureInfo.InvariantCulture));
+            yield return new(ReceiptRowKind.Pair, say("Signaturzähler", "Signature counter"), (stamp.Counter ?? 0).ToString(CultureInfo.InvariantCulture));
+            yield return new(ReceiptRowKind.Text, say("TSE-Seriennummer ", "TSE serial number ") + stamp.Device);
+            yield return new(ReceiptRowKind.Text, say("Prüfwert ", "Signature ") + stamp.Signature);
+            if (stamp.Code is { Length: > 0 } code)
+            {
+                yield return new(ReceiptRowKind.Code, code);
+            }
+        }
     }
 
     /// <summary>The rows on paper with so many columns of one width, for a receipt printer: words go on in the next line, an amount stands at the right.</summary>
@@ -139,6 +204,8 @@ public static class Receipt
         {
             case ReceiptRowKind.Line:
                 return [new string('-', columns)];
+            case ReceiptRowKind.Code:
+                return []; // what it holds stands above in letters
             case ReceiptRowKind.Center:
                 return [.. Words(row.Left, columns).Select(l => new string(' ', (columns - Length(l)) / 2) + l)];
             case ReceiptRowKind.Text:
@@ -165,7 +232,7 @@ public static class Receipt
     public static string Share(IEnumerable<ReceiptRow> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        return string.Join('\n', rows.Select(r => r.Kind switch
+        return string.Join('\n', rows.Where(r => r.Kind != ReceiptRowKind.Code).Select(r => r.Kind switch
         {
             ReceiptRowKind.Line => string.Empty,
             ReceiptRowKind.Pair => $"{r.Left.Trim()}: {r.Right}",

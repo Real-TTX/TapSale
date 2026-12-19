@@ -39,6 +39,35 @@
       "products": [],
       "revision": 0,
       "updatedAt": "0001-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000703",
+      "name": "Vereinsheim",
+      "currency": "EUR",
+      "categoryDisplayMode": "filter",
+      "isActive": true,
+      "role": "owner",
+      "owner": {
+        "id": "",
+        "name": ""
+      },
+      "memberCount": 0,
+      "scope": "all",
+      "receiptHeader": "Musikverein Harmonie e. V.\nBar am Sportplatz",
+      "receiptFooter": "Bis bald!",
+      "fiscal": {
+        "name": "Musikverein Harmonie e. V.",
+        "street": "Am Festplatz 1",
+        "postalCode": "12345",
+        "city": "Musterstadt",
+        "taxNumber": "12/345/67890",
+        "exemptNote": "Steuerfrei nach § 19 UStG",
+        "isTest": false
+      },
+      "categories": [],
+      "products": [],
+      "revision": 0,
+      "updatedAt": "0001-01-01T00:00:00.000Z"
     }
   ],
   "cases": [
@@ -1803,6 +1832,1354 @@
       "print32": "     TSV Musterstadt e. V.\n        Am Sportplatz 1\n       12345 Musterstadt\n      St.-Nr. 12/345/67890\n           Sommerfest\n--------------------------------\nReceipt 1A2B3C4D\n                21/06/2026 00:05\nAnna                     Kasse 1\n--------------------------------\nBecher zurück\n  4 × €2.00             -€8.00 A\n--------------------------------\nTotal                     -€8.00\n--------------------------------\nA Net                     -€6.72\n   19% VAT                -€1.28\n--------------------------------\n    Danke für deinen Besuch!\n     Not a fiscal receipt.\n",
       "print42": "          TSV Musterstadt e. V.\n             Am Sportplatz 1\n            12345 Musterstadt\n           St.-Nr. 12/345/67890\n                Sommerfest\n------------------------------------------\nReceipt 1A2B3C4D          21/06/2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nBecher zurück\n  4 × €2.00                       -€8.00 A\n------------------------------------------\nTotal                               -€8.00\n------------------------------------------\nA Net                               -€6.72\n   19% VAT                          -€1.28\n------------------------------------------\n         Danke für deinen Besuch!\n          Not a fiscal receipt.\n",
       "share": "TSV Musterstadt e. V.\nAm Sportplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890\nSommerfest\n\nReceipt 1A2B3C4D: 21/06/2026 00:05\nAnna: Kasse 1\n\nBecher zurück\n4 × €2.00: -€8.00 A\n\nTotal: -€8.00\n\nA Net: -€6.72\n19% VAT: -€1.28\n\nDanke für deinen Besuch!\nNot a fiscal receipt.\n"
+    },
+    {
+      "name": "signed",
+      "language": "de",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000006",
+        "listId": "00000000-0000-4000-8000-000000000703",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 850,
+        "tenderedCents": 2000,
+        "changeCents": 1150,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": 500
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Bratwurst",
+            "kind": "product",
+            "priceCents": 350,
+            "taxRate": 700,
+            "quantity": 1,
+            "totalCents": 350
+          }
+        ],
+        "fiscal": {
+          "till": "TAPSALE-1A2B3C4D5E6F",
+          "number": 42,
+          "device": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123",
+          "transaction": 13,
+          "counter": 44131,
+          "start": "2026-06-20T22:04:10.000Z",
+          "end": "2026-06-20T22:05:01.000Z",
+          "signature": "K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==",
+          "code": "V0;TAPSALE-1A2B3C4D5E6F;Kassenbeleg-V1;Beleg^5.00_3.50_0.00_0.00_0.00^8.50:Bar;13;44131;2026-06-20T22:04:10.000Z;2026-06-20T22:05:01.000Z;ecdsa-plain-SHA256;unixTime;K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==;BBXNYQErM4d9sk9Iy+0T6A4sdTocijml5X78Gq/At2uXTcs/3bZNNpyuHd+dpmY59yLh0xZcr9osHhkDAxsQumg=",
+          "isTest": false
+        },
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "Musikverein Harmonie e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Festplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "St.-Nr. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Bar am Sportplatz",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Vereinsheim",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Beleg 1A2B3C4D",
+          "right": "21.06.2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Cola 0,5 l",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × 2,50\u00A0€",
+          "right": "5,00\u00A0€ A",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Bratwurst",
+          "right": "3,50\u00A0€ B",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Summe",
+          "right": "8,50\u00A0€",
+          "strong": true
+        },
+        {
+          "kind": "pair",
+          "left": "Bar gegeben",
+          "right": "20,00\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Rückgeld",
+          "right": "11,50\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "A Netto",
+          "right": "4,20\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   19\u00A0% MwSt.",
+          "right": "0,80\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "B Netto",
+          "right": "3,27\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   7\u00A0% MwSt.",
+          "right": "0,23\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Beginn",
+          "right": "2026-06-20T22:04:10Z",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Ende",
+          "right": "2026-06-20T22:05:01Z",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Kasse",
+          "right": "TAPSALE-1A2B3C4D5E6F",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Belegnummer",
+          "right": "42",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "TSE-Transaktion",
+          "right": "13",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Signaturzähler",
+          "right": "44131",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "TSE-Seriennummer aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Prüfwert K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "code",
+          "left": "V0;TAPSALE-1A2B3C4D5E6F;Kassenbeleg-V1;Beleg^5.00_3.50_0.00_0.00_0.00^8.50:Bar;13;44131;2026-06-20T22:04:10.000Z;2026-06-20T22:05:01.000Z;ecdsa-plain-SHA256;unixTime;K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==;BBXNYQErM4d9sk9Iy+0T6A4sdTocijml5X78Gq/At2uXTcs/3bZNNpyuHd+dpmY59yLh0xZcr9osHhkDAxsQumg=",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Bis bald!",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "   Musikverein Harmonie e. V.\n         Am Festplatz 1\n       12345 Musterstadt\n      St.-Nr. 12/345/67890\n       Bar am Sportplatz\n          Vereinsheim\n--------------------------------\nBeleg 1A2B3C4D  21.06.2026 00:05\nAnna                     Kasse 1\n--------------------------------\nCola 0,5 l\n  2 × 2,50 €            5,00 € A\nBratwurst               3,50 € B\n--------------------------------\nSumme                     8,50 €\nBar gegeben              20,00 €\nRückgeld                 11,50 €\n--------------------------------\nA Netto                   4,20 €\n   19 % MwSt.             0,80 €\nB Netto                   3,27 €\n   7 % MwSt.              0,23 €\n--------------------------------\nBeginn      2026-06-20T22:04:10Z\nEnde        2026-06-20T22:05:01Z\nKasse       TAPSALE-1A2B3C4D5E6F\nBelegnummer                   42\nTSE-Transaktion               13\nSignaturzähler             44131\nTSE-Seriennummer\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaa0123\nPrüfwert\nK8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5\nVcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pD\nE/37JHoRlYofUTLNF+9bYw==\n--------------------------------\n           Bis bald!\n",
+      "print42": "        Musikverein Harmonie e. V.\n              Am Festplatz 1\n            12345 Musterstadt\n           St.-Nr. 12/345/67890\n            Bar am Sportplatz\n               Vereinsheim\n------------------------------------------\nBeleg 1A2B3C4D            21.06.2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nCola 0,5 l\n  2 × 2,50 €                      5,00 € A\nBratwurst                         3,50 € B\n------------------------------------------\nSumme                               8,50 €\nBar gegeben                        20,00 €\nRückgeld                           11,50 €\n------------------------------------------\nA Netto                             4,20 €\n   19 % MwSt.                       0,80 €\nB Netto                             3,27 €\n   7 % MwSt.                        0,23 €\n------------------------------------------\nBeginn                2026-06-20T22:04:10Z\nEnde                  2026-06-20T22:05:01Z\nKasse                 TAPSALE-1A2B3C4D5E6F\nBelegnummer                             42\nTSE-Transaktion                         13\nSignaturzähler                       44131\nTSE-Seriennummer\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaa0123\nPrüfwert\nK8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz\n7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9b\nYw==\n------------------------------------------\n                Bis bald!\n",
+      "share": "Musikverein Harmonie e. V.\nAm Festplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890\nBar am Sportplatz\nVereinsheim\n\nBeleg 1A2B3C4D: 21.06.2026 00:05\nAnna: Kasse 1\n\nCola 0,5 l\n2 × 2,50\u00A0€: 5,00\u00A0€ A\nBratwurst: 3,50\u00A0€ B\n\nSumme: 8,50\u00A0€\nBar gegeben: 20,00\u00A0€\nRückgeld: 11,50\u00A0€\n\nA Netto: 4,20\u00A0€\n19\u00A0% MwSt.: 0,80\u00A0€\nB Netto: 3,27\u00A0€\n7\u00A0% MwSt.: 0,23\u00A0€\n\nBeginn: 2026-06-20T22:04:10Z\nEnde: 2026-06-20T22:05:01Z\nKasse: TAPSALE-1A2B3C4D5E6F\nBelegnummer: 42\nTSE-Transaktion: 13\nSignaturzähler: 44131\nTSE-Seriennummer aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123\nPrüfwert K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==\n\nBis bald!\n"
+    },
+    {
+      "name": "signed",
+      "language": "en",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000006",
+        "listId": "00000000-0000-4000-8000-000000000703",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 850,
+        "tenderedCents": 2000,
+        "changeCents": 1150,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Cola 0,5 l",
+            "kind": "product",
+            "priceCents": 250,
+            "taxRate": 1900,
+            "quantity": 2,
+            "totalCents": 500
+          },
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Bratwurst",
+            "kind": "product",
+            "priceCents": 350,
+            "taxRate": 700,
+            "quantity": 1,
+            "totalCents": 350
+          }
+        ],
+        "fiscal": {
+          "till": "TAPSALE-1A2B3C4D5E6F",
+          "number": 42,
+          "device": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123",
+          "transaction": 13,
+          "counter": 44131,
+          "start": "2026-06-20T22:04:10.000Z",
+          "end": "2026-06-20T22:05:01.000Z",
+          "signature": "K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==",
+          "code": "V0;TAPSALE-1A2B3C4D5E6F;Kassenbeleg-V1;Beleg^5.00_3.50_0.00_0.00_0.00^8.50:Bar;13;44131;2026-06-20T22:04:10.000Z;2026-06-20T22:05:01.000Z;ecdsa-plain-SHA256;unixTime;K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==;BBXNYQErM4d9sk9Iy+0T6A4sdTocijml5X78Gq/At2uXTcs/3bZNNpyuHd+dpmY59yLh0xZcr9osHhkDAxsQumg=",
+          "isTest": false
+        },
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "Musikverein Harmonie e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Festplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Tax no. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Bar am Sportplatz",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Vereinsheim",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Receipt 1A2B3C4D",
+          "right": "21/06/2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Cola 0,5 l",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × €2.50",
+          "right": "€5.00 A",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Bratwurst",
+          "right": "€3.50 B",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Total",
+          "right": "€8.50",
+          "strong": true
+        },
+        {
+          "kind": "pair",
+          "left": "Cash given",
+          "right": "€20.00",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Change",
+          "right": "€11.50",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "A Net",
+          "right": "€4.20",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   19% VAT",
+          "right": "€0.80",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "B Net",
+          "right": "€3.27",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "   7% VAT",
+          "right": "€0.23",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Start",
+          "right": "2026-06-20T22:04:10Z",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "End",
+          "right": "2026-06-20T22:05:01Z",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Till",
+          "right": "TAPSALE-1A2B3C4D5E6F",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Receipt number",
+          "right": "42",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "TSE transaction",
+          "right": "13",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Signature counter",
+          "right": "44131",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "TSE serial number aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Signature K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "code",
+          "left": "V0;TAPSALE-1A2B3C4D5E6F;Kassenbeleg-V1;Beleg^5.00_3.50_0.00_0.00_0.00^8.50:Bar;13;44131;2026-06-20T22:04:10.000Z;2026-06-20T22:05:01.000Z;ecdsa-plain-SHA256;unixTime;K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==;BBXNYQErM4d9sk9Iy+0T6A4sdTocijml5X78Gq/At2uXTcs/3bZNNpyuHd+dpmY59yLh0xZcr9osHhkDAxsQumg=",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Bis bald!",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "   Musikverein Harmonie e. V.\n         Am Festplatz 1\n       12345 Musterstadt\n      Tax no. 12/345/67890\n       Bar am Sportplatz\n          Vereinsheim\n--------------------------------\nReceipt 1A2B3C4D\n                21/06/2026 00:05\nAnna                     Kasse 1\n--------------------------------\nCola 0,5 l\n  2 × €2.50              €5.00 A\nBratwurst                €3.50 B\n--------------------------------\nTotal                      €8.50\nCash given                €20.00\nChange                    €11.50\n--------------------------------\nA Net                      €4.20\n   19% VAT                 €0.80\nB Net                      €3.27\n   7% VAT                  €0.23\n--------------------------------\nStart       2026-06-20T22:04:10Z\nEnd         2026-06-20T22:05:01Z\nTill        TAPSALE-1A2B3C4D5E6F\nReceipt number                42\nTSE transaction               13\nSignature counter          44131\nTSE serial number\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaa0123\nSignature\nK8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5\nVcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pD\nE/37JHoRlYofUTLNF+9bYw==\n--------------------------------\n           Bis bald!\n",
+      "print42": "        Musikverein Harmonie e. V.\n              Am Festplatz 1\n            12345 Musterstadt\n           Tax no. 12/345/67890\n            Bar am Sportplatz\n               Vereinsheim\n------------------------------------------\nReceipt 1A2B3C4D          21/06/2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nCola 0,5 l\n  2 × €2.50                        €5.00 A\nBratwurst                          €3.50 B\n------------------------------------------\nTotal                                €8.50\nCash given                          €20.00\nChange                              €11.50\n------------------------------------------\nA Net                                €4.20\n   19% VAT                           €0.80\nB Net                                €3.27\n   7% VAT                            €0.23\n------------------------------------------\nStart                 2026-06-20T22:04:10Z\nEnd                   2026-06-20T22:05:01Z\nTill                  TAPSALE-1A2B3C4D5E6F\nReceipt number                          42\nTSE transaction                         13\nSignature counter                    44131\nTSE serial number\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaa0123\nSignature\nK8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz\n7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9b\nYw==\n------------------------------------------\n                Bis bald!\n",
+      "share": "Musikverein Harmonie e. V.\nAm Festplatz 1\n12345 Musterstadt\nTax no. 12/345/67890\nBar am Sportplatz\nVereinsheim\n\nReceipt 1A2B3C4D: 21/06/2026 00:05\nAnna: Kasse 1\n\nCola 0,5 l\n2 × €2.50: €5.00 A\nBratwurst: €3.50 B\n\nTotal: €8.50\nCash given: €20.00\nChange: €11.50\n\nA Net: €4.20\n19% VAT: €0.80\nB Net: €3.27\n7% VAT: €0.23\n\nStart: 2026-06-20T22:04:10Z\nEnd: 2026-06-20T22:05:01Z\nTill: TAPSALE-1A2B3C4D5E6F\nReceipt number: 42\nTSE transaction: 13\nSignature counter: 44131\nTSE serial number aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123\nSignature K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==\n\nBis bald!\n"
+    },
+    {
+      "name": "signed, free of tax, a test",
+      "language": "de",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000007",
+        "listId": "00000000-0000-4000-8000-000000000703",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 300,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Kaffee",
+            "kind": "product",
+            "priceCents": 150,
+            "quantity": 2,
+            "totalCents": 300
+          }
+        ],
+        "fiscal": {
+          "till": "TAPSALE-1A2B3C4D5E6F",
+          "number": 42,
+          "device": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123",
+          "transaction": 13,
+          "counter": 44131,
+          "start": "2026-06-20T22:04:10.000Z",
+          "end": "2026-06-20T22:05:01.000Z",
+          "signature": "K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==",
+          "code": "V0;TAPSALE-1A2B3C4D5E6F;Kassenbeleg-V1;Beleg^0.00_0.00_0.00_0.00_3.00^3.00:Bar;13;44131;2026-06-20T22:04:10.000Z;2026-06-20T22:05:01.000Z;ecdsa-plain-SHA256;unixTime;K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==;BBXNYQErM4d9sk9Iy+0T6A4sdTocijml5X78Gq/At2uXTcs/3bZNNpyuHd+dpmY59yLh0xZcr9osHhkDAxsQumg=",
+          "isTest": true
+        },
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "Musikverein Harmonie e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Festplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "St.-Nr. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Bar am Sportplatz",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Vereinsheim",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Beleg 1A2B3C4D",
+          "right": "21.06.2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Kaffee",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × 1,50\u00A0€",
+          "right": "3,00\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Summe",
+          "right": "3,00\u00A0€",
+          "strong": true
+        },
+        {
+          "kind": "pair",
+          "left": "Bar",
+          "right": "3,00\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Steuerfrei nach § 19 UStG",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Beginn",
+          "right": "2026-06-20T22:04:10Z",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Ende",
+          "right": "2026-06-20T22:05:01Z",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Kasse",
+          "right": "TAPSALE-1A2B3C4D5E6F",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Belegnummer",
+          "right": "42",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "TSE-Transaktion",
+          "right": "13",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Signaturzähler",
+          "right": "44131",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "TSE-Seriennummer aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Prüfwert K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "code",
+          "left": "V0;TAPSALE-1A2B3C4D5E6F;Kassenbeleg-V1;Beleg^0.00_0.00_0.00_0.00_3.00^3.00:Bar;13;44131;2026-06-20T22:04:10.000Z;2026-06-20T22:05:01.000Z;ecdsa-plain-SHA256;unixTime;K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==;BBXNYQErM4d9sk9Iy+0T6A4sdTocijml5X78Gq/At2uXTcs/3bZNNpyuHd+dpmY59yLh0xZcr9osHhkDAxsQumg=",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Bis bald!",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "TESTBETRIEB, kein Kassenbeleg",
+          "right": null,
+          "strong": true
+        }
+      ],
+      "print32": "   Musikverein Harmonie e. V.\n         Am Festplatz 1\n       12345 Musterstadt\n      St.-Nr. 12/345/67890\n       Bar am Sportplatz\n          Vereinsheim\n--------------------------------\nBeleg 1A2B3C4D  21.06.2026 00:05\nAnna                     Kasse 1\n--------------------------------\nKaffee\n  2 × 1,50 €              3,00 €\n--------------------------------\nSumme                     3,00 €\nBar                       3,00 €\nSteuerfrei nach § 19 UStG\n--------------------------------\nBeginn      2026-06-20T22:04:10Z\nEnde        2026-06-20T22:05:01Z\nKasse       TAPSALE-1A2B3C4D5E6F\nBelegnummer                   42\nTSE-Transaktion               13\nSignaturzähler             44131\nTSE-Seriennummer\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaa0123\nPrüfwert\nK8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5\nVcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pD\nE/37JHoRlYofUTLNF+9bYw==\n--------------------------------\n           Bis bald!\n TESTBETRIEB, kein Kassenbeleg\n",
+      "print42": "        Musikverein Harmonie e. V.\n              Am Festplatz 1\n            12345 Musterstadt\n           St.-Nr. 12/345/67890\n            Bar am Sportplatz\n               Vereinsheim\n------------------------------------------\nBeleg 1A2B3C4D            21.06.2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nKaffee\n  2 × 1,50 €                        3,00 €\n------------------------------------------\nSumme                               3,00 €\nBar                                 3,00 €\nSteuerfrei nach § 19 UStG\n------------------------------------------\nBeginn                2026-06-20T22:04:10Z\nEnde                  2026-06-20T22:05:01Z\nKasse                 TAPSALE-1A2B3C4D5E6F\nBelegnummer                             42\nTSE-Transaktion                         13\nSignaturzähler                       44131\nTSE-Seriennummer\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaa0123\nPrüfwert\nK8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz\n7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9b\nYw==\n------------------------------------------\n                Bis bald!\n      TESTBETRIEB, kein Kassenbeleg\n",
+      "share": "Musikverein Harmonie e. V.\nAm Festplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890\nBar am Sportplatz\nVereinsheim\n\nBeleg 1A2B3C4D: 21.06.2026 00:05\nAnna: Kasse 1\n\nKaffee\n2 × 1,50\u00A0€: 3,00\u00A0€\n\nSumme: 3,00\u00A0€\nBar: 3,00\u00A0€\nSteuerfrei nach § 19 UStG\n\nBeginn: 2026-06-20T22:04:10Z\nEnde: 2026-06-20T22:05:01Z\nKasse: TAPSALE-1A2B3C4D5E6F\nBelegnummer: 42\nTSE-Transaktion: 13\nSignaturzähler: 44131\nTSE-Seriennummer aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123\nPrüfwert K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==\n\nBis bald!\nTESTBETRIEB, kein Kassenbeleg\n"
+    },
+    {
+      "name": "signed, free of tax, a test",
+      "language": "en",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000007",
+        "listId": "00000000-0000-4000-8000-000000000703",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 300,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Kaffee",
+            "kind": "product",
+            "priceCents": 150,
+            "quantity": 2,
+            "totalCents": 300
+          }
+        ],
+        "fiscal": {
+          "till": "TAPSALE-1A2B3C4D5E6F",
+          "number": 42,
+          "device": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123",
+          "transaction": 13,
+          "counter": 44131,
+          "start": "2026-06-20T22:04:10.000Z",
+          "end": "2026-06-20T22:05:01.000Z",
+          "signature": "K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==",
+          "code": "V0;TAPSALE-1A2B3C4D5E6F;Kassenbeleg-V1;Beleg^0.00_0.00_0.00_0.00_3.00^3.00:Bar;13;44131;2026-06-20T22:04:10.000Z;2026-06-20T22:05:01.000Z;ecdsa-plain-SHA256;unixTime;K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==;BBXNYQErM4d9sk9Iy+0T6A4sdTocijml5X78Gq/At2uXTcs/3bZNNpyuHd+dpmY59yLh0xZcr9osHhkDAxsQumg=",
+          "isTest": true
+        },
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "Musikverein Harmonie e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Festplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Tax no. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Bar am Sportplatz",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Vereinsheim",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Receipt 1A2B3C4D",
+          "right": "21/06/2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Kaffee",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × €1.50",
+          "right": "€3.00",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Total",
+          "right": "€3.00",
+          "strong": true
+        },
+        {
+          "kind": "pair",
+          "left": "Cash",
+          "right": "€3.00",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Steuerfrei nach § 19 UStG",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Start",
+          "right": "2026-06-20T22:04:10Z",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "End",
+          "right": "2026-06-20T22:05:01Z",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Till",
+          "right": "TAPSALE-1A2B3C4D5E6F",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Receipt number",
+          "right": "42",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "TSE transaction",
+          "right": "13",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Signature counter",
+          "right": "44131",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "TSE serial number aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Signature K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "code",
+          "left": "V0;TAPSALE-1A2B3C4D5E6F;Kassenbeleg-V1;Beleg^0.00_0.00_0.00_0.00_3.00^3.00:Bar;13;44131;2026-06-20T22:04:10.000Z;2026-06-20T22:05:01.000Z;ecdsa-plain-SHA256;unixTime;K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==;BBXNYQErM4d9sk9Iy+0T6A4sdTocijml5X78Gq/At2uXTcs/3bZNNpyuHd+dpmY59yLh0xZcr9osHhkDAxsQumg=",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Bis bald!",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "TEST MODE, not a fiscal receipt",
+          "right": null,
+          "strong": true
+        }
+      ],
+      "print32": "   Musikverein Harmonie e. V.\n         Am Festplatz 1\n       12345 Musterstadt\n      Tax no. 12/345/67890\n       Bar am Sportplatz\n          Vereinsheim\n--------------------------------\nReceipt 1A2B3C4D\n                21/06/2026 00:05\nAnna                     Kasse 1\n--------------------------------\nKaffee\n  2 × €1.50                €3.00\n--------------------------------\nTotal                      €3.00\nCash                       €3.00\nSteuerfrei nach § 19 UStG\n--------------------------------\nStart       2026-06-20T22:04:10Z\nEnd         2026-06-20T22:05:01Z\nTill        TAPSALE-1A2B3C4D5E6F\nReceipt number                42\nTSE transaction               13\nSignature counter          44131\nTSE serial number\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaa0123\nSignature\nK8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5\nVcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pD\nE/37JHoRlYofUTLNF+9bYw==\n--------------------------------\n           Bis bald!\nTEST MODE, not a fiscal receipt\n",
+      "print42": "        Musikverein Harmonie e. V.\n              Am Festplatz 1\n            12345 Musterstadt\n           Tax no. 12/345/67890\n            Bar am Sportplatz\n               Vereinsheim\n------------------------------------------\nReceipt 1A2B3C4D          21/06/2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nKaffee\n  2 × €1.50                          €3.00\n------------------------------------------\nTotal                                €3.00\nCash                                 €3.00\nSteuerfrei nach § 19 UStG\n------------------------------------------\nStart                 2026-06-20T22:04:10Z\nEnd                   2026-06-20T22:05:01Z\nTill                  TAPSALE-1A2B3C4D5E6F\nReceipt number                          42\nTSE transaction                         13\nSignature counter                    44131\nTSE serial number\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaa0123\nSignature\nK8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz\n7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9b\nYw==\n------------------------------------------\n                Bis bald!\n     TEST MODE, not a fiscal receipt\n",
+      "share": "Musikverein Harmonie e. V.\nAm Festplatz 1\n12345 Musterstadt\nTax no. 12/345/67890\nBar am Sportplatz\nVereinsheim\n\nReceipt 1A2B3C4D: 21/06/2026 00:05\nAnna: Kasse 1\n\nKaffee\n2 × €1.50: €3.00\n\nTotal: €3.00\nCash: €3.00\nSteuerfrei nach § 19 UStG\n\nStart: 2026-06-20T22:04:10Z\nEnd: 2026-06-20T22:05:01Z\nTill: TAPSALE-1A2B3C4D5E6F\nReceipt number: 42\nTSE transaction: 13\nSignature counter: 44131\nTSE serial number aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123\nSignature K8zsZ6NjsBzo/Yd3Hba84aH3oT+c4Og5VcfJ7s6Dxz7UmAwtcKmzW16OkS/lm8pDE/37JHoRlYofUTLNF+9bYw==\n\nBis bald!\nTEST MODE, not a fiscal receipt\n"
+    },
+    {
+      "name": "device not reached",
+      "language": "de",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000008",
+        "listId": "00000000-0000-4000-8000-000000000703",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 300,
+        "tenderedCents": 500,
+        "changeCents": 200,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Kaffee",
+            "kind": "product",
+            "priceCents": 150,
+            "quantity": 2,
+            "totalCents": 300
+          }
+        ],
+        "fiscal": {
+          "till": "TAPSALE-1A2B3C4D5E6F",
+          "error": "Keine Verbindung zur TSE",
+          "isTest": false
+        },
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "Musikverein Harmonie e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Festplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "St.-Nr. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Bar am Sportplatz",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Vereinsheim",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Beleg 1A2B3C4D",
+          "right": "21.06.2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Kaffee",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × 1,50\u00A0€",
+          "right": "3,00\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Summe",
+          "right": "3,00\u00A0€",
+          "strong": true
+        },
+        {
+          "kind": "pair",
+          "left": "Bar gegeben",
+          "right": "5,00\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Rückgeld",
+          "right": "2,00\u00A0€",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Steuerfrei nach § 19 UStG",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "TSE ausgefallen",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Keine Verbindung zur TSE",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Beginn",
+          "right": "2026-06-20T22:05:00Z",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Ende",
+          "right": "2026-06-20T22:05:00Z",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Kasse",
+          "right": "TAPSALE-1A2B3C4D5E6F",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Bis bald!",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "   Musikverein Harmonie e. V.\n         Am Festplatz 1\n       12345 Musterstadt\n      St.-Nr. 12/345/67890\n       Bar am Sportplatz\n          Vereinsheim\n--------------------------------\nBeleg 1A2B3C4D  21.06.2026 00:05\nAnna                     Kasse 1\n--------------------------------\nKaffee\n  2 × 1,50 €              3,00 €\n--------------------------------\nSumme                     3,00 €\nBar gegeben               5,00 €\nRückgeld                  2,00 €\nSteuerfrei nach § 19 UStG\n--------------------------------\n        TSE ausgefallen\n    Keine Verbindung zur TSE\nBeginn      2026-06-20T22:05:00Z\nEnde        2026-06-20T22:05:00Z\nKasse       TAPSALE-1A2B3C4D5E6F\n--------------------------------\n           Bis bald!\n",
+      "print42": "        Musikverein Harmonie e. V.\n              Am Festplatz 1\n            12345 Musterstadt\n           St.-Nr. 12/345/67890\n            Bar am Sportplatz\n               Vereinsheim\n------------------------------------------\nBeleg 1A2B3C4D            21.06.2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nKaffee\n  2 × 1,50 €                        3,00 €\n------------------------------------------\nSumme                               3,00 €\nBar gegeben                         5,00 €\nRückgeld                            2,00 €\nSteuerfrei nach § 19 UStG\n------------------------------------------\n             TSE ausgefallen\n         Keine Verbindung zur TSE\nBeginn                2026-06-20T22:05:00Z\nEnde                  2026-06-20T22:05:00Z\nKasse                 TAPSALE-1A2B3C4D5E6F\n------------------------------------------\n                Bis bald!\n",
+      "share": "Musikverein Harmonie e. V.\nAm Festplatz 1\n12345 Musterstadt\nSt.-Nr. 12/345/67890\nBar am Sportplatz\nVereinsheim\n\nBeleg 1A2B3C4D: 21.06.2026 00:05\nAnna: Kasse 1\n\nKaffee\n2 × 1,50\u00A0€: 3,00\u00A0€\n\nSumme: 3,00\u00A0€\nBar gegeben: 5,00\u00A0€\nRückgeld: 2,00\u00A0€\nSteuerfrei nach § 19 UStG\n\nTSE ausgefallen\nKeine Verbindung zur TSE\nBeginn: 2026-06-20T22:05:00Z\nEnde: 2026-06-20T22:05:00Z\nKasse: TAPSALE-1A2B3C4D5E6F\n\nBis bald!\n"
+    },
+    {
+      "name": "device not reached",
+      "language": "en",
+      "sale": {
+        "id": "1a2b3c4d-0000-4000-8000-000000000008",
+        "listId": "00000000-0000-4000-8000-000000000703",
+        "kind": "sale",
+        "seller": {
+          "id": "7",
+          "name": "Anna"
+        },
+        "device": "Kasse 1",
+        "soldAt": "2026-06-20T22:05:00.000Z",
+        "recordedAt": "0001-01-01T00:00:00.000Z",
+        "totalCents": 300,
+        "tenderedCents": 500,
+        "changeCents": 200,
+        "lines": [
+          {
+            "productId": "00000000-0000-4000-8000-000000000710",
+            "versionId": "00000000-0000-4000-8000-000000000711",
+            "name": "Kaffee",
+            "kind": "product",
+            "priceCents": 150,
+            "quantity": 2,
+            "totalCents": 300
+          }
+        ],
+        "fiscal": {
+          "till": "TAPSALE-1A2B3C4D5E6F",
+          "error": "Keine Verbindung zur TSE",
+          "isTest": false
+        },
+        "revision": 0
+      },
+      "rows": [
+        {
+          "kind": "center",
+          "left": "Musikverein Harmonie e. V.",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Am Festplatz 1",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "12345 Musterstadt",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Tax no. 12/345/67890",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Bar am Sportplatz",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Vereinsheim",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Receipt 1A2B3C4D",
+          "right": "21/06/2026 00:05",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Anna",
+          "right": "Kasse 1",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Kaffee",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "  2 × €1.50",
+          "right": "€3.00",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Total",
+          "right": "€3.00",
+          "strong": true
+        },
+        {
+          "kind": "pair",
+          "left": "Cash given",
+          "right": "€5.00",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Change",
+          "right": "€2.00",
+          "strong": false
+        },
+        {
+          "kind": "text",
+          "left": "Steuerfrei nach § 19 UStG",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Security device (TSE) not available",
+          "right": null,
+          "strong": true
+        },
+        {
+          "kind": "center",
+          "left": "Keine Verbindung zur TSE",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Start",
+          "right": "2026-06-20T22:05:00Z",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "End",
+          "right": "2026-06-20T22:05:00Z",
+          "strong": false
+        },
+        {
+          "kind": "pair",
+          "left": "Till",
+          "right": "TAPSALE-1A2B3C4D5E6F",
+          "strong": false
+        },
+        {
+          "kind": "line",
+          "left": "",
+          "right": null,
+          "strong": false
+        },
+        {
+          "kind": "center",
+          "left": "Bis bald!",
+          "right": null,
+          "strong": false
+        }
+      ],
+      "print32": "   Musikverein Harmonie e. V.\n         Am Festplatz 1\n       12345 Musterstadt\n      Tax no. 12/345/67890\n       Bar am Sportplatz\n          Vereinsheim\n--------------------------------\nReceipt 1A2B3C4D\n                21/06/2026 00:05\nAnna                     Kasse 1\n--------------------------------\nKaffee\n  2 × €1.50                €3.00\n--------------------------------\nTotal                      €3.00\nCash given                 €5.00\nChange                     €2.00\nSteuerfrei nach § 19 UStG\n--------------------------------\n   Security device (TSE) not\n           available\n    Keine Verbindung zur TSE\nStart       2026-06-20T22:05:00Z\nEnd         2026-06-20T22:05:00Z\nTill        TAPSALE-1A2B3C4D5E6F\n--------------------------------\n           Bis bald!\n",
+      "print42": "        Musikverein Harmonie e. V.\n              Am Festplatz 1\n            12345 Musterstadt\n           Tax no. 12/345/67890\n            Bar am Sportplatz\n               Vereinsheim\n------------------------------------------\nReceipt 1A2B3C4D          21/06/2026 00:05\nAnna                               Kasse 1\n------------------------------------------\nKaffee\n  2 × €1.50                          €3.00\n------------------------------------------\nTotal                                €3.00\nCash given                           €5.00\nChange                               €2.00\nSteuerfrei nach § 19 UStG\n------------------------------------------\n   Security device (TSE) not available\n         Keine Verbindung zur TSE\nStart                 2026-06-20T22:05:00Z\nEnd                   2026-06-20T22:05:00Z\nTill                  TAPSALE-1A2B3C4D5E6F\n------------------------------------------\n                Bis bald!\n",
+      "share": "Musikverein Harmonie e. V.\nAm Festplatz 1\n12345 Musterstadt\nTax no. 12/345/67890\nBar am Sportplatz\nVereinsheim\n\nReceipt 1A2B3C4D: 21/06/2026 00:05\nAnna: Kasse 1\n\nKaffee\n2 × €1.50: €3.00\n\nTotal: €3.00\nCash given: €5.00\nChange: €2.00\nSteuerfrei nach § 19 UStG\n\nSecurity device (TSE) not available\nKeine Verbindung zur TSE\nStart: 2026-06-20T22:05:00Z\nEnd: 2026-06-20T22:05:00Z\nTill: TAPSALE-1A2B3C4D5E6F\n\nBis bald!\n"
     }
   ]
 }

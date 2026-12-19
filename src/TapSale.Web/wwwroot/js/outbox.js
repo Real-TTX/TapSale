@@ -61,11 +61,18 @@
     retry: async (owner, ids = null, change = sale => sale) => put((await all(owner)).filter(e => e.state === 'refused' && (!ids || ids.includes(e.id)))
       .map(e => ({ ...e, state: 'pending', sale: e.sale ? change(e.sale) : e.sale, error: undefined, message: undefined }))),
     remove,
+    /** Changes what is sent of a sale that is still here: a till that goes on without the signature says so, and it is not signed afterwards. */
+    change: (id, change) => run('sales', 'readwrite', s => {
+      const request = s.get(id);
+      request.onsuccess = () => { if (request.result?.sale) s.put({ ...request.result, sale: change(request.result.sale) }); };
+      return request;
+    }),
     remember: (key, value) => run('state', 'readwrite', s => s.put({ key, value })),
     recall: async key => (await run('state', 'readonly', s => s.get(key)))?.value,
 
-    /** Sends what waits. post(path, body) is the till's: it answers { status, body }. Returns why it stopped: null (nothing waits any more), 'network', 'signedOut'. */
-    async send(owner, post) {
+    /** Sends what waits. post(path, body) is the till's: it answers { status, body }; taken(result) hears the answer for every sale. Returns why it stopped: null (nothing
+        waits any more), 'network', 'signedOut'. */
+    async send(owner, post, taken = () => {}) {
       const old = await this.sendOld(owner, post);
       if (old) return old;
       for (;;) {
@@ -74,20 +81,22 @@
         // what came from the TapSale of before goes its own way
         const legacy = entries.filter(e => e.legacy), today = entries.filter(e => !e.legacy);
         for (const [part, path, body] of [[today, 'sales', e => e.sale], [legacy, 'legacy-sales', e => e.legacy]]) {
-          const stop = part.length ? await this.batch(part, path, body, post) : null;
+          const stop = part.length ? await this.batch(part, path, body, post, taken) : null;
           if (stop) return stop;
         }
       }
     },
 
-    async batch(entries, path, body, post) {
-      const answer = await post(path, { sales: entries.map(body) });
+    async batch(entries, path, body, post, heard = () => {}) {
+      // the clock of this device goes with them: the server sees how long ago a sale was made, however wrong the clock is
+      const answer = await post(path, { sentAt: new Date().toISOString(), sales: entries.map(body) });
       if (answer.status === 401) return 'signedOut';
       if (answer.status === 200 && answer.body?.results?.length === entries.length) {
         const taken = [], refused = [];
         answer.body.results.forEach((result, i) => (result.state === 'refused' ? refused.push({ ...entries[i], state: 'refused', error: result.error, message: result.message }) : taken.push(entries[i].id)));
         if (refused.length) await put(refused);
         if (taken.length) await remove(taken);
+        answer.body.results.forEach(heard);
         return null;
       }
       // no answer, a busy or broken server, a server without room, an app that is switched off, or a refusal that names no `error` (a proxy, another site): that is no
@@ -96,7 +105,7 @@
       // the batch as a whole was refused: one by one, so that only the sale it is about is held up
       if (entries.length > 1) {
         for (const entry of entries) {
-          const stop = await this.batch([entry], path, body, post);
+          const stop = await this.batch([entry], path, body, post, heard);
           if (stop) return stop;
         }
         return null;

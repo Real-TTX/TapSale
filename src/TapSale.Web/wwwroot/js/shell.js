@@ -1,5 +1,5 @@
 /* TapSale on every page: where it lives in its host (#ts-shell), its texts, the service worker that starts the till without a network, and what happens at sign-out.
-   window.TapSale = { base, api, person, language, t(key, ...values), id() } for the scripts of the pages. */
+   window.TapSale = { base, api, person, language, t(key, ...values), id(), till() } for the scripts of the pages. */
 (() => {
   'use strict';
 
@@ -25,6 +25,17 @@
       return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
     },
   };
+
+  /* Which till this browser is, for a list with a security device (TSE): made once, the same for everybody who signs in here. The forms that move cash carry it too. */
+  let till = null;
+  TapSale.till = () => {
+    try {
+      till ??= localStorage.getItem('tapsale-till') ?? TapSale.id();
+      localStorage.setItem('tapsale-till', till);
+    } catch { till ??= TapSale.id(); /* a browser that keeps nothing */ }
+    return till;
+  };
+  document.querySelectorAll('[data-till-id]').forEach(field => { field.value = TapSale.till(); });
 
   if ('serviceWorker' in navigator && window.isSecureContext && TapSale.person) {
     navigator.serviceWorker.register(`${base}/sw.js`, { scope: `${base}/` }).catch(() => { /* the till works without it, but does not start offline */ });

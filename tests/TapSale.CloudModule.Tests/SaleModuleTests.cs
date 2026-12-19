@@ -84,7 +84,7 @@ public sealed class SaleModuleTests : IAsyncLifetime
 
         foreach (var page in TapSaleWeb.PageNames.Where(p => p is not ("/Till/Receipt" or "/Till/Category" or "/Till/Product") && !Regex.IsMatch(p, "/Till/List(Categories|Settings|Sharing)?$")))
         {
-            var path = page switch { "/Till/Sale" => "Sale", "/Till/Shift" => "Sale/Shift", "/Till/ListNew" => "Lists/New", _ => page["/Till/".Length..] };
+            var path = page switch { "/Till/Sale" => "Sale", "/Till/Shift" => "Sale/Shift", "/Till/ListNew" => "Lists/New", "/Till/Fiscal" => "Tse", _ => page["/Till/".Length..] };
             var answer = await anna.GetAsync("/TapSale/" + path);
             var html = await answer.Content.ReadAsStringAsync();
             Assert.True(answer.StatusCode == HttpStatusCode.OK, $"{path}: {(int)answer.StatusCode}");
