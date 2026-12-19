@@ -111,4 +111,14 @@ Nothing above changed its meaning; this is what it left open.
 - **Codes not named above**: 401 `unauthorized` · 413 `too_large` · 507 `storage_full` · 422 `invalid` with `field` `role` or `person` for members.
 - **In MatCloud** the answers before TapSale is reached are MatCloud's own: 401 (the device is signed out), 403 (the app is switched off, or the token belongs to another app)
   and 507 (the plan is full) carry `{ "message": "…" }` in German without `error`. Go by the status there. `version` of `GET me` is the version of the module.
+- **A refused shift** (409 `shift_open`: the person has another open one at this list): the client sends the sales it made in that shift without `shiftId` and does not send
+  the closing of the shift; it tells the person. The sales are not refused one by one.
+- **A 4xx without `error`** is not yet an answer of TapSale (MatCloud's guard, a proxy, another site): the client asks `GET me` first, and the refusal counts only if
+  TapSale answers there. A 401 there signs the connection out; anything else keeps the call in the outbox.
+- **The same `id` after a refusal**: a refused sale is not stored, so its `id` stays free. Sent again with what was wrong put right (e.g. without the `shiftId` of a shift
+  the server never opened, `shift_unknown`), it is accepted.
+- **Days** in reports, CSV files and "today" are those of `me.timeZone`, on every device, so the same list shows the same numbers in the web, on the desktop and on the phone.
+  A list that is kept on the device only uses the zone of the device.
+- **Refused sales** are not in the numbers.
+- **The average** of a sale is revenue / (sales - cancellations), rounded half away from zero; there is none when that count is 0. The report of the web shows no average.
 - `GET lists` orders lists by name, categories and products by `sortOrder`, then name. `GET wait` with `timeout` above 30 waits 30 s.

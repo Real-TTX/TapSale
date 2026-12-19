@@ -135,6 +135,31 @@ public sealed class SalesTests(TapSaleFactory factory) : IClassFixture<TapSaleFa
         Assert.Equal(SaleErrors.ShiftUnknown, (await ben.SellAsync(AppClient.Sale(list, shift: second.Id)))[0].Error);
     }
 
+    /// <summary>A shift the server never opened (its opening was refused, or never arrived): the sale is refused, and the same sale without the shift is taken, once.</summary>
+    [DbFact]
+    public async Task A_sale_of_an_unknown_shift_is_taken_without_it_under_the_same_id()
+    {
+        var anna = await NewAsync("Anna");
+        var list = await anna.ListAsync();
+        await anna.OpenShiftAsync(list.Id);
+        var other = Guid.NewGuid();
+        await (await anna.PutAsync($"shifts/{other}", new ShiftInput { ListId = list.Id, OpeningCents = 0 })).IsAsync(409, "shift_open");
+
+        var sale = AppClient.Sale(list, shift: other);
+        for (var i = 0; i < 2; i++)
+        {
+            var refused = (await anna.SellAsync(sale))[0];
+            Assert.Equal((sale.Id, SaleState.Refused, SaleErrors.ShiftUnknown), (refused.Id, refused.State, refused.Error));
+        }
+
+        Assert.Empty((await anna.FeedAsync(list.Id)).Sales);
+        Assert.Equal(SaleState.Accepted, (await anna.SellAsync(sale with { ShiftId = null }))[0].State);
+        Assert.Equal(SaleState.Duplicate, (await anna.SellAsync(sale with { ShiftId = null }))[0].State);
+        var stored = Assert.Single((await anna.FeedAsync(list.Id)).Sales);
+        Assert.Equal(sale.Id, stored.Id);
+        Assert.Null(stored.ShiftId);
+    }
+
     /// <summary>REVIEW 7: two taps at once booked two cancellations.</summary>
     [DbFact]
     public async Task A_sale_is_cancelled_once_also_by_many_at_the_same_moment()

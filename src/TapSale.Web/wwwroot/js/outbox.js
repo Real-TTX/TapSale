@@ -90,8 +90,9 @@
         if (taken.length) await remove(taken);
         return null;
       }
-      // no answer, a busy or broken server, a server without room, an app that is switched off: later. The sales wait.
-      if (!answer.status || answer.status >= 500 || [403, 404, 408, 429].includes(answer.status)) return 'network';
+      // no answer, a busy or broken server, a server without room, an app that is switched off, or a refusal that names no `error` (a proxy, another site): that is no
+      // answer of TapSale. Later: the sales wait.
+      if (!answer.status || answer.status >= 500 || [403, 404, 408, 429].includes(answer.status) || !answer.body?.error) return 'network';
       // the batch as a whole was refused: one by one, so that only the sale it is about is held up
       if (entries.length > 1) {
         for (const entry of entries) {
@@ -100,7 +101,7 @@
         }
         return null;
       }
-      await put([{ ...entries[0], state: 'refused', error: answer.body?.error ?? 'invalid', message: answer.body?.message ?? `HTTP ${answer.status}` }]);
+      await put([{ ...entries[0], state: 'refused', error: answer.body.error, message: answer.body.message ?? `HTTP ${answer.status}` }]);
       return null;
     },
 
