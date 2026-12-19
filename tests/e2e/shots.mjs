@@ -46,7 +46,7 @@ if (!list) {
 const cola = list.products[0].id, sale = (await admin.feed(list.id)).find(s => s.kind === 'sale' && s.lines.length > 1).id;
 
 const pages = {
-  Sale: '/Sale', Shift: `/Sale/Shift?list=${list.id}`, History: '/History', Receipt: `/History/${sale}`, Reports: '/Reports?all=1', Lists: '/Lists', ListNew: '/Lists/New', List: `/Lists/${list.id}`,
+  Sale: `/Sale?list=${list.id}`, Shift: `/Sale/Shift?list=${list.id}`, History: '/History', Receipt: `/History/${sale}`, Reports: '/Reports?all=1', Lists: '/Lists', ListNew: '/Lists/New', List: `/Lists/${list.id}`,
   Categories: `/Lists/${list.id}/Categories`, Sharing: `/Lists/${list.id}/Sharing`, Settings: `/Lists/${list.id}/Settings`, Product: `/Lists/${list.id}/Product/${cola}`, Help: '/Help',
   Account: '/Account', Password: '/Account/Password', Data: '/Account/Data', Apps: '/Account/Apps', Users: '/Admin/Users', User: '/Admin/Users/Edit', Connections: '/Admin/Connections', Appearance: '/Admin/Appearance', System: '/Admin/System',
 };
@@ -79,13 +79,13 @@ async function fill(page) {
 
 if (readme) {
   await open(1280, 800, 'light', async page => {
-    await signIn(page, base); await page.waitForSelector('.product-card'); await fill(page); await shot(page, 'till', false);
+    await signIn(page, base); await page.goto(base + pages.Sale); await page.waitForSelector('.product-card'); await fill(page); await shot(page, 'till', false);
     await page.click('#payBar'); await page.click('[data-cash="2000"]'); await shot(page, 'payment', false);
     for (const [name, url] of [['report', pages.Reports], ['history', pages.History], ['products', pages.List], ['sharing', pages.Sharing]]) { await page.goto(base + url); await shot(page, name, false); }
   });
-  await open(1280, 800, 'dark', async page => { await signIn(page, base); await page.waitForSelector('.product-card'); await fill(page); await shot(page, 'till-dark', false); });
+  await open(1280, 800, 'dark', async page => { await signIn(page, base); await page.goto(base + pages.Sale); await page.waitForSelector('.product-card'); await fill(page); await shot(page, 'till-dark', false); });
   await open(390, 844, 'light', async page => {
-    await signIn(page, base); await page.waitForSelector('.product-card'); await fill(page); await page.evaluate(() => document.querySelector('.mat-main').scrollTo(0, 0)); await shot(page, 'phone-till', false);
+    await signIn(page, base); await page.goto(base + pages.Sale); await page.waitForSelector('.product-card'); await fill(page); await page.evaluate(() => document.querySelector('.mat-main').scrollTo(0, 0)); await shot(page, 'phone-till', false);
     await page.click('#payBar'); await page.click('[data-cash="2000"]'); await shot(page, 'phone-payment', false);
   }, { hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 } else {

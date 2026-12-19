@@ -39,3 +39,6 @@
 .ts-apphead { display: flex; align-items: center; gap: var(--mat-space-4); }
 .ts-apphead div { display: grid; }
 .ts-apphead strong { font-size: var(--mat-fs-xl); }
+
+/* the button under the facts of the installation */
+.mat-kv + form { margin-top: var(--mat-space-4); }
