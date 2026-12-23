@@ -136,18 +136,22 @@ public sealed class ProductRow : Audited
     public int SortOrder { get; set; }
 
     public bool IsActive { get; set; } = true;
-
-    public List<VersionRow> Versions { get; set; } = [];
 }
 
-/// <summary>One state of name, price, kind and tax rate of a product, kept for good: a sale names the one it was sold with.</summary>
+/// <summary>
+/// One state of name, price, kind and tax rate of a product, kept for good: a sale names the one it was sold with. It belongs to the list and stays when its product is
+/// deleted: a till that had no network then still brings sales of it.
+/// </summary>
 public sealed class VersionRow : Audited
 {
     public Guid Id { get; set; }
 
-    public Guid ProductId { get; set; }
+    public Guid ListId { get; set; }
 
-    public ProductRow? Product { get; set; }
+    public ListRow? List { get; set; }
+
+    /// <summary>The product it is a state of; there may be no such product any more.</summary>
+    public Guid ProductId { get; set; }
 
     public string Name { get; set; } = string.Empty;
 

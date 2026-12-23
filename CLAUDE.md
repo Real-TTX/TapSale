@@ -47,6 +47,8 @@ Rules, kept by `tests/TapSale.Tests/Rules/ArchitectureTests.cs`:
   (§ 14c UStG, BFH XI R 41/12), so no default, no proposal by country, and no word about tax where there is no rate.
 - **A field an old app does not know stays** when its `PUT` leaves it out (`taxRate`, `barcode`, `receiptHeader`, `receiptFooter`); `-1` and `""` take it away.
 - **A product version never changes.** Name, price, kind and tax rate belong to it; another one of them means a new `versionId`. The server computes names and totals from the version.
+  It belongs to the list, without a foreign key to its product, and stays when that is deleted: a till without a network may have sold it already. And one that was replaced never
+  becomes the present one again: a device that was offline over the new price sends the old one with every other change (`ListService.SaveProductAsync`).
 - **An answer per sale** (`SaleService.TakeAsync`): accepted, duplicate or refused with a reason. A refused sale never stops the others.
 - A sale names its shift; the server never guesses one. One open shift per person and list (partial unique index), one cancellation per sale (unique index), a closed shift
   does not change any more.

@@ -100,6 +100,35 @@ public sealed class AppApiTests(TapSaleFactory factory) : IClassFixture<TapSaleF
         Assert.Equal(250, (await anna.FeedAsync(list.Id)).Sales.Single().TotalCents);
     }
 
+    /// <summary>A device without a network sends the whole product with the version it knew, also when only the colour changed: that brought the old price back to every till.</summary>
+    [DbFact]
+    public async Task An_old_version_changes_the_rest_and_never_the_price()
+    {
+        var anna = await NewAsync("Anna");
+        var list = await anna.ListAsync();
+        var cola = list.Products.Single(p => p.Name == "Cola");
+        var path = $"lists/{list.Id}/products/{cola.Id}";
+        var drinks = new Category { Id = Guid.NewGuid(), Name = "Drinks" };
+        await (await anna.PutAsync($"lists/{list.Id}/categories/{drinks.Id}", drinks)).AsAsync<Category>();
+        var dearer = await (await anna.PutAsync(path, cola with { VersionId = Guid.NewGuid(), Name = "Cola 0.5 l", PriceCents = 350, TaxRate = 1900 })).AsAsync<Product>();
+
+        var late = cola with { Color = "#0000FF", Icon = "drink", Barcode = "LOS-7", CategoryId = drinks.Id, SortOrder = 50, IsActive = false };
+        var answer = await (await anna.PutAsync(path, late)).AsAsync<Product>();
+        Assert.Equal((350L, dearer.VersionId, "#0000FF"), (answer.PriceCents, answer.VersionId, answer.Color));
+        Assert.Equal(dearer with { Color = "#0000FF", Icon = "drink", Barcode = "LOS-7", CategoryId = drinks.Id, SortOrder = 50, IsActive = false }, answer);
+
+        // the same call once more changes nothing, and an old version is as fixed as the present one
+        var now = (await anna.ReadAsync<ListsAnswer>("lists")).Lists.Single();
+        Assert.Equal(answer, now.Products.Single(p => p.Id == cola.Id));
+        Assert.Equal(answer, await (await anna.PutAsync(path, late)).AsAsync<Product>());
+        await (await anna.PutAsync(path, late with { PriceCents = 300 })).IsAsync(409, "version_conflict");
+        Assert.Equal(now.Revision, (await anna.ReadAsync<ListsAnswer>("lists")).Lists.Single().Revision);
+
+        // what was sold with either of them counts with its own price
+        Assert.All(await anna.SellAsync(AppClient.Sale(list), AppClient.Sale(now, product: "Cola 0.5 l")), r => Assert.Equal(SaleState.Accepted, r.State));
+        Assert.Equal([250L, 350L], (await anna.FeedAsync(list.Id)).Sales.Select(s => s.TotalCents));
+    }
+
     [DbTheory]
     [InlineData("priceCents", """{"versionId":"11111111-1111-4111-8111-111111111111","name":"x","priceCents":-1}""")]
     [InlineData("priceCents", """{"versionId":"11111111-1111-4111-8111-111111111111","name":"x","priceCents":100000000}""")]
@@ -139,6 +168,25 @@ public sealed class AppApiTests(TapSaleFactory factory) : IClassFixture<TapSaleF
         Assert.Null((await (await anna.PutAsync($"lists/{list.Id}/products/{tea.Id}", tea with { IsActive = false })).AsAsync<Product>()).CategoryId);
     }
 
+    /// <summary>The server answered the products category by category, the apps place them by their number alone: the browser and the phone showed other places.</summary>
+    [DbFact]
+    public async Task Products_come_in_their_own_order_whatever_their_category()
+    {
+        var anna = await NewAsync("Anna");
+        var list = await anna.ListAsync();
+        var (drinks, food) = (new Category { Id = Guid.NewGuid(), Name = "Drinks", SortOrder = 10 }, new Category { Id = Guid.NewGuid(), Name = "Food", SortOrder = 20 });
+        await (await anna.PutAsync($"lists/{list.Id}/categories/{drinks.Id}", drinks)).AsAsync<Category>();
+        await (await anna.PutAsync($"lists/{list.Id}/categories/{food.Id}", food)).AsAsync<Category>();
+        var tea = await anna.ProductAsync(list.Id, "Tea", 200, category: drinks.Id);
+        var roll = await anna.ProductAsync(list.Id, "Roll", 300, category: food.Id);
+        var cola = list.Products.Single(p => p.Name == "Cola");
+        async Task<IEnumerable<string>> NamesAsync() => (await anna.ReadAsync<ListsAnswer>("lists")).Lists.Single().Products.Select(p => p.Name);
+
+        Assert.Equal(["Cola", "Cup back", "Roll", "Tea"], await NamesAsync()); // all of them have the number 0: by name
+        Assert.Equal(HttpStatusCode.NoContent, (await anna.PutAsync($"lists/{list.Id}/order", new OrderInput { Products = [cola.Id, roll.Id, tea.Id] })).StatusCode);
+        Assert.Equal(["Cola", "Roll", "Tea", "Cup back"], await NamesAsync());
+    }
+
     [DbFact]
     public async Task What_was_sold_is_not_deleted_by_accident()
     {
@@ -153,6 +201,34 @@ public sealed class AppApiTests(TapSaleFactory factory) : IClassFixture<TapSaleF
         Assert.Equal(HttpStatusCode.NoContent, (await anna.DeleteAsync($"lists/{list.Id}?sales=true")).StatusCode);
         Assert.Empty((await anna.ReadAsync<ListsAnswer>("lists")).Lists);
         await (await anna.GetAsync($"lists/{list.Id}/feed")).IsAsync(404, "not_found");
+    }
+
+    /// <summary>
+    /// A till without a network sells what somebody deletes meanwhile: the server knows of no sale yet, so the product goes. Its versions went with it, and every sale of that till
+    /// was refused for good: the money was missing in the report and in the shift.
+    /// </summary>
+    [DbFact]
+    public async Task What_was_sold_before_the_product_was_deleted_counts()
+    {
+        var anna = await NewAsync("Anna");
+        var ben = await NewAsync("Ben");
+        var list = await anna.ListAsync();
+        await anna.ShareAsync(list.Id, ben, ListRole.Seller);
+        var cola = list.Products.Single(p => p.Name == "Cola");
+        var shift = await ben.OpenShiftAsync(list.Id);
+        var late = AppClient.Sale(list, quantity: 2, shift: shift.Id);
+        Assert.Equal(HttpStatusCode.NoContent, (await anna.DeleteAsync($"lists/{list.Id}/products/{cola.Id}")).StatusCode);
+
+        Assert.Equal((SaleState.Accepted, null), (await ben.SellAsync(late)).Select(r => (r.State, r.Error)).Single());
+        var sold = (await anna.FeedAsync(list.Id)).Sales.Single();
+        Assert.Equal((late.Id, 500L, shift.Id), (sold.Id, sold.TotalCents, sold.ShiftId!.Value));
+        Assert.Equal(("Cola", 250L, cola.Id, cola.VersionId), sold.Lines.Select(l => (l.Name, l.PriceCents, l.ProductId, l.VersionId)).Single());
+        Assert.DoesNotContain((await anna.ReadAsync<ListsAnswer>("lists")).Lists.Single().Products, p => p.Name == "Cola");
+
+        // it is a sale like any other: it can be cancelled, and a device that brings the product back has its price
+        await (await anna.PostAsync($"sales/{late.Id}/cancel", new CancelInput { Id = Guid.NewGuid() })).AsAsync<Sale>(HttpStatusCode.Created);
+        Assert.Equal(cola with { Color = "#0000FF" }, await (await anna.PutAsync($"lists/{list.Id}/products/{cola.Id}", cola with { Color = "#0000FF" })).AsAsync<Product>());
+        await (await anna.DeleteAsync($"lists/{list.Id}/products/{cola.Id}")).IsAsync(409, "has_sales");
     }
 
     [DbFact]

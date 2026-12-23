@@ -512,6 +512,9 @@ namespace TapSale.Data.Migrations
                     b.Property<int>("Kind")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("ListId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -533,6 +536,8 @@ namespace TapSale.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ListId");
 
                     b.HasIndex("ProductId");
 
@@ -1045,13 +1050,13 @@ namespace TapSale.Data.Migrations
 
             modelBuilder.Entity("TapSale.Data.VersionRow", b =>
                 {
-                    b.HasOne("TapSale.Data.ProductRow", "Product")
-                        .WithMany("Versions")
-                        .HasForeignKey("ProductId")
+                    b.HasOne("TapSale.Data.ListRow", "List")
+                        .WithMany()
+                        .HasForeignKey("ListId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Product");
+                    b.Navigation("List");
                 });
 
             modelBuilder.Entity("TapSale.Fiscal.BusinessRow", b =>
@@ -1130,11 +1135,6 @@ namespace TapSale.Data.Migrations
                     b.Navigation("Members");
 
                     b.Navigation("Products");
-                });
-
-            modelBuilder.Entity("TapSale.Data.ProductRow", b =>
-                {
-                    b.Navigation("Versions");
                 });
 
             modelBuilder.Entity("TapSale.Data.SaleRow", b =>

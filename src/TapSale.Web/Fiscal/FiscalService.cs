@@ -129,7 +129,7 @@ public sealed class FiscalService(TapSaleDb db, FiskalyClient tse, FiscalSecrets
         }
 
         var wanted = (input.Lines ?? []).Select(l => l.VersionId).ToList();
-        var versions = await db.Versions.AsNoTracking().Where(v => wanted.Contains(v.Id) && v.Product!.ListId == list.Id).ToDictionaryAsync(v => v.Id, Mapping.Record, ct);
+        var versions = await db.Versions.AsNoTracking().Where(v => wanted.Contains(v.Id) && v.ListId == list.Id).ToDictionaryAsync(v => v.Id, Mapping.Record, ct);
         var lines = (input.Lines ?? []).Where(l => versions.ContainsKey(l.VersionId) && l.Quantity is >= Limits.MinQuantity and <= Limits.MaxQuantity).Select(l =>
         {
             var v = versions[l.VersionId];

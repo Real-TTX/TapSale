@@ -131,7 +131,7 @@ public sealed class SaleService(TapSaleDb db, ListService lists, LiveSignals sig
             // a version never changes, so what one sale of the batch looked up serves the next; one that is missing may have come since
             if (!known.TryGetValue(input.ListId, out var versions) || input.Lines.Any(l => !versions.ContainsKey(l.VersionId)))
             {
-                known[input.ListId] = versions = await db.Versions.AsNoTracking().Where(v => v.Product!.ListId == input.ListId).ToDictionaryAsync(v => v.Id, Mapping.Record, ct);
+                known[input.ListId] = versions = await db.Versions.AsNoTracking().Where(v => v.ListId == input.ListId).ToDictionaryAsync(v => v.Id, Mapping.Record, ct);
             }
 
             var sale = SaleRules.Compute(input, versions.GetValueOrDefault, Now);

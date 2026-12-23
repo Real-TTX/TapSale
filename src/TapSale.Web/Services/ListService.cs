@@ -76,7 +76,6 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
     private static SaleList Record(ListRow l, long personId, Dictionary<long, FiscalSeller> sellers)
     {
         var role = l.OwnerId == personId ? ListRole.Owner : l.Members.First(m => m.PersonId == personId).Role;
-        var order = l.Categories.ToDictionary(c => c.Id, c => c.SortOrder);
         return new SaleList
         {
             Id = l.Id,
@@ -92,8 +91,7 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
             MemberCount = l.Members.Count,
             Scope = role == ListRole.Seller ? SaleScope.Own : SaleScope.All,
             Categories = [.. l.Categories.OrderBy(c => c.SortOrder).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).Select(Mapping.Record)],
-            Products = [.. l.Products.OrderBy(p => p.CategoryId is { } c ? order.GetValueOrDefault(c) : int.MaxValue).ThenBy(p => p.SortOrder)
-                .ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).Select(Mapping.Record)],
+            Products = [.. l.Products.OrderBy(p => p.SortOrder).ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).Select(Mapping.Record)],
             Revision = l.Revision,
             UpdatedAt = Mapping.Moment(l.UpdateDate),
         };
@@ -162,6 +160,12 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
                 if (list.IsFiscal || !await CanChangeCurrencyAsync(id, list.Currency, currency, ct))
                 {
                     return Problem.Conflict("currency_fixed", "Lists.Currency.Fixed");
+                }
+
+                if (Currencies.Of(list.Currency).Digits != Currencies.Of(currency).Digits)
+                {
+                    // only the prices of deleted products are left: they would be other amounts now, so a sale of one that still comes is refused
+                    await db.Versions.Where(v => v.ListId == id).ExecuteDeleteAsync(ct);
                 }
 
                 list.Currency = currency;
@@ -298,9 +302,10 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
     // ---- products ----------------------------------------------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Makes or changes a product. Its version names its name, price, kind and tax rate for good: a known <see cref="Product.VersionId"/> with other ones is a conflict. A tax
-    /// rate or barcode that is left out stays (an app from before knows neither); <see cref="TaxRates.None"/> and an empty code take them away. A category the
-    /// list does not have (any more) is left out; the picture is not the product's to change here.
+    /// Makes or changes a product. Its version names its name, price, kind and tax rate for good: a known <see cref="Product.VersionId"/> with other ones is a conflict, and one
+    /// that was the product's before never becomes its present one again (only the rest is taken). A tax rate or barcode that is left out stays (an app from before knows
+    /// neither); <see cref="TaxRates.None"/> and an empty code take them away. A category the list does not have (any more) is left out; the picture is not the product's to
+    /// change here.
     /// </summary>
     public async Task<Outcome<Product>> SaveProductAsync(SaleActor me, Guid listId, Guid id, Product input, CancellationToken ct = default)
     {
@@ -353,9 +358,16 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
 
             var version = await db.Versions.AsNoTracking().FirstOrDefaultAsync(v => v.Id == input.VersionId, ct);
             var rate = input.TaxRate is { } given ? TaxRates.Clean(given) : version is not null ? version.TaxRate : product?.TaxRate;
-            if (version is not null && (version.ProductId != id || !Mapping.Record(version).IsSameAs(name, input.PriceCents, input.Kind, rate)))
+            if (version is not null && (version.ListId != listId || version.ProductId != id || !Mapping.Record(version).IsSameAs(name, input.PriceCents, input.Kind, rate)))
             {
                 return Problem.Conflict("version_conflict", "Products.VersionConflict");
+            }
+
+            // a device that had no network when the price was changed sends the version of before, whatever it changed itself: the price that counts now stays
+            var isOld = version is not null && product is not null && product.VersionId != version.Id;
+            if (isOld)
+            {
+                rate = product!.TaxRate;
             }
 
             if (list.IsFiscal && input.IsActive)
@@ -376,14 +388,18 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
             product ??= db.Products.Add(new ProductRow { Id = id, ListId = listId }).Entity;
             if (version is null)
             {
-                db.Versions.Add(new VersionRow { Id = input.VersionId, ProductId = id, Name = name, PriceCents = input.PriceCents, Kind = input.Kind, TaxRate = rate });
+                db.Versions.Add(new VersionRow { Id = input.VersionId, ListId = listId, ProductId = id, Name = name, PriceCents = input.PriceCents, Kind = input.Kind, TaxRate = rate });
             }
 
-            product.VersionId = input.VersionId;
-            product.Name = name;
-            product.PriceCents = input.PriceCents;
-            product.Kind = input.Kind;
-            product.TaxRate = rate;
+            if (!isOld)
+            {
+                product.VersionId = input.VersionId;
+                product.Name = name;
+                product.PriceCents = input.PriceCents;
+                product.Kind = input.Kind;
+                product.TaxRate = rate;
+            }
+
             product.Barcode = code is null ? product.Barcode : code.Length == 0 ? null : code;
             product.CategoryId = input.CategoryId is { } c && await db.Categories.AnyAsync(x => x.Id == c && x.ListId == listId, ct) ? c : null;
             product.Color = input.Color;
@@ -395,7 +411,10 @@ public sealed class ListService(TapSaleDb db, PictureStore pictures, LiveSignals
         return saved.Ok ? new Outcome<Product>(saved.Value!.Products.First(p => p.Id == id), Created: saved.Created) : saved.Problem!;
     }
 
-    /// <summary>Deletes a product that was never sold; one with sales is archived instead (<see cref="Product.IsActive"/>).</summary>
+    /// <summary>
+    /// Deletes a product that was never sold; one with sales is archived instead (<see cref="Product.IsActive"/>). Its versions stay: a till without a network may have sold it
+    /// already, and those sales count when they come.
+    /// </summary>
     public async Task<Outcome<Done>> DeleteProductAsync(SaleActor me, Guid listId, Guid id, CancellationToken ct = default)
     {
         Guid? picture = null;

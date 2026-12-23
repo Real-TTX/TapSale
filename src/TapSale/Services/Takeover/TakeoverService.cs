@@ -118,22 +118,24 @@ public sealed class TakeoverService(IConfiguration configuration, AppDbContext d
                 Color = Color(p.Color), Icon = Icon(p.Icon), SortOrder = p.SortOrder, IsActive = p.IsActive, CreateDate = p.Created, CreateUserId = owner.Id,
             };
             products[p.Id] = product;
+            var states = new List<VersionRow>();
             foreach (var v in oldVersions[p.Id])
             {
-                var version = new VersionRow { Id = Guid.NewGuid(), ProductId = product.Id, Name = v.Name, PriceCents = v.PriceCents, Kind = (ProductKind)v.Kind, CreateDate = v.Created, CreateUserId = owner.Id };
+                var version = new VersionRow { Id = Guid.NewGuid(), ListId = product.ListId, ProductId = product.Id, Name = v.Name, PriceCents = v.PriceCents, Kind = (ProductKind)v.Kind, CreateDate = v.Created, CreateUserId = owner.Id };
                 versions[(p.Id, v.Version)] = version.Id;
-                product.Versions.Add(version);
+                states.Add(version);
                 db.LegacyIds.Add(new LegacyId { Kind = LegacyKind.Version, Old = p.Id, OldVersion = v.Version, NewId = version.Id });
             }
 
             // the present state has to be a version of its own
-            var present = product.Versions.FirstOrDefault(v => versions.GetValueOrDefault((p.Id, p.Version)) == v.Id && Mapping.Record(v).IsSameAs(p.Name, p.PriceCents, (ProductKind)p.Kind, null));
+            var present = states.FirstOrDefault(v => versions.GetValueOrDefault((p.Id, p.Version)) == v.Id && Mapping.Record(v).IsSameAs(p.Name, p.PriceCents, (ProductKind)p.Kind, null));
             if (present is null)
             {
-                present = new VersionRow { Id = Guid.NewGuid(), ProductId = product.Id, Name = p.Name, PriceCents = p.PriceCents, Kind = (ProductKind)p.Kind, CreateUserId = owner.Id };
-                product.Versions.Add(present);
+                present = new VersionRow { Id = Guid.NewGuid(), ListId = product.ListId, ProductId = product.Id, Name = p.Name, PriceCents = p.PriceCents, Kind = (ProductKind)p.Kind, CreateUserId = owner.Id };
+                states.Add(present);
             }
 
+            db.Versions.AddRange(states);
             product.VersionId = present.Id;
             if (await PictureAsync(folder, p.Image, product.ListId, owner.Id, ct) is { } picture)
             {

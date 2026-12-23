@@ -117,7 +117,8 @@ public sealed class TapSaleDb(DbContextOptions<TapSaleDb> options, ICurrentActor
             e.ToTable("ProductVersion");
             e.Property(x => x.Id).ValueGeneratedNever();
             e.Property(x => x.Name).HasMaxLength(Limits.ProductName);
-            e.HasOne(x => x.Product).WithMany(x => x.Versions).HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.ProductId); // no foreign key: the version outlives its product
+            e.HasOne(x => x.List).WithMany().HasForeignKey(x => x.ListId).OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<PictureRow>(e =>

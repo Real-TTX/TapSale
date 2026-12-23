@@ -50,7 +50,13 @@ Person ids are strings of the host. Icons: the set of `ProductIconCatalog` (`tag
 unknown one is shown as `tag`.
 
 **A product's version.** `versionId` names one state of name, price, kind and tax rate. A client that changes one of them makes a **new** `versionId`; every other change keeps
-it. The server keeps every version for good. A sale names the version it was sold with, so a price changed offline and the sales after it arrive right.
+it. A sale names the version it was sold with, so a price changed offline and the sales after it arrive right. The server keeps every version for good, also when its product is
+deleted: a till that had no network then may have sold it, and those sales count when they come.
+
+**An old version never counts again.** A client that had no network when somebody else changed the price still sends the product with the version it knew, whatever it changed
+itself. The server knows that version and that it is no longer the present one: it takes `barcode`, `categoryId`, `color`, `icon`, `sortOrder` and `isActive` of the call and leaves
+`versionId`, `name`, `priceCents`, `kind` and `taxRate` as they are now. The answer (200) is the product as it stands. Whoever wants the old price back makes a new version with it. A
+product that was deleted meanwhile has no present version: such a call makes it again, as it was sent.
 
 ## Currency
 
@@ -59,7 +65,8 @@ decimals an amount has** (0, 2 or 3: `350` is 3.50 €, 350 ¥, 0.350 KWD – fo
 
 - `PUT lists/{id}` without `currency` keeps the one the list has; a new list without one is in `EUR`. A code that is not in the table: 422 `invalid`, field `currency`.
 - It changes only while the list has **no sale and no shift**; and to a currency with **other decimals** only while it has no product either (the prices keep their number: 3.50 €
-  becomes 3.50 CHF). Otherwise 409 `currency_fixed`, and nothing of that call is done.
+  becomes 3.50 CHF). Otherwise 409 `currency_fixed`, and nothing of that call is done. With other decimals the versions of deleted products go too, because their prices would be
+  other amounts: a sale of one that comes later is refused (`product_unknown`).
 - A server without `"currency"` in `features` ignores the field and makes every list in euros: a client offers no other currency there ("the server needs an update").
 - A code a client does not know (a newer server): two decimals, the code as the sign.
 - **Amounts of different currencies are never added**: a report over several lists is of one currency. The CSV names the currency in a column of its own.
@@ -116,7 +123,7 @@ in the browser (`/Tse`); a client never asks for a key. The server speaks to the
 | `PUT lists/{id}` `{ name, currency?, categoryDisplayMode?, isActive?, receiptHeader?, receiptFooter? }` | made (201, the caller is the owner) or changed (200, owner or manager) → `List`; 409 `currency_fixed` ("Currency") |
 | `DELETE lists/{id}` | owner; 409 `has_sales` while it has sales, unless `?sales=true` (the app asks by typing the name) → 204 |
 | `PUT lists/{id}/categories/{id}` `Category` · `DELETE …` | owner, manager → `Category` · 204 (its products keep living without a category) |
-| `PUT lists/{id}/products/{id}` `Product` · `DELETE …` | owner, manager → `Product`; 409 `version_conflict` when `versionId` is known with another name, price, kind or tax rate · 204, or 409 `has_sales` (archive it: `isActive: false`) |
+| `PUT lists/{id}/products/{id}` `Product` · `DELETE …` | owner, manager → `Product`; 409 `version_conflict` when `versionId` is known with another name, price, kind or tax rate, or of another product or list; an old `versionId` changes no price ("A product's version") · 204, or 409 `has_sales` (archive it: `isActive: false`) |
 | `PUT lists/{id}/order` `{ categories: [id], products: [id] }` | → 204 |
 | `PUT lists/{id}/products/{id}/image` (the bytes) · `DELETE …/image` | PNG, JPEG, GIF, WebP (by content), ≤ 5 MB → `Product` with a new `imageId` · `Product` |
 | `GET images/{imageId}` | the bytes, only for people who see the list; `Cache-Control: private, immutable` |
@@ -179,4 +186,4 @@ Nothing above changed its meaning; this is what it left open.
   A list that is kept on the device only uses the zone of the device.
 - **Refused sales** are not in the numbers.
 - **The average** of a sale is revenue / (sales - cancellations), rounded half away from zero; there is none when that count is 0. The report of the web shows no average.
-- `GET lists` orders lists by name, categories and products by `sortOrder`, then name. `GET wait` with `timeout` above 30 waits 30 s.
+- `GET lists` orders lists by name, categories and products by `sortOrder`, then name; the category of a product has no say in its place. `GET wait` with `timeout` above 30 waits 30 s.

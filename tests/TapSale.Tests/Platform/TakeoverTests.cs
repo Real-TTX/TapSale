@@ -86,11 +86,12 @@ public sealed class TakeoverTests(OldServerFactory factory) : IClassFixture<OldS
         Assert.Equal(1, shifts.Count(s => s.ClosedAt is null)); // two open ones were the fault of before: the newest stays open
         Assert.Equal(Token(903), shifts.Single(s => s.ClosedAt is null).Id);
 
-        var cola = await DbAsync(db => db.Products.AsNoTracking().Include(p => p.Versions).Include(p => p.Category).SingleAsync(p => p.Name == "Cola"));
+        var cola = await DbAsync(db => db.Products.AsNoTracking().Include(p => p.Category).SingleAsync(p => p.Name == "Cola"));
+        var versions = await DbAsync(db => db.Versions.AsNoTracking().Where(v => v.ProductId == cola.Id).OrderBy(v => v.PriceCents).ToListAsync());
         Assert.Equal((250L, "drink", "Getränke"), (cola.PriceCents, cola.Icon, cola.Category!.Name));
-        Assert.Equal([200L, 250L], cola.Versions.Select(v => v.PriceCents).Order());
-        Assert.Equal(cola.VersionId, cola.Versions.Single(v => v.PriceCents == 250).Id);
-        Assert.Equal(first.Lines.First(l => l.Name == "Cola").VersionId, cola.Versions.Single(v => v.PriceCents == 200).Id);
+        Assert.Equal([(200L, list.Id), (250L, list.Id)], versions.Select(v => (v.PriceCents, v.ListId)));
+        Assert.Equal(cola.VersionId, versions[1].Id);
+        Assert.Equal(first.Lines.First(l => l.Name == "Cola").VersionId, versions[0].Id);
         var picture = await factory.WithAsync(s => s.GetRequiredService<ListService>().OpenPictureAsync(list.OwnerId, cola.ImageId!.Value));
         await using (picture!.Value.Content)
         {

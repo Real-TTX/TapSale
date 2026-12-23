@@ -70,6 +70,23 @@ public sealed class CurrencyTests(TapSaleFactory factory) : IClassFixture<TapSal
         await (await anna.PutAsync($"lists/{list.Id}", new ListInput { Currency = "CHF" })).AsAsync<SaleList>();
     }
 
+    /// <summary>The prices of deleted products stay for the sales that come late, but never into a currency where 250 is another amount.</summary>
+    [DbFact]
+    public async Task A_late_sale_keeps_its_amount_or_is_refused()
+    {
+        var (anna, _) = await NewAsync("Anna");
+        async Task<SaleResult> SellLateAsync(string currency)
+        {
+            var list = await MakeAsync(anna, "Fair", "EUR", "Cola", 250);
+            Assert.Equal(HttpStatusCode.NoContent, (await anna.DeleteAsync($"lists/{list.Id}/products/{list.Products.Single().Id}")).StatusCode);
+            Assert.Equal(currency, (await (await anna.PutAsync($"lists/{list.Id}", new ListInput { Currency = currency })).AsAsync<SaleList>()).Currency);
+            return (await anna.SellAsync(AppClient.Sale(list))).Single();
+        }
+
+        Assert.Equal(SaleState.Accepted, (await SellLateAsync("CHF")).State); // 2.50 as everywhere between currencies with the same decimals
+        Assert.Equal((SaleState.Refused, SaleErrors.ProductUnknown), (await SellLateAsync("JPY")) is { } yen ? (yen.State, yen.Error) : default);
+    }
+
     [DbFact]
     public async Task Pages_ask_and_show_in_the_currency_of_the_list()
     {

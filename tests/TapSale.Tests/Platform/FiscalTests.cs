@@ -263,6 +263,38 @@ public sealed class FiscalTests(FiscalFactory factory) : IClassFixture<FiscalFac
         Assert.Null((await other.SellAsync(AppClient.Sale(plain))).Single().Fiscal);
     }
 
+    /// <summary>What a till sold or gave up before somebody deleted the product is written down with everything that stood in it.</summary>
+    [DbFact]
+    public async Task A_product_that_is_deleted_meanwhile_stays_in_the_records()
+    {
+        var (anna, _, list) = await NewAsync("Anna");
+        var till = Guid.NewGuid();
+        var (order, sale) = (Sale(list, till, ("Kaffee", 3), ("Brötchen", 1)), Sale(list, till, ("Kaffee", 2)));
+        await (await StartAsync(anna, order)).AsAsync<FiscalAnswer>();
+        Assert.Equal(HttpStatusCode.NoContent, (await anna.DeleteAsync($"lists/{list.Id}/products/{list.Products.Single(p => p.Name == "Kaffee").Id}")).StatusCode);
+
+        var abort = new FiscalAbortInput { ListId = list.Id, TillId = till, StartedAt = order.StartedAt!.Value, EndedAt = order.SoldAt, Lines = order.Lines };
+        Assert.True((await (await anna.PostAsync($"tse/{order.Id}/abort", abort)).AsAsync<FiscalAnswer>()).Fiscal!.IsSigned());
+        Assert.True((await SellAsync(anna, sale)).IsSigned());
+        Assert.Equal([[("Kaffee", 3, 750L), ("Brötchen", 1, 300L)], [("Kaffee", 2, 500L)]], (await RecordsAsync(list.Id)).Select(r => FiscalService.LinesOf(r).Select(l => (l.Name, l.Quantity, l.TotalCents)).ToArray()));
+    }
+
+    /// <summary>A device without a network names the version it knew: whether the security device takes the product is asked of the rate that counts now.</summary>
+    [DbFact]
+    public async Task An_old_version_is_not_asked_for_its_rate()
+    {
+        var (anna, browser, list) = await NewAsync("Anna");
+        async Task UseAsync(string on) => await DoneAsync(await browser.SubmitAsync("/Tse", new() { ["ListId"] = list.Id.ToString(), ["On"] = on }, "Use"));
+        await UseAsync("false");
+        var swiss = await ProductAsync(anna, list.Id, "Rösti", 900, 810);
+        var path = $"lists/{list.Id}/products/{swiss.Id}";
+        var german = await (await anna.PutAsync(path, swiss with { VersionId = Guid.NewGuid(), TaxRate = 700 })).AsAsync<Product>();
+        await UseAsync("true");
+
+        Assert.Equal(german with { Color = "#FF0000" }, await (await anna.PutAsync(path, swiss with { Color = "#FF0000" })).AsAsync<Product>());
+        await (await anna.PutAsync(path, german with { VersionId = Guid.NewGuid(), TaxRate = 810 })).IsAsync(422, "invalid", "taxRate");
+    }
+
     // ---- without the device --------------------------------------------------------------------------------------------------------------------------------
 
     [DbFact]
