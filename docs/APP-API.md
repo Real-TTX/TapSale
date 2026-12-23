@@ -58,6 +58,9 @@ itself. The server knows that version and that it is no longer the present one: 
 `versionId`, `name`, `priceCents`, `kind` and `taxRate` as they are now. The answer (200) is the product as it stands. Whoever wants the old price back makes a new version with it. A
 product that was deleted meanwhile has no present version: such a call makes it again, as it was sent.
 
+**Making a version of before known.** A sale that still waits in a client may name a version the server never got. The client sends the product with that version first, which makes it
+the present one, and right after it the product as it is now – under a **new** `versionId`, because the one it had is an old one by then.
+
 ## Currency
 
 Every list has one currency, for its prices, sales and shifts. `TapSale.Domain` `Currencies` (fixture `currencies.json`) is the table every client carries: the code, **how many
