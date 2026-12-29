@@ -11,7 +11,7 @@
   "Apps.DisconnectConfirm": { "en": "Disconnect {0}? The app has to sign in again. Sales it has not sent yet stay on the device.", "de": "{0} trennen? Die App muss sich dann neu anmelden. Verkäufe, die sie noch nicht übertragen hat, bleiben auf dem Gerät." },
   "Apps.Disconnected": { "en": "{0} is disconnected.", "de": "{0} ist getrennt." },
   "Apps.UnknownDevice": { "en": "Unknown device", "de": "Unbekanntes Gerät" },
-  "Apps.Client.Desktop": { "en": "TapSale for Windows and Mac", "de": "TapSale für Windows und Mac" },
+  "Apps.Client.Desktop": { "en": "TapSale for Windows, Mac and Linux", "de": "TapSale für Windows, Mac und Linux" },
   "Apps.Client.Ios": { "en": "TapSale for iPhone and iPad", "de": "TapSale für iPhone und iPad" },
   "Apps.Link.Title": { "en": "Connect an app", "de": "App verbinden" },
   "Apps.Link.Question": { "en": "Connect {0}?", "de": "{0} verbinden?" },
